@@ -17,8 +17,8 @@ Evde elindeki malzemeyle ne pişireceğini bilmeyen ya da farklı ülkelerin mut
 - **Yemek çarkı:** Önce mutfak, sonra yemek seçtiren iki aşamalı çark (süre, zorluk, vejetaryen filtreli)
 - **Şef:** Soru-cevap ve sesli sohbet asistanı
 - **Hesap sistemi:** Kullanıcı adı, e-posta veya Google ile giriş; favoriler, notlar, rozetler
-- **Kişiselleştirme:** 19 tema, sesli okuma ayarları
-- **Animasyonlar:** Açılan pencereler, tarif paneli, pişirme modu, kartlar ve başlıktaki hamburger-patates kovalama sahnesi (bilgisayarında "hareketi azalt" ayarı açıksa kapanır)
+- **Kişiselleştirme:** Atlas (açık) ve Gece Haritası (koyu) temaları, sesli okuma ayarları
+- **Dünya Atlası arayüzü:** Basılı atlas sayfası görünümü, imleçle eğilen gerçek yemek fotoğraflı başlık, `Ctrl+K` komut paleti, katlanabilir mutfak listesi, kaydırınca beliren bölümler (bilgisayarında "hareketi azalt" ayarı açıksa animasyonlar kapanır). Telefonda alt menü ve kompakt yatay tarif kartları kullanılır.
 - **Mobil uyumlu:** Telefon ekranına göre düzenlenir
 
 | Tarif listesi | Tarif detayı |
@@ -97,9 +97,10 @@ data.php             Büyük veri kümelerini (?set=wb|flags|embed) önbellekli 
 gizlilik.php         Gizlilik sayfası
 kosullar.php         Koşullar sayfası
 partials/            <head>, sayfa gövdesi ve yasal sayfa parçaları
-assets/css/          Stiller (main, auth, tweaks, motion, legal)
-assets/js/           app.js (uygulama), motion.js (animasyon yardımcıları), hero.js (başlık animasyonu)
-data/                Wikibooks tarifleri, bayraklar, gömülü fotoğraflar (JSON)
+assets/css/          Stiller (main, atlas, auth, tweaks, legal)
+assets/js/           app.js (uygulama), atlas.js (Dünya Atlası davranış katmanı)
+data/                Wikibooks tarifleri, bayraklar, fotoğraf yolları (JSON)
+foto/                El yazımı tarifler için fotoğraflar
 docs/                Ekran görüntüleri, tanıtım videosu metni, teslim kontrol listesi
 ```
 

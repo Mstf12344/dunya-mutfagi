@@ -971,11 +971,12 @@ const MDB_PANTRY_RULES=[
  [/mayonnaise|mayo/,"mayonez"],
  [/wine|sherry|brandy|marsala|port|sake|rum|cognac/,"sarap"]
 ];
+const MDB_RULE_MEMO=new Map();
 function mdbNeeds(o){
   const out=[];
   (o.g||[]).forEach(([name])=>{
     const n=String(name||"").toLowerCase().trim();if(!n)return;
-    const rule=MDB_PANTRY_RULES.find(([re])=>re.test(n));
+    let rule=MDB_RULE_MEMO.get(n);if(rule===undefined){rule=MDB_PANTRY_RULES.find(([re])=>re.test(n))||null;MDB_RULE_MEMO.set(n,rule)}
     if(rule&&rule[1]&&PANTRY_BY[rule[1]]&&!out.includes(rule[1]))out.push(rule[1]);
   });
   return out;
@@ -1097,19 +1098,20 @@ const WB_ART_TYPES=[
 function wbArtType(r){
   const t=(r.title+" "+(r.wbCourse||"")).toLowerCase();
   const c=r.wbCourse||"";
+  if(/b[oö]rek|samosa|empanada|pasty|pasties|filled pastr|spring roll/.test(t))return"bread";
   if(c==="Beverage")return"drink";if(c==="Sauce")return"sauce";if(c==="Dessert")return"dessert";if(c==="Bread")return"bread";if(c==="Soup")return"soup";if(c==="Salad")return"salad";
   const hit=WB_ART_TYPES.find(([,re])=>re.test(t));return hit?hit[0]:"plate";
 }
 function wbArt(r){
   let h=0;for(const ch of r.title)h=(h*131+ch.charCodeAt(0))>>>0;
   const rnd=n=>{h=(h*1103515245+12345)>>>0;return (h>>>8)%n};
-  const base=(r.country&&r.country.color)||"#8a3b2e";
+  const base="#E3DBC6";
   const type=wbArtType(r);
   const C={cream:"#FFF4E2",ink:"#2B1A14",plate:"#FBF7F1",rim:"#E9DFD2"};
   const pal={soup:["#E8892B","#C9561A","#F6C66B"],dessert:["#F2A7B8","#8A4B2D","#FFE3A3"],bread:["#D9A05B","#B87532","#F3D29A"],salad:["#6DB65B","#3E8E3A","#E94B3C"],
     pasta:["#F2C14E","#D9441F","#6DB65B"],rice:["#FFFFFF","#F2C14E","#6DB65B"],fish:["#F08A5D","#7FB3D5","#FFD27F"],egg:["#FFFFFF","#F7B32B","#6DB65B"],
     meat:["#9C4A2F","#6B2E1C","#6DB65B"],veg:["#6DB65B","#F08A2C","#C23B3B"],drink:["#F2A65A","#7FC8A9","#FFFFFF"],sauce:["#C8382B","#7A3B2E","#F2C14E"],plate:["#E07A3F","#6DB65B","#F2C14E"]}[type];
-  const dots=Array.from({length:9},()=>`<circle cx="${rnd(400)}" cy="${rnd(400)}" r="${6+rnd(26)}" fill="#fff" opacity=".07"/>`).join("");
+  const dots=Array.from({length:9},()=>`<circle cx="${rnd(400)}" cy="${rnd(400)}" r="${6+rnd(26)}" fill="#14262B" opacity=".05"/>`).join("");
   const sprinkle=(cx,cy,R,n,cols)=>Array.from({length:n},()=>{const a=rnd(360)*Math.PI/180,d=rnd(R);return `<circle cx="${(cx+Math.cos(a)*d).toFixed(1)}" cy="${(cy+Math.sin(a)*d).toFixed(1)}" r="${3+rnd(5)}" fill="${cols[rnd(cols.length)]}"/>`}).join("");
   const shadow=`<ellipse cx="200" cy="300" rx="130" ry="22" fill="#000" opacity=".18"/>`;
   const plate=`${shadow}<ellipse cx="200" cy="250" rx="138" ry="62" fill="${C.rim}"/><ellipse cx="200" cy="244" rx="138" ry="60" fill="${C.plate}"/><ellipse cx="200" cy="244" rx="100" ry="42" fill="#F1E8DC"/>`;
@@ -1129,7 +1131,7 @@ function wbArt(r){
     drink:()=>`${shadow}<path d="M135 110 L265 110 L245 300 Q200 312 155 300 Z" fill="#fff" opacity=".9"/><path d="M142 150 L258 150 L245 296 Q200 306 155 296 Z" fill="${pal[0]}"/><rect x="236" y="70" width="10" height="120" rx="5" transform="rotate(18 241 130)" fill="${pal[1]}"/><circle cx="170" cy="140" r="20" fill="${pal[1]}" opacity=".9"/>`+sprinkle(200,230,40,6,["#fff"]),
     sauce:()=>`${shadow}<rect x="130" y="130" width="140" height="170" rx="26" fill="${pal[0]}"/><rect x="138" y="138" width="20" height="150" rx="10" fill="#fff" opacity=".25"/><rect x="122" y="110" width="156" height="34" rx="10" fill="${pal[1]}"/><rect x="150" y="190" width="100" height="60" rx="10" fill="${C.cream}"/><circle cx="200" cy="220" r="14" fill="${pal[2]}"/>`
   };
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${base}"/><stop offset="1" stop-color="${base}" stop-opacity=".72"/></linearGradient></defs><rect width="400" height="400" fill="#1d1210"/><rect width="400" height="400" fill="url(#g)"/>${dots}<g>${(art[type]||art.plate)()}</g></svg>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${base}"/><stop offset="1" stop-color="${base}" stop-opacity=".72"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/>${dots}<g>${(art[type]||art.plate)()}</g></svg>`;
   return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
 function mdbToRecipe(o){
@@ -1352,7 +1354,11 @@ document.addEventListener("error",e=>{const im=e.target;if(!im||im.tagName!=="IM
     if(!r&&im.alt)r=RECIPES.find(x=>L(x,"title")===im.alt);
     if(r&&r.src==="wb"){im.src=wbArt({title:r.title,wbCourse:r.wbCourse,country:r.country});return}}catch(_){}
   im.alt="";im.style.visibility="hidden"},true);
-function artHTML(r){const u=r.img||photoUrl(r.key);return u?`<img decoding="async" src="${u}" alt="${esc(L(r,"title"))}" loading="lazy">`:r.emoji}
+const WB_BAD_IMG=new Set([129664, 129762]); /* görseli çizim/şema olan tarifler: yerine sitenin kendi çizimi */
+function thumbUrl(r){
+  if(r.src==="wb"&&r.wb&&!r.wb.drawn&&WB_BAD_IMG.has(r.wbId))return r._art||(r._art=wbArt({title:r.title,wbCourse:r.wbCourse,country:r.country}));
+  return r.img||photoUrl(r.key)}
+function artHTML(r){const u=thumbUrl(r);return u?`<img decoding="async" src="${u}" alt="${esc(L(r,"title"))}" loading="lazy">`:r.emoji}
 let PROFILE=(()=>{
   const ok=n=>{try{const u=JSON.parse(localStorage.getItem("bm-auth-users")||"{}");return !!(n&&u[String(n).trim().replace(/\s+/g," ").toLocaleLowerCase("tr")]&&store.get("bm-profiles",{})[n])}catch(e){return false}};
   try{const s=sessionStorage.getItem("bm-session");if(s){const n=JSON.parse(s);if(ok(n))return n}}catch(e){}
@@ -1396,7 +1402,8 @@ function filtered(){
   if(state.sort==="fast")list.sort((a,b)=>a.mins-b.mins);
   else if(state.sort==="az")list.sort((a,b)=>L(a,"title").localeCompare(L(b,"title"),LANG));
   else if(state.sort==="kcal")list.sort((a,b)=>(a.kcal||9999)-(b.kcal||9999));
-  else if(state.country==="all")list.sort((a,b)=>mixRank(a)-mixRank(b));
+  else{const ph=r=>r.src!=="wb"?((r.img||photoUrl(r.key))?0:2):(r.wb&&!r.wb.drawn?1:2); /* fotoğrafı olan yemekler önce, kendi içinde karışık dağılım */
+    list.sort((a,b)=>ph(a)-ph(b)||(state.country==="all"?mixRank(a)-mixRank(b):0))}
   return list;
 }
 
@@ -1727,7 +1734,7 @@ function renderPantryResults(keep){
   if(!res.length){box.innerHTML=`<p class="p-empty">${t("pNone")}</p>`;return}
   const allRes=res;res=res.slice(0,pantryShow);
   box.innerHTML=`<h3 class="p-rtitle">${t("pResTitle",allRes.length)}</h3><div class="p-grid">${res.map(x=>{
-    const r=x.r,pct=Math.round(x.have/x.total*100),u=r.img||photoUrl(r.key),full=!x.miss.length;
+    const r=x.r,pct=Math.round(x.have/x.total*100),u=thumbUrl(r),full=!x.miss.length;
     const shown=x.miss.slice(0,6),more=x.miss.length-shown.length;
     return `<button class="p-card${full?" full":""}" data-key="${r.key}" style="--c:${col(r.country)}">
       <div class="p-thumb">${u?`<img decoding="async" src="${u}" alt="" loading="lazy">`:r.emoji}</div>
@@ -1817,7 +1824,7 @@ async function hashPin(pin,name){
 }
 function buildGateBg(){
   const imgs=Object.values(EMBED);if(!imgs.length)return;
-  const cols=6,per=Math.ceil(imgs.length/cols)+2;let html="";
+  const small=matchMedia("(max-width:700px)").matches,cols=small?3:6,per=small?5:Math.ceil(imgs.length/cols)+2;let html="";
   for(let c=0;c<cols;c++){
     const list=[];for(let i=0;i<per;i++)list.push(imgs[(c*5+i*3)%imgs.length]);
     const tiles=list.map(u=>`<img decoding="async" src="${u}" alt="" loading="lazy">`).join("");
@@ -3619,9 +3626,8 @@ $("voiceBtn").onclick=()=>{
 };
 $("prevStep").onclick=()=>{if(state.step>0){state.step--;renderCook()}};
 $("nextStep").onclick=()=>{const r=RECIPES.find(x=>x.key===state.open);if(state.step<r.steps.length-1){state.step++;renderCook()}else{const ov=voiceOn;closeCook();toast(t("enjoy"));if(ov)setTimeout(()=>speak(t("enjoyVoice")),50)}};
-const SKINS=[["red", "Bordo Gece", "Burgundy Night", 1, null], ["navy", "Gece Mavisi", "Midnight Blue", 1, ["#0E1726", "#16233A", "#8FB8FF"]], ["forest", "Orman", "Forest", 1, ["#0F1F17", "#173024", "#E6C26B"]], ["espresso", "Espresso", "Espresso", 1, ["#1E1410", "#2B1D17", "#E8A86A"]], ["plum", "Mor Akşam", "Plum Evening", 1, ["#1A1225", "#251A35", "#F5B3D0"]], ["black", "Gece Siyahı", "Pure Black", 1, ["#000000", "#111111", "#FFC98A"]], ["light", "Açık", "Light", 0, null], ["cream", "Krem Kâğıt", "Cream Paper", 0, ["#F7F1E6", "#FFFBF3", "#B5542C"]], ["mint", "Nane", "Mint", 0, ["#EEF7F3", "#FFFFFF", "#1F8A6B"]], ["rose", "Gül Kurusu", "Dusty Rose", 0, ["#FDF0F3", "#FFFFFF", "#D63E6C"]], ["sky", "Gökyüzü", "Sky", 0, ["#EEF4FB", "#FFFFFF", "#2F6FD6"]], ["lavender", "Lavanta", "Lavender", 0, ["#F4F0FC", "#FFFFFF", "#7C3AED"]], ["cherry", "Kiraz", "Cherry", 0, ["#FDF1F1", "#FFFFFF", "#D62828"]], ["peach", "Şeftali", "Peach", 0, ["#FFF4EC", "#FFFFFF", "#E8691E"]], ["lemon", "Limon", "Lemon", 0, ["#FDFBEA", "#FFFFFF", "#B8960B"]], ["ocean", "Derin Okyanus", "Deep Ocean", 1, ["#0A1F24", "#11303A", "#4FD1C5"]], ["crimson", "Kızıl Gece", "Crimson Night", 1, ["#170B0D", "#241215", "#FF4D5E"]], ["graphite", "Grafit", "Graphite", 1, ["#1C1E22", "#26292E", "#F2C14E"]], ["galaxy", "Galaksi", "Galaxy", 1, ["#0F0D2A", "#18153D", "#7DD3FC"]]];
-SKINS.find(x=>x[0]==="red")[4]=["#3B070B","#521019","#FFC98A"];SKINS.find(x=>x[0]==="light")[4]=["#F6F7F9","#FFFFFF","#3B5BDB"];
-function curSkin(){const k=document.documentElement.getAttribute("data-skin");return SKINS.find(x=>x[0]===k)||(isDark()?SKINS[0]:SKINS.find(x=>x[0]==="light"))}
+const SKINS=[["atlas","Atlas","Atlas",0,["#F1ECDE","#FAF7EE","#B2361B"]],["night","Gece Haritası","Night Chart",1,["#0E1C21","#14262C","#F2885A"]]];
+function curSkin(){const k=document.documentElement.getAttribute("data-skin");return SKINS.find(x=>x[0]===k)||(isDark()?SKINS[0]:SKINS[0])}
 function applySkin(id){const sk=SKINS.find(x=>x[0]===id)||SKINS[0];const h=document.documentElement;h.setAttribute("data-skin",sk[0]);h.setAttribute("data-theme",sk[3]?"dark":"light");store.set("bm-theme2",sk[3]?"dark":"light");store.set("bm-skin",sk[0]);try{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=sk[4][0]}catch(e){}}
 function skinName(sk){return LANG==="en"?sk[2]:sk[1]}
 function renderSkins(){
@@ -3655,7 +3661,7 @@ document.addEventListener("keydown",e=>{
 function refresh(){renderGrid();renderLegends();renderPantry();if(state.open)renderSheet();if($("cook").classList.contains("open"))renderCook()}
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",refresh)}catch(e){}
 new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
-document.documentElement.setAttribute("data-theme",store.get("bm-theme2","dark"));applySkin(store.get("bm-skin",store.get("bm-theme2","dark")==="light"?"light":"red"));
+document.documentElement.setAttribute("data-theme",store.get("bm-theme2","dark"));applySkin(store.get("bm-skin","atlas"));
 
 applyStatic();renderHero();renderChips();renderLegends();renderPantry();renderGrid();updateFavBadge();updateUserBtn();
 (()=>{let guest=false;try{guest=sessionStorage.getItem("bm-guest")==="1"}catch(e){}if(!PROFILE&&!guest)openAuth();})();
@@ -3712,7 +3718,7 @@ function whDishStage(c){
   let ds=whDishes(c).slice();const mixH=(h,t,w)=>{const p=x=>parseInt(h.slice(x,x+2),16),q=x=>parseInt(t.slice(x,x+2),16);return "#"+[1,3,5].map(i=>Math.round(p(i)*(1-w)+q(i)*w).toString(16).padStart(2,"0")).join("")};
   const shades=[c.color,mixH(c.color,"#000000",.32),mixH(c.color,"#ffffff",.22)];
   if(ds.length>12){for(let i=ds.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ds[i],ds[j]]=[ds[j],ds[i]]}ds.length=12}
-  WH.items=ds.map((r,i)=>({ref:r,label:L(r,"title"),color:shades[ds.length%3===1&&i===ds.length-1&&i>0?1:i%(ds.length===2?2:3)],img:r.img||photoUrl(r.key),emoji:r.emoji||"🍽️"}));
+  WH.items=ds.map((r,i)=>({ref:r,label:L(r,"title"),color:shades[ds.length%3===1&&i===ds.length-1&&i>0?1:i%(ds.length===2?2:3)],img:thumbUrl(r),emoji:r.emoji||"🍽️"}));
   whSteps();
   if(ds.length===1){whDraw(WH.items.concat(WH.items));$("whSpin").disabled=true;$("whMsg").textContent=whT("only");whShowDish(ds[0]);return}
   whDraw(WH.items);$("whSpin").disabled=false;$("whMsg").textContent=whT("hintD")(CN(c),ds.length);

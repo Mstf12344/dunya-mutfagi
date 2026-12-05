@@ -6,7 +6,7 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 ?>
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light" data-skin="atlas">
 <head>
 <?php include __DIR__ . '/partials/head.php'; ?>
 </head>
@@ -24,7 +24,6 @@ window.APP_CONFIG = <?= json_encode([
 <script src="data.php?set=flags" defer></script>
 <script src="data.php?set=embed" defer></script>
 <script src="<?= asset('assets/js/app.js') ?>" defer></script>
-<script src="<?= asset('assets/js/hero.js') ?>" defer></script>
-<script src="<?= asset('assets/js/motion.js') ?>" defer></script>
+<script src="<?= asset('assets/js/atlas.js') ?>" defer></script>
 </body>
 </html>
