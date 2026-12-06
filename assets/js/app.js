@@ -549,7 +549,7 @@ const NEEDS={
 
 /* ---- i18n ---- */
 const EN_ADJ={tr:"Turkish",it:"Italian",jp:"Japanese",mx:"Mexican",in:"Indian",fr:"French",cn:"Chinese",es:"Spanish",th:"Thai",kr:"Korean"};
-let LANG="en"; /* site yalnızca İngilizce */
+let LANG="en";try{const _l=JSON.parse(localStorage.getItem("bm-lang")||"null");if(_l==="tr")LANG="tr"}catch(e){}
 const T={
  tr:{docTitle:"Dünya Mutfağı — Tarifler ve Hikâyeleri",logo:"Dünya Mutfağı",searchLabel:"Tarif veya malzeme ara",searchPh:"Tarif veya malzeme ara: avokado, tavuk…",
   favTitle:"Favorilerim",favAria:"Sadece favorileri göster",sizeTitle:"Yazı ve görsel boyutu",themeTitle:"Tema seç",langTitle:"Switch to English",langLbl:"EN",
@@ -602,7 +602,7 @@ function applyStatic(){
   att("#favToggle","title","favTitle");att("#favToggle","aria-label","favAria");
   att("#sizeBtn","title","sizeTitle");att("#sizeBtn","aria-label","sizeTitle");
   att("#themeBtn","title","themeTitle");att("#themeBtn","aria-label","themeTitle");
-  att("#langBtn","title","langTitle");att("#pantryBtn","title","pBtn");att("#pantryBtn","aria-label","pBtn");att("#langBtn","aria-label","langTitle");txt("#langLbl","langLbl");
+  att("#langBtn","title","langTitle");att("#pantryBtn","title","pBtn");att("#pantryBtn","aria-label","pBtn");att("#langBtn","aria-label","langTitle");langPill();
   {const h=q(".hero h1");if(h){const v=t("heroH1"),i=v.indexOf(",");h.innerHTML=i>0?`<span class="h-l1">${esc(v.slice(0,i+1))}</span><span class="h-l2">${esc(v.slice(i+1).trim())}<i class="h-dot">.</i></span>`:esc(v)}
    const rt=q("#hbRingTxt");if(rt)rt.textContent=LANG==="en"?`WORLD KITCHEN • RECIPE ATLAS • ${DATA.length} CUISINES • ${RECIPES.length} RECIPES •`:`DÜNYA MUTFAĞI • TARİF ATLASI • ${DATA.length} ÜLKE • ${RECIPES.length} TARİF •`;
    const ey=q("#heroEye");if(ey)ey.innerHTML=`<span>${LANG==="en"?"Recipe atlas":"Tarif atlası"}</span><b></b><span>${DATA.length} ${LANG==="en"?"cuisines":"ülke"} / ${RECIPES.length} ${LANG==="en"?"recipes":"tarif"}</span>`}txt("#legends h2","legH2");txt("#legends > p","legP");txt("#legendToggle","legendToggle");
@@ -613,7 +613,8 @@ function applyStatic(){
   att("#closeSheet","aria-label","close");att("#shareBtn","aria-label","copyList");att("#shareBtn","title","copyList");att("#sheetFav","aria-label","addFav");
   att("#cook","aria-label","cookMode");att("#closeCook","aria-label","exitCook");txt("#prevStep","prev");
 }
-function setLang(l){l="en";/* site yalnızca İngilizce */LANG=l;store.set("bm-lang",l);applyStatic();if(typeof mdbStatic==="function")mdbStatic();if(typeof whStatic==="function"){whStatic();if(!$("whModal").hidden&&!WH.spinning){whFilters();WH.stage==="dish"&&WH.country?whDishStage(WH.country):whCountryStage()}}if(typeof voiceStatic==="function")voiceStatic();if(typeof mnavUpdate==="function")mnavUpdate();if(typeof aiStatic==="function"){aiStatic();if(!$("aiPanel").hidden){aiRender();aiRenderSugs()}}renderHero();renderChips();refresh();if(typeof updateUserBtn==="function")updateUserBtn();toast(t("langSet"))}
+function langPill(){const b=$("langBtn");if(!b)return;b.innerHTML=`<span class="lp"><b class="${LANG==="tr"?"on":""}">TR</b><b class="${LANG==="en"?"on":""}">EN</b></span>`;b.title=LANG==="tr"?"Switch to English":"Türkçeye geç";b.setAttribute("aria-label",b.title)}
+function setLang(l){l=l==="tr"?"tr":"en";LANG=l;store.set("bm-lang",l);applyStatic();if(typeof mdbStatic==="function")mdbStatic();if(typeof whStatic==="function"){whStatic();if(!$("whModal").hidden&&!WH.spinning){whFilters();WH.stage==="dish"&&WH.country?whDishStage(WH.country):whCountryStage()}}if(typeof voiceStatic==="function")voiceStatic();if(typeof mnavUpdate==="function")mnavUpdate();if(typeof aiStatic==="function"){aiStatic();if(!$("aiPanel").hidden){aiRender();aiRenderSugs()}}renderHero();renderChips();refresh();if(typeof updateUserBtn==="function")updateUserBtn();toast(t("langSet"))}
 
 /* ---- Türkiye: 10 yeni tarif ---- */
 PANTRY.push(
@@ -774,7 +775,7 @@ DATA.forEach(c=>c.recipes.forEach((r,i)=>RECIPES.push({...r,key:c.id+"-"+i,count
 RECIPES.forEach(r=>{const k=KCAL[r.key];if(k){r.kcal=k[0];r.kcalUnit=k[1];r.kcalUnitEn=k[2]}});
 const KU=r=>LANG==="en"?r.kcalUnitEn:r.kcalUnit;
 const FLAGS={"tr": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2020%22%20width%3D%22120%22%20height%3D%2280%22%3E%3Crect%20width%3D%2230%22%20height%3D%2220%22%20fill%3D%22%23E30A17%22/%3E%3Ccircle%20cx%3D%2211.25%22%20cy%3D%2210%22%20r%3D%225%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2212.5%22%20cy%3D%2210%22%20r%3D%224%22%20fill%3D%22%23E30A17%22/%3E%3Cpath%20d%3D%22M14.100%2C10.000%20L15.827%2C9.439%20L15.827%2C7.622%20L16.895%2C9.092%20L18.623%2C8.531%20L17.555%2C10.000%20L18.623%2C11.469%20L16.895%2C10.908%20L15.827%2C12.378%20L15.827%2C10.561Z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E", "it": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2020%22%20width%3D%22120%22%20height%3D%2280%22%3E%3Crect%20width%3D%2210%22%20height%3D%2220%22%20fill%3D%22%23009246%22/%3E%3Crect%20x%3D%2210%22%20width%3D%2210%22%20height%3D%2220%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2220%22%20width%3D%2210%22%20height%3D%2220%22%20fill%3D%22%23CE2B37%22/%3E%3C/svg%3E", "jp": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2020%22%20width%3D%22120%22%20height%3D%2280%22%3E%3Crect%20width%3D%2230%22%20height%3D%2220%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2210%22%20r%3D%226%22%20fill%3D%22%23BC002D%22/%3E%3C/svg%3E", "mx": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2020%22%20width%3D%22120%22%20height%3D%2280%22%3E%3Crect%20width%3D%2210%22%20height%3D%2220%22%20fill%3D%22%23006847%22/%3E%3Crect%20x%3D%2210%22%20width%3D%2210%22%20height%3D%2220%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2220%22%20width%3D%2210%22%20height%3D%2220%22%20fill%3D%22%23CE1126%22/%3E%3Cellipse%20cx%3D%2215%22%20cy%3D%2210.6%22%20rx%3D%222.6%22%20ry%3D%222.2%22%20fill%3D%22%238C5A2B%22/%3E%3Cpath%20d%3D%22M12.6%2012.4q2.4%201.8%204.8%200%22%20stroke%3D%22%233F8F3F%22%20stroke-width%3D%22.7%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2215.9%22%20cy%3D%229%22%20r%3D%22.8%22%20fill%3D%22%235a3a1a%22/%3E%3C/svg%3E", "in": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2020%22%20width%3D%22120%22%20height%3D%2280%22%3E%3Crect%20width%3D%2230%22%20height%3D%226.67%22%20fill%3D%22%23FF9933%22/%3E%3Crect%20y%3D%226.67%22%20width%3D%2230%22%20height%3D%226.67%22%20fill%3D%22%23fff%22/%3E%3Crect%20y%3D%2213.33%22%20width%3D%2230%22%20height%3D%226.67%22%20fill%3D%22%23138808%22/%3E%3Cg%20stroke%3D%22%23000080%22%20stroke-width%3D%22.35%22%20fill%3D%22none%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2210%22%20r%3D%222.8%22%20stroke-width%3D%22.55%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2217.60%22%20y2%3D%2210.00%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2217.51%22%20y2%3D%2210.67%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2217.25%22%20y2%3D%2211.30%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2216.84%22%20y2%3D%2211.84%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2216.30%22%20y2%3D%2212.25%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2215.67%22%20y2%3D%2212.51%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2215.00%22%20y2%3D%2212.60%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2214.33%22%20y2%3D%2212.51%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2213.70%22%20y2%3D%2212.25%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2213.16%22%20y2%3D%2211.84%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2212.75%22%20y2%3D%2211.30%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2212.49%22%20y2%3D%2210.67%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2212.40%22%20y2%3D%2210.00%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2212.49%22%20y2%3D%229.33%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2212.75%22%20y2%3D%228.70%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2213.16%22%20y2%3D%228.16%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2213.70%22%20y2%3D%227.75%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2214.33%22%20y2%3D%227.49%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2215.00%22%20y2%3D%227.40%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2215.67%22%20y2%3D%227.49%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2216.30%22%20y2%3D%227.75%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2216.84%22%20y2%3D%228.16%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2217.25%22%20y2%3D%228.70%22/%3E%3Cline%20x1%3D%2215%22%20y1%3D%2210%22%20x2%3D%2217.51%22%20y2%3D%229.33%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2210%22%20r%3D%22.6%22%20fill%3D%22%23000080%22/%3E%3C/svg%3E", "fr": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2020%22%20width%3D%22120%22%20height%3D%2280%22%3E%3Crect%20width%3D%2210%22%20height%3D%2220%22%20fill%3D%22%230055A4%22/%3E%3Crect%20x%3D%2210%22%20width%3D%2210%22%20height%3D%2220%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2220%22%20width%3D%2210%22%20height%3D%2220%22%20fill%3D%22%23EF4135%22/%3E%3C/svg%3E", "cn": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2020%22%20width%3D%22120%22%20height%3D%2280%22%3E%3Crect%20width%3D%2230%22%20height%3D%2220%22%20fill%3D%22%23EE1C25%22/%3E%3Cpath%20d%3D%22M5.000%2C2.000%20L5.674%2C4.073%20L7.853%2C4.073%20L6.090%2C5.354%20L6.763%2C7.427%20L5.000%2C6.146%20L3.237%2C7.427%20L3.910%2C5.354%20L2.147%2C4.073%20L4.326%2C4.073Z%22%20fill%3D%22%23FFDE00%22/%3E%3Cpath%20d%3D%22M9.143%2C2.514%20L9.619%2C1.966%20L9.246%2C1.343%20L9.914%2C1.628%20L10.391%2C1.080%20L10.328%2C1.803%20L10.996%2C2.088%20L10.288%2C2.251%20L10.224%2C2.975%20L9.851%2C2.352Z%22%20fill%3D%22%23FFDE00%22/%3E%3Cpath%20d%3D%22M11.010%2C4.141%20L11.662%2C3.821%20L11.560%2C3.102%20L12.065%2C3.624%20L12.718%2C3.304%20L12.378%2C3.946%20L12.884%2C4.467%20L12.168%2C4.343%20L11.829%2C4.985%20L11.726%2C4.266Z%22%20fill%3D%22%23FFDE00%22/%3E%3Cpath%20d%3D%22M11.038%2C6.725%20L11.765%2C6.699%20L11.964%2C6.001%20L12.213%2C6.683%20L12.939%2C6.657%20L12.367%2C7.105%20L12.616%2C7.787%20L12.014%2C7.382%20L11.442%2C7.830%20L11.641%2C7.131Z%22%20fill%3D%22%23FFDE00%22/%3E%3Cpath%20d%3D%22M9.219%2C8.375%20L9.899%2C8.632%20L10.353%2C8.064%20L10.319%2C8.790%20L10.999%2C9.046%20L10.298%2C9.239%20L10.265%2C9.964%20L9.865%2C9.357%20L9.165%2C9.550%20L9.618%2C8.982Z%22%20fill%3D%22%23FFDE00%22/%3E%3C/svg%3E", "es": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2020%22%20width%3D%22120%22%20height%3D%2280%22%3E%3Crect%20width%3D%2230%22%20height%3D%2220%22%20fill%3D%22%23AA151B%22/%3E%3Crect%20y%3D%225%22%20width%3D%2230%22%20height%3D%2210%22%20fill%3D%22%23F1BF00%22/%3E%3Crect%20x%3D%227%22%20y%3D%227.6%22%20width%3D%222.8%22%20height%3D%224.6%22%20rx%3D%22.5%22%20fill%3D%22%23AA151B%22%20opacity%3D%22.85%22/%3E%3C/svg%3E", "th": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2020%22%20width%3D%22120%22%20height%3D%2280%22%3E%3Crect%20width%3D%2230%22%20height%3D%2220%22%20fill%3D%22%23A51931%22/%3E%3Crect%20y%3D%223.33%22%20width%3D%2230%22%20height%3D%2213.33%22%20fill%3D%22%23F4F5F8%22/%3E%3Crect%20y%3D%226.67%22%20width%3D%2230%22%20height%3D%226.67%22%20fill%3D%22%232D2A4A%22/%3E%3C/svg%3E", "kr": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2020%22%20width%3D%22120%22%20height%3D%2280%22%3E%3Crect%20width%3D%2230%22%20height%3D%2220%22%20fill%3D%22%23fff%22/%3E%3Cg%20transform%3D%22rotate%2833.69%2015%2010%29%22%3E%3Cpath%20d%3D%22M10%2010a5%205%200%200%201%2010%200a2.5%202.5%200%200%200-5%200a2.5%202.5%200%200%201-5%200z%22%20fill%3D%22%23CD2E3A%22/%3E%3Cpath%20d%3D%22M10%2010a5%205%200%200%200%2010%200a2.5%202.5%200%200%200-5%200a2.5%202.5%200%200%201-5%200z%22%20fill%3D%22%230047A0%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%287.2%204.8%29%20rotate%2833.690067525979785%29%22%3E%3Crect%20x%3D%22-2.5%22%20y%3D%22-1.67%22%20width%3D%225%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%22-2.5%22%20y%3D%22-0.42%22%20width%3D%225%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%22-2.5%22%20y%3D%220.83%22%20width%3D%225%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2822.8%2015.2%29%20rotate%2833.690067525979785%29%22%3E%3Crect%20x%3D%22-2.5%22%20y%3D%22-1.67%22%20width%3D%222.2%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%22.3%22%20y%3D%22-1.67%22%20width%3D%222.2%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%22-2.5%22%20y%3D%22-0.42%22%20width%3D%222.2%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%22.3%22%20y%3D%22-0.42%22%20width%3D%222.2%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%22-2.5%22%20y%3D%220.83%22%20width%3D%222.2%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%22.3%22%20y%3D%220.83%22%20width%3D%222.2%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2822.8%204.8%29%20rotate%28-33.690067525979785%29%22%3E%3Crect%20x%3D%22-2.5%22%20y%3D%22-1.67%22%20width%3D%222.2%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%22.3%22%20y%3D%22-1.67%22%20width%3D%222.2%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%22-2.5%22%20y%3D%22-0.42%22%20width%3D%225%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%22-2.5%22%20y%3D%220.83%22%20width%3D%222.2%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%22.3%22%20y%3D%220.83%22%20width%3D%222.2%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%287.2%2015.2%29%20rotate%28-33.690067525979785%29%22%3E%3Crect%20x%3D%22-2.5%22%20y%3D%22-1.67%22%20width%3D%225%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%22-2.5%22%20y%3D%22-0.42%22%20width%3D%222.2%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%22.3%22%20y%3D%22-0.42%22%20width%3D%222.2%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%22-2.5%22%20y%3D%220.83%22%20width%3D%225%22%20height%3D%22.84%22%20fill%3D%22%23000%22/%3E%3C/g%3E%3C/svg%3E"};
-const FL=(c,cls)=>FLAGS[c.id]?`<img decoding="async" class="flg${cls?" "+cls:""}" src="${FLAGS[c.id]}" alt="" aria-hidden="true">`:c.flagUrl?`<img decoding="async" class="flg fe${cls?" "+cls:""}" src="${c.flagUrl}" alt="" aria-hidden="true">`:(c.flag||"");
+const FL=(c,cls)=>FLAGS[c.id]?`<img class="flg${cls?" "+cls:""}" src="${FLAGS[c.id]}" alt="" aria-hidden="true" loading="lazy" decoding="async">`:c.flagUrl?`<img class="flg fe${cls?" "+cls:""}" src="${c.flagUrl}" alt="" aria-hidden="true" loading="lazy" decoding="async">`:(c.flag||"");
 /* ---------- Wikibooks tarifleri: sitenin kendi tarifleri gibi listeye eklenir ----------
    Kaynak: Wikibooks Cookbook (https://en.wikibooks.org/wiki/Cookbook) – metinler CC BY-SA 4.0 lisanslıdır.
    Veri tools/wikibooks/cek.js ile çekilir, tools/wikibooks/donustur.js ile aşağıya gömülür; site internetten tarif çekmez. */
@@ -1019,7 +1020,10 @@ const MDB_KW={
 };
 const MDB_MEAT=["chicken","beef","pork","lamb","mutton","bacon"," ham","sausage","chorizo","mince","steak","turkey","duck","veal","goat","prosciutto","pancetta","salami","pepperoni","gelatin","gelatine","lard","suet","brisket","oxtail","liver","kidney","venison","rabbit","goose","pheasant","guanciale","merguez","meatball","black pudding","bone marrow"];
 const MDB_MEAT_CAT=["Beef","Chicken","Lamb","Pork","Seafood","Goat"];
-function mdbHas(names,yes,no){return names.some(n=>yes.some(k=>n.includes(k))&&!no.some(k=>n.includes(k)))}
+function mdbJoin(names){let j=names._j;if(j===undefined){j=names.join("\u0001");try{Object.defineProperty(names,"_j",{value:j})}catch(e){}}return j}
+function mdbHas(names,yes,no){
+  const j=mdbJoin(names),hit=yes.filter(k=>j.includes(k));if(!hit.length)return false;
+  return names.some(n=>hit.some(k=>n.includes(k))&&!no.some(k=>n.includes(k)))}
 function mdbEnrich(o,steps){
   const names=o.g.map(x=>" "+String(x[0]).toLowerCase()+" "),instr=String(o.s||"").toLowerCase();
   const a=[];Object.entries(MDB_KW).forEach(([k,v])=>{if(mdbHas(names,v.yes,v.no))a.push(k)});
@@ -1028,7 +1032,7 @@ function mdbEnrich(o,steps){
   const meat=mdbHas(names,MDB_MEAT,["vegetable stock","veg stock","kidney bean","goat cheese","goats cheese","goat's cheese","beef tomato","beefsteak tomato"])||MDB_MEAT_CAT.includes(o.c)||a.includes("balik")||a.includes("kabuklu")||names.some(n=>/chicken stock|beef stock|lamb stock|fish stock/.test(n));
   const veg=!meat,vegan=veg&&!a.includes("sut")&&!a.includes("yumurta")&&!names.some(n=>n.includes("honey"));
   const d=[];if(veg)d.push("veg");if(vegan)d.push("vegan");if(!a.includes("gluten")&&!m.includes("gluten"))d.push("gf");if(!a.includes("sut"))d.push("df");
-  const has=list=>names.some(n=>list.some(k=>n.includes(k)));
+  const jn=mdbJoin(names),has=list=>list.some(k=>jn.includes(k))&&names.some(n=>list.some(k=>n.includes(k)));
   const dessert=o.c==="Dessert"||has(["sugar","caster","icing","syrup","chocolate","honey","condensed"])&&o.c!=="Beef";
   const fried=/deep[- ]?fr|\bfry\b|\bfried\b|shallow fry/.test(instr);
   const fatty=["butter","cream","cheese","ghee","lard","bacon","suet","mascarpone","double cream"].filter(k=>names.some(n=>n.includes(k))).length;
@@ -1143,31 +1147,35 @@ function mdbToRecipe(o){
   if(o.v===2&&!E.diet.d.includes("vegan"))E.diet.d.splice(E.diet.d.indexOf("veg")+1,0,"vegan");
   const wm=wbMins(o.tm),mins=wm||E.mins;
   const level=o.df?(o.df<=2?"Kolay":o.df===3?"Orta":"Zor"):E.level;
-  NEEDS[key]=mdbNeeds({g:((o.k&&o.k.length)?o.k:ing).map(x=>[x])});
+  {const src=((o.k&&o.k.length)?o.k:ing);
+   Object.defineProperty(NEEDS,key,{configurable:true,enumerable:true,get(){const v=mdbNeeds({g:src.map(x=>[x])});Object.defineProperty(NEEDS,key,{value:v,writable:true,configurable:true,enumerable:true});return v},set(v){Object.defineProperty(NEEDS,key,{value:v,writable:true,configurable:true,enumerable:true})}})}
   const course=WB_COURSE[o.c]||["Tarif","Recipe"];
   const url="https://en.wikibooks.org/wiki/Cookbook:"+encodeURIComponent(o.n.replace(/ /g,"_"));
   const credit=`Bu tarif Wikibooks Cookbook’tan alınmıştır ve CC BY-SA 4.0 lisansıyla paylaşılır; malzemeler ve yapılış özgün hâliyle İngilizcedir.`;
   const creditEn=`This recipe comes from the Wikibooks Cookbook and is shared under CC BY-SA 4.0.`;
   return {title:o.n,emoji:"🍽️",mins,time:wm?wbFmt(wm,false):E.time,serves:o.sv?o.sv+" kişilik":"—",level,diet:E.diet,
-    desc:`${c.name} · ${course[0]} · Wikibooks`,yt:o.n+" recipe",ing,steps,
-    tip:(o.nt&&o.nt[0])||"Wikibooks tarifi; içerik İngilizcedir.",story:credit+(o.in?" Wikibooks’taki açıklama: “"+o.in+"”":""),
-    legend:false,img:o.p||wbArt({title:o.n,wbCourse:o.c,country:c}),src:"wb",wbId:o.i,wbCourse:o.c||"",ytUrl:"",key,country:c,order:RECIPES.length,
+    desc:o.own?`${c.name} · ${course[0]}`:`${c.name} · ${course[0]} · Wikibooks`,yt:o.n+" recipe",ing,steps,
+    tip:(o.nt&&o.nt[0])||(o.own?"":"Wikibooks tarifi; içerik İngilizcedir."),story:(o.own?"Bu tarif Dünya Mutfağı’na özgüdür.":credit)+(o.in?(o.own?" ":" Wikibooks’taki açıklama: “")+o.in+(o.own?"":"”"):""),
+    own:!!o.own,legend:false,img:o.p||wbArt({title:o.n,wbCourse:o.c,country:c}),src:"wb",wbId:o.i,wbCourse:o.c||"",ytUrl:"",key,country:c,order:RECIPES.length,
     wb:{url,drawn:!o.p,img:o.p?{a:o.pa||"",l:o.pl||"",u:o.pu||"",r:!!o.pr}:null},
-    en:{time:wm?wbFmt(wm,true):E.timeEn,serves:o.sv?"Serves "+o.sv:"—",desc:`${o.a==="Unknown"?"World":o.a} · ${course[1]} · Wikibooks`,
-      story:creditEn+(o.in?" "+o.in:""),tip:(o.nt&&o.nt[0])||"Recipe from the Wikibooks Cookbook."}};
+    en:{time:wm?wbFmt(wm,true):E.timeEn,serves:o.sv?"Serves "+o.sv:"—",desc:`${o.a==="Unknown"?"World":o.a} · ${course[1]}${o.own?"":" · Wikibooks"}`,
+      story:(o.own?"This recipe is original to Dünya Mutfağı.":creditEn)+(o.in?" "+o.in:""),tip:(o.nt&&o.nt[0])||"Recipe from the Wikibooks Cookbook."}};
 }
 function mdbMerge(list){
   if(!list||!list.length)return 0;
   const have=new Set(RECIPES.map(r=>r.key));let n=0;
-  list.forEach(o=>{if(!o||!o.i||have.has("wb-"+o.i))return;const r=mdbToRecipe(o);if(!r.ing.length&&!r.steps.length)return;RECIPES.push(r);have.add(r.key);n++});
+  const HIDE=/^Abacha Mmiri/i;list.forEach(o=>{if(!o||!o.i||have.has("wb-"+o.i)||HIDE.test(o.n||""))return;const r=mdbToRecipe(o);if(!r.ing.length&&!r.steps.length)return;RECIPES.push(r);have.add(r.key);n++});
   MDB_INFO.count=RECIPES.filter(r=>r.src==="wb").length;
   try{MIX=null}catch(e){}
   return n;
 }
-mdbMerge(WB_DATA);
+/* Elle eklenen tarifler */
+const WB_EXTRA=[{"i": 9000001, "n": "Lahmacun (Turkish Thin Meat Flatbread)", "a": "Turkish", "c": "Main course", "L": ["§ Dough", "500 g (4 cups) plain flour", "1 tsp salt", "1 tsp sugar", "1 tsp instant dry yeast", "about 250 ml (1 cup) lukewarm water", "2 tbsp olive oil", "§ Topping", "300 g minced lamb or beef", "2 medium tomatoes, grated and drained", "1 medium onion, grated and squeezed dry", "1 green pepper, finely chopped", "3 garlic cloves, crushed", "1 small bunch of parsley, finely chopped", "1 tbsp tomato paste", "1 tbsp red pepper paste (biber salçası)", "1 tsp paprika", "1 tsp pul biber (chilli flakes)", "1 tsp salt", "½ tsp black pepper", "§ To serve", "Lemon wedges", "Fresh parsley", "Sliced red onion (optional)", "Sumac (optional)"], "s": ["Mix the flour, salt, sugar and yeast. Add the water and olive oil and knead for 8–10 minutes until smooth and elastic. Cover and let rise for 1 hour.", "Mix all the topping ingredients in a bowl until it becomes a thick, spreadable paste. If it is wet, drain off the excess liquid, otherwise the dough will turn soggy.", "Heat the oven to its highest setting, 250 °C (480 °F), with a baking tray or pizza stone inside.", "Divide the dough into 8 balls. On a floured surface roll each one out as thin as you can, almost see-through, to about 20–25 cm (8–10 in) across.", "Spread a thin, even layer of topping over each round, right to the edges. Use about 2 heaped tablespoons each.", "Bake one or two at a time for 5–7 minutes, until the edges are lightly golden and the base is crisp but still bendable. Do not overbake.", "Serve hot, scattered with parsley and onion, with lemon squeezed over. Roll it up around the herbs and eat it with your hands."], "k": ["flour", "salt", "sugar", "yeast", "water", "olive oil", "lamb", "beef", "tomatoes", "onion", "green pepper", "garlic", "parsley", "tomato paste", "pepper paste", "paprika", "chilli flakes", "lemon", "sumac"], "nt": ["Roll the dough very thin and keep the topping thin too; that is what makes lahmacun crisp.", "Squeeze the grated onion and tomato well so the mixture is not watery.", "A very hot oven is the key; a home oven works best with a preheated pizza stone or inverted baking tray."], "in": "Lahmacun is a thin, crisp flatbread topped with spiced minced meat, tomato and herbs, a staple of Turkish street food and the southeast of the country. It is usually rolled up around fresh parsley with a squeeze of lemon.", "tm": "1 hour 30 minutes", "df": 3, "sv": 4, "v": 0, "own": 1, "p": "https://commons.wikimedia.org/wiki/Special:FilePath/Lahmacun_in_Istanbul.jpg?width=640", "pa": "LWYang", "pl": "CC BY 2.0", "pu": "https://commons.wikimedia.org/wiki/File:Lahmacun_in_Istanbul.jpg"}];
+mdbMerge(WB_DATA.concat(WB_EXTRA));
 /* Wikibooks kaynak ve lisans notu (CC BY-SA 4.0 gereği her tarifte gösterilir) */
 function wbCredit(r){
   if(!r.wb)return"";const en=LANG==="en",im=r.wb.img;
+  if(r.own)return im&&im.l?`<div class="wb-credit"><b>📷 ${en?"Photo":"Fotoğraf"}:</b> ${esc(im.a)} · <a href="${esc(im.u)}" target="_blank" rel="noopener">Wikimedia Commons</a> · ${esc(im.l)}</div>`:"";
   return `<div class="wb-credit"><b>📖 ${en?"Source":"Kaynak"}:</b> <a href="${r.wb.url}" target="_blank" rel="noopener">Wikibooks Cookbook – ${esc(r.title)}</a>
     · ${en?"Licence":"Lisans"}: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.${en?"en":"tr"}" target="_blank" rel="noopener">CC BY-SA 4.0</a>
     · ${en?"Adapted for this site’s layout.":"Sitenin düzenine uyarlanmıştır."}
@@ -1358,7 +1366,7 @@ const WB_BAD_IMG=new Set([129664, 129762]); /* görseli çizim/şema olan tarifl
 function thumbUrl(r){
   if(r.src==="wb"&&r.wb&&!r.wb.drawn&&WB_BAD_IMG.has(r.wbId))return r._art||(r._art=wbArt({title:r.title,wbCourse:r.wbCourse,country:r.country}));
   return r.img||photoUrl(r.key)}
-function artHTML(r){const u=thumbUrl(r);return u?`<img decoding="async" src="${u}" alt="${esc(L(r,"title"))}" loading="lazy">`:r.emoji}
+function artHTML(r){const u=thumbUrl(r);return u?`<img src="${u}" alt="${esc(L(r,"title"))}" loading="lazy" decoding="async">`:r.emoji}
 let PROFILE=(()=>{
   const ok=n=>{try{const u=JSON.parse(localStorage.getItem("bm-auth-users")||"{}");return !!(n&&u[String(n).trim().replace(/\s+/g," ").toLocaleLowerCase("tr")]&&store.get("bm-profiles",{})[n])}catch(e){return false}};
   try{const s=sessionStorage.getItem("bm-session");if(s){const n=JSON.parse(s);if(ok(n))return n}}catch(e){}
@@ -1458,7 +1466,7 @@ function renderLegends(){
 function renderHero(){
   $("heroFlags").innerHTML=DATA.filter(c=>!c.mdb).map(c=>`<span title="${CN(c)}">${FL(c)}</span>`).join("");
   {const hd=$("heroDishes");if(hd){const item=(r,dup)=>`<button type="button" class="hd-item" data-key="${r.key}"${dup?' tabindex="-1" aria-hidden="true"':""}><span class="hd-img">${artHTML(r)}</span><span class="hd-txt"><b>${esc(L(r,"title"))}</b><small>${FL(r.country)} ${esc(CN(r.country))}</small></span></button>`;
-    const HR=RECIPES.filter(r=>r.src!=="wb").concat(RECIPES.filter(r=>r.src==="wb"&&r.wb&&!r.wb.drawn).slice(0,16));hd.innerHTML=`<div class="hd-track">${HR.map(r=>item(r)).join("")}${HR.map(r=>item(r,1)).join("")}</div>`;
+    let HR=RECIPES.filter(r=>r.src!=="wb").concat(RECIPES.filter(r=>r.src==="wb"&&r.wb&&!r.wb.drawn).slice(0,16));if(matchMedia("(max-width:700px)").matches)HR=HR.filter(r=>r.src==="wb"||r.legend).concat(HR.filter(r=>!(r.src==="wb"||r.legend))).slice(0,18);hd.innerHTML=`<div class="hd-track">${HR.map(r=>item(r)).join("")}${HR.map(r=>item(r,1)).join("")}</div>`;
     hd.querySelectorAll(".hd-item").forEach(b=>b.onclick=()=>openSheet(b.dataset.key))}}
   $("heroText").textContent=t("heroText",DATA.length,RECIPES.length);
 }
@@ -1608,19 +1616,12 @@ let voiceOn=canSpeak&&store.get("bm-voice",false)===true;
 const FEMALE=/(female|kadın|woman|yelda|emel|seda|filiz|samantha|zira|karen|victoria|susan|allison|ava|serena|moira|tessa|fiona|aria|jenny|libby|sonia|kyoko|o-ren|yuna|sora|mei-?jia|ting-?ting|sin-?ji|haruka|ayumi|nanami|sayaka|heami|sunhi|jimin|huihui|yaoyao|xiaoxiao|xiaoyi|hsiaochen|hanhan|kanya|premwadee|achara|linh|hoaimy|damayanti|gadis|amira|lekha|swara|neerja|kalpana|heera)/i;
 const ASIA=/^(ja|ko|zh|th|vi|id|ms|hi|ta|te|bn|fil|km|lo|my|ne|si|mn)/i;
 let voiceName=store.get("bm-voice-name","");
-const FEMALE_PITCH=1.6;
-let pitchTouched=store.get("bm-pitch-set",false)===true;
-let pitchV=pitchTouched?(+store.get("bm-pitch",FEMALE_PITCH)||FEMALE_PITCH):FEMALE_PITCH;
-function effPitch(){
-  if(pitchTouched)return pitchV;
-  const v=pickVoice(LANG==="en"?"en-US":"tr-TR");
-  return v&&FEMALE.test(v.name)?1:FEMALE_PITCH;
-}
-function pitchWord(v){return v<0.95?t("pLow"):v<1.25?t("pNormal"):v<1.75?t("pHigh"):t("pVeryHigh")}
+let voiceRate=(()=>{const v=+store.get("bm-voice-rate",.95);return v>=.6&&v<=1.6?v:.95})();
+function effPitch(){return 1}
+function rateWord(v){const tr=LANG!=="en";return v<.8?(tr?"Yavaş":"Slow"):v<1.1?"Normal":v<1.4?(tr?"Hızlı":"Fast"):(tr?"Çok hızlı":"Very fast")}
 function updatePitchUI(){
   const row=$("pitchRow");if(!row)return;row.hidden=!canSpeak;
-  const ep=effPitch();$("pitch").value=ep;$("pitchVal").textContent=pitchWord(ep);$("pitchLbl").textContent=t("pitchLbl");
-  const fb=$("femaleBtn");fb.textContent=t("femaleBtn");fb.setAttribute("aria-pressed",ep>=1.4);
+  $("rate").value=voiceRate;$("rateVal").textContent=rateWord(voiceRate)+" · "+(+voiceRate).toFixed(2).replace(/0$/,"")+"×";$("rateLbl").textContent=LANG==="en"?"Speed":"Hız";
 }
 function allVoices(){try{return speechSynthesis.getVoices()||[]}catch(e){return[]}}
 function pickVoice(lang){
@@ -1651,7 +1652,7 @@ function speak(text){
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
     const lang=LANG==="en"?"en-US":"tr-TR";u.lang=lang;const v=pickVoice(lang);if(v){u.voice=v;u.lang=v.lang}
-    u.rate=.95;u.pitch=Math.min(2,Math.max(0,effPitch()));speechSynthesis.speak(u);
+    u.rate=voiceRate;u.pitch=1;speechSynthesis.speak(u);
   }catch(e){}
 }
 function stopSpeak(){if(canSpeak){try{speechSynthesis.cancel()}catch(e){}}}
@@ -2010,7 +2011,7 @@ function auSlides(){
   const row=pick.map(s=>`<img decoding="async" src="${s}" alt="" loading="lazy">`).join("");
   // yana kayan şerit kaldırıldı; sadece arka plandaki sütunlar akıyor
   // arka planda yukarı/aşağı akan yemek sütunları
-  const cols=7,per=Math.ceil(imgs.length/cols)+3;let html="";
+  const small=matchMedia("(max-width:700px)").matches,cols=small?3:7,per=small?5:Math.ceil(imgs.length/cols)+3;let html="";
   for(let c=0;c<cols;c++){const list=[];for(let i=0;i<per;i++)list.push(imgs[(c*5+i*3)%imgs.length]);
     const tiles=list.map(u=>`<img decoding="async" src="${u}" alt="" loading="lazy">`).join("");html+=`<div class="au-bgcol">${tiles}${tiles}</div>`}
   $("auBgCols").innerHTML=html;
@@ -2470,7 +2471,7 @@ function renderProfileExtra(){
     $("bkApply").onclick=()=>{if(restoreBackup($("bkIn").value)){toast(gt("bkDone"));loadProfileData();renderProfile()}else $("bkErr").textContent=gt("bkBad")}};
   setPpTab(ppTab);
 }
-const BK_KEYS=["bm-favs","bm-checks","bm-pantry","bm-stats","bm-notes","bm-done","bm-chef","bm-chef-prefs","bm-chef-learn","bm-chef-voice"];
+const BK_KEYS=["bm-favs","bm-checks","bm-pantry","bm-stats","bm-notes","bm-done","bm-chef","bm-chef-prefs","bm-chef-learn","bm-chef-voice","bm-shop","bm-plan"];
 function makeBackup(){
   const p=getProfiles()[PROFILE]||{},data={v:1,name:PROFILE,meta:{av:p.av||null,bio:p.bio||"",cuisine:p.cuisine||""},d:{}};
   BK_KEYS.forEach(k=>{const v=store.get(k+"@"+PROFILE,null);if(v!==null)data.d[k]=v});
@@ -2609,15 +2610,15 @@ $("pmYes").onclick=async()=>{
 const AIT={
  tr:{fab:"Şef",title:"Şef",sub:"Kendi yapay zekâmız · çevrimdışı",ph:"Şef'e bir şey sor…",send:"Gönder",stop:"Durdur",clear:"Sohbeti temizle",close:"Kapat",
   foot:"Kendi yapay zekâ motorumuzla çalışır · internetsiz",thinking:"Şef düşünüyor",ctx:t=>`📖 Şu an açık tarif: ${t}`,ask:"👨‍🍳 Şef'e sor",
-  hello:"Merhaba! Ben <b>Şef</b>, sitenin kendi yapay zekâsıyım. 👨‍🍳<br>Sana <b>yemek önerebilir</b>, tarifleri <b>kişi sayısına göre ayarlayabilir</b>, eksik malzemeye <b>alternatif</b> bulabilir ve yemeklerin hikâyesini anlatabilirim.<br>🎙️ <b>Sesli sohbet</b> düğmesiyle benimle konuşarak da sohbet edebilirsin; ellerin hamurdayken çok işe yarar!",
-  sugGeneral:["Tavuk ve pirinçle ne yapabilirim?","30 dakikada hazır bir yemek öner","Vejetaryen bir yemek öner","Bir tatlı öner","Neler yapabilirsin?"],
-  sugRecipe:["Bu tarifi 2 kişilik yap","Eksik malzemeye alternatif öner","Bunun hikâyesi ne?","Buna benzer tarifler","Nerede yenir?"],
+  hello:"Merhaba! Ben <b>Şef</b>, sitenin kendi yapay zekâsıyım. 👨‍🍳<br>Sana <b>yemek önerebilir</b>, tarifleri <b>okuyup sorularını yanıtlayabilir</b>, yemeğine <b>ekstra ne ekleyebileceğini</b> düşünüp önerebilir, <b>kişi sayısına göre ayarlayabilir</b> ve eksik malzemeye <b>alternatif</b> bulabilirim.<br>🎙️ <b>Sesli sohbet</b> düğmesiyle benimle konuşarak da sohbet edebilirsin; ellerin hamurdayken çok işe yarar!",
+  sugGeneral:["Tavuk ve pirinçle ne yapabilirim?","30 dakikada hazır bir yemek öner","Pilava ne gider?","Yemeğin tadı düz geliyor, ne yapayım?","Neler yapabilirsin?"],
+  sugRecipe:["Buna ekstra ne ekleyebilirim?","Bu tarifi 2 kişilik yap","Vejetaryen mi?","Eksik malzemeye alternatif öner","Buna benzer tarifler"],
   err:{rate_limited:"Şu an çok fazla istek var. Biraz bekleyip tekrar dene.",session_expired:"Oturumun sona ermiş; Claude'a yeniden giriş yap.",refused:"Bu soruya yanıt veremiyorum. Farklı bir şekilde sormayı dene.",empty_completion:"Bir yanıt oluşturulamadı. Soruyu biraz sadeleştirip tekrar dene.",prompt_too_large:"Sohbet çok uzadı. Sohbeti temizleyip yeniden dene.",upstream_error:"Bağlantıda bir sorun oldu. Tekrar dene.",not_granted:"Yapay zekâ özelliği için izin verilmedi.",other:"Bir sorun oluştu. Tekrar dene."}},
  en:{fab:"Chef",title:"Chef",sub:"Our own AI · works offline",ph:"Ask the Chef anything…",send:"Send",stop:"Stop",clear:"Clear chat",close:"Close",
   foot:"Runs on our own AI engine · works offline",thinking:"The Chef is thinking",ctx:t=>`📖 Open recipe: ${t}`,ask:"👨‍🍳 Ask the Chef",
-  hello:"Hi! I'm the <b>Chef</b>, the site's own AI. 👨‍🍳<br>I can <b>suggest dishes</b>, <b>scale recipes</b>, find <b>substitutes</b> for missing ingredients and tell you the stories behind the food.<br>🎙️ Tap <b>Voice chat</b> to talk to me hands-free, perfect when your hands are covered in dough!",
-  sugGeneral:["What can I make with chicken and rice?","Suggest a dish ready in 30 minutes","Suggest a vegetarian dish","Suggest a dessert","What can you do?"],
-  sugRecipe:["Scale this recipe for 2 people","Suggest substitutes for missing items","What's the story behind it?","Similar recipes","Where to eat it?"],
+  hello:"Hi! I'm the <b>Chef</b>, the site's own AI. 👨‍🍳<br>I can <b>suggest dishes</b>, <b>read a recipe and answer questions about it</b>, think through <b>what extras to add</b> to your dish, <b>scale recipes</b> and find <b>substitutes</b>.<br>🎙️ Tap <b>Voice chat</b> to talk to me hands-free, perfect when your hands are covered in dough!",
+  sugGeneral:["What can I make with chicken and rice?","Suggest a dish ready in 30 minutes","What goes well with rice?","My dish tastes flat, what can I do?","What can you do?"],
+  sugRecipe:["What extras could I add to this?","Scale this recipe for 2 people","Is it vegetarian?","Suggest substitutes for missing items","Similar recipes"],
   err:{rate_limited:"Too many requests right now. Wait a bit and try again.",session_expired:"Your session expired; sign in to Claude again.",refused:"I can't answer that one. Try asking differently.",empty_completion:"No answer was produced. Try a simpler question.",prompt_too_large:"The chat got too long. Clear it and try again.",upstream_error:"There was a connection problem. Try again.",not_granted:"Permission for the AI feature wasn't granted.",other:"Something went wrong. Try again."}}
 };
 const at=k=>AIT[LANG][k];
@@ -2666,8 +2667,8 @@ function aiFormat(text){
   close();return out;
 }
 function aiBind(el){el.querySelectorAll(".ai-rlink").forEach(b=>b.onclick=()=>{if(matchMedia("(max-width:640px)").matches)closeAi();openSheet(b.dataset.key,"ing")})}
-const AIW={tr:{hi:"Merhaba{n}! Ben Şef 👋",sub:"Yemek, tarif ya da sadece sohbet… Ne istersen sor.",cards:[["🍳","Bugün ne pişirsem?"],["🥘","Tavuk ve pirinçle ne yapabilirim?"],["⚖️","1 su bardağı un kaç gram?"],["🎲","Sayı tahmin oyunu oynayalım"]]},
-            en:{hi:"Hi{n}! I'm the Chef 👋",sub:"Food, recipes or just a chat… ask me anything.",cards:[["🍳","What should I cook today?"],["🥘","What can I make with chicken and rice?"],["⚖️","How many grams is a cup of flour?"],["🎲","Let's play a number guessing game"]]}};
+const AIW={tr:{hi:"Merhaba{n}! Ben Şef 👋",sub:"Yemek, tarif ya da sadece sohbet… Ne istersen sor.",cards:[["🍳","Bugün ne pişirsem?"],["🥘","Tavuk ve pirinçle ne yapabilirim?"],["🧂","Yemeğime ekstra ne ekleyebilirim?"],["🎲","Sayı tahmin oyunu oynayalım"]]},
+            en:{hi:"Hi{n}! I'm the Chef 👋",sub:"Food, recipes or just a chat… ask me anything.",cards:[["🍳","What should I cook today?"],["🥘","What can I make with chicken and rice?"],["🧂","What extras could I add to my dish?"],["🎲","Let's play a number guessing game"]]}};
 function aiTime(t){return t?new Date(t).toLocaleTimeString(LANG==="en"?"en-GB":"tr-TR",{hour:"2-digit",minute:"2-digit"}):""}
 function aiRender(){
   const log=$("aiLog"),W=AIW[LANG];
@@ -2834,14 +2835,17 @@ const ChefAI=(()=>{
   const DRINK=new Set(["tr-8"]);
   const isVeg=r=>!(NEEDS[r.key]||[]).flat().some(x=>MEAT.has(x));
   const isSoup=r=>/corba|soup|tom yum|gazpacho|tteokguk|dal/.test(N(r.title+" "+(r.en&&r.en.title||"")));
+  let _vecs=null;
+  const V=()=>{if(_vecs&&_vecs.length===RECIPES.length)return _vecs;
   const docs=RECIPES.map(r=>[...feats(r.title+" "+r.desc+" "+(r.en?r.en.title+" "+r.en.desc:"")),...(NEEDS[r.key]||[]).flat().map(x=>"@"+x),"@c_"+r.country.id]);
   const df={};docs.forEach(d=>new Set(d).forEach(f=>df[f]=(df[f]||0)+1));
   const vecs=docs.map(d=>{const tf={};d.forEach(f=>tf[f]=(tf[f]||0)+1);const v={};let n=0;for(const f in tf){v[f]=tf[f]*Math.log(RECIPES.length/df[f]);n+=v[f]*v[f]}n=Math.sqrt(n)||1;for(const f in v)v[f]/=n;return v});
+  return _vecs=vecs};
   const cos=(a,b)=>{let s=0;for(const f in a)if(b[f])s+=a[f]*b[f];return s};
   const idx=k=>RECIPES.findIndex(r=>r.key===k);
   function similarTo(keys,exclude=new Set(),n=3){
     const base=keys.map(idx).filter(i=>i>=0);if(!base.length)return[];
-    return RECIPES.map((r,i)=>({r,s:base.reduce((a,b)=>a+cos(vecs[i],vecs[b]),0)/base.length})).filter(x=>!exclude.has(x.r.key)).sort((a,b)=>b.s-a.s).slice(0,n).map(x=>x.r);
+    return RECIPES.map((r,i)=>({r,s:base.reduce((a,b)=>a+cos(V()[i],V()[b]),0)/base.length})).filter(x=>!exclude.has(x.r.key)).sort((a,b)=>b.s-a.s).slice(0,n).map(x=>x.r);
   }
   function recommend(f){
     let list=RECIPES.map(r=>{
@@ -2849,6 +2853,9 @@ const ChefAI=(()=>{
       let s=0;const why=[];
       const need=NEEDS[r.key]||[];
       if(f.ings.length){const have=need.filter(q=>(Array.isArray(q)?q:[q]).some(x=>f.ings.includes(x))).length;if(!have)return null;s+=have*3-(need.length-have)*.25;why.push("ing")}
+      if(f.not&&f.not.length&&need.flat().some(x=>f.not.includes(x)))return null;
+      if(f.noDessert&&(DESSERT.has(r.key)||catsOf(r).includes("dessert")))return null;
+      if(f.noSoup&&isSoup(r))return null;
       if(f.country){if(r.country.id!==f.country)return null;s+=2}
       if(f.minutes){if(r.mins>f.minutes)return null;s+=1.5-r.mins/100}
       if(f.easy){if(r.level!=="Kolay")return null;s+=1}
@@ -2856,7 +2863,7 @@ const ChefAI=(()=>{
       if(ctx.prefs&&ctx.prefs.spicy){const sp=(NEEDS[r.key]||[]).flat().some(x=>x==="aci_biber"||x==="pul_biber"||x==="gochujang");s+=sp?ctx.prefs.spicy*1.2:0}
       if(f.dessert){if(!DESSERT.has(r.key))return null;s+=2}
       if(f.soup){if(!isSoup(r))return null;s+=2}
-      if(favs.size){const fb=[...favs].map(idx).filter(i=>i>=0);if(fb.length)s+=fb.reduce((a,b)=>a+cos(vecs[idx(r.key)],vecs[b]),0)/fb.length}
+      if(favs.size){const fb=[...favs].map(idx).filter(i=>i>=0);if(fb.length)s+=fb.reduce((a,b)=>a+cos(V()[idx(r.key)],V()[b]),0)/fb.length}
       s+=Math.random()*.15;                                  // aynı soruda biraz çeşitlilik
       return {r,s};
     }).filter(Boolean).sort((a,b)=>b.s-a.s);
@@ -3132,10 +3139,320 @@ const ChefAI=(()=>{
     return en()?pick(["Interesting! Tell me more. 🙂","I see. How does that make you feel?","Really? And then what happened?"]):pick(["İlginç! Biraz daha anlatır mısın? 🙂","Anlıyorum. Bu sana nasıl hissettiriyor?","Öyle mi? Sonra ne oldu?","Hmm, bunu hiç düşünmemiştim. Devam et 🙂"]);
   }
 
+  /* ---------- 6) DÜŞÜNME KATMANI: tarifi okuma + akıl yürütme ----------
+     Hazır cümle okumaz: açık/anılan tarifin malzeme ve adımlarını OKUR, yemeğin türünü ve
+     hangi lezzet unsurlarının (asit, acı, ekşi, çıtır, taze ot…) eksik olduğunu ÇIKARIR,
+     ekleme önerilerini buna göre seçer; her seferinde farklı seçenekler sunar. */
+  const RX_SUF="(?:lar|ler|i|u|a|e|in|un|la|le|li|lu|dan|den|da|de|yi|yu|ye|ya|si|su|ni|nu|na|ne|s|es)?";
+  const hasW=(txt,w)=>new RegExp("(^|[^a-z])"+N(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+RX_SUF+"($|[^a-z])").test(txt);
+  const anyW=(txt,list)=>list.some(w=>hasW(txt,w));
+  const recLines=r=>[].concat(r.ing||[],(r.en&&r.en.ing)||[]);
+  const recText=r=>N(recLines(r).join(" | "));
+  const recSteps=r=>L(r,"steps")||r.steps||[];
+  const PROF_KW={
+    acid:["limon","sirke","nar eksisi","domates","lemon","vinegar","tomato","lime","demirhindi","tamarind","sumak","sumac"],
+    heat:["aci","pul biber","biber salcasi","chili","chilli","cayenne","jalapeno","gochujang","sriracha","harissa","red pepper flakes","hot pepper"],
+    rich:["krema","tereyag","peynir","mascarpone","cream","butter","cheese","kaymak","ghee","tahin","hindistan cevizi","coconut"],
+    fresh:["maydanoz","nane","dereotu","kisnis","feslegen","parsley","mint","dill","cilantro","coriander","basil","roka","arugula","taze sogan","scallion","spring onion"],
+    crunch:["ceviz","findik","badem","susam","kruton","fistik","almond","walnut","sesame","peanut","crouton","nuts"],
+    umami:["soya","soy sauce","miso","mantar","mushroom","parmesan","balik sosu","fish sauce","dashi","ancuez","anchovy","et suyu","stock","broth"],
+    sweet:["seker","bal","honey","sugar","pekmez","molasses","syrup","surup"]
+  };
+  const rolesOf=txt=>{const o={};for(const k in PROF_KW)o[k]=anyW(txt,PROF_KW[k]);return o};
+  const CAT_RX={
+    soup:/corba|soup|broth|bisque|chowder|gazpacho|tom yum|ramen/,
+    rice:/pilav|pirinc|rice|risotto|paella|biryani|pilaf|sushi|bibimbap|jollof/,
+    pasta:/makarna|pasta|spagetti|spaghetti|noodle|eriste|manti|lazanya|lasagn|gnocchi|ravioli|pad thai/,
+    egg:/yumurta|egg|omlet|omelet|menemen|tortilla espanola/,
+    bread:/pide|lahmacun|pizza|ekmek|bread|taco|burrito|hamur|naan|focaccia|borek|pancake|krep|sandwich|burger/,
+    salad:/salata|salad|tabbouleh|slaw/,
+    legume:/mercimek|nohut|fasulye|barbunya|dal\b|lentil|bean|chickpea|hummus/,
+    dessert:/tatli|dessert|pudding|cake|kek|baklava|sutlac|tiramisu|cookie|kurabiye|pie\b|tart|brownie|helva|halva|ice cream|dondurma/,
+    fish:/balik|fish|karides|shrimp|prawn|ceviche|somon|salmon|tuna|seafood|calamari|midye/,
+    chicken:/tavuk|chicken|hindi|turkey|duck|ordek/,
+    meat:/kiyma|dana|kuzu|et\b|beef|lamb|pork|steak|kofte|meatball|kebab|kebap|sucuk|pastirma|sausage|ribs|bacon|mince/
+  };
+  function catsOf(r){
+    const txt=N(r.title+" "+(r.en&&r.en.title||"")+" "+(r.desc||"")+" "+recText(r)),out=[];
+    for(const k in CAT_RX)if(CAT_RX[k].test(txt))out.push(k);
+    if(DESSERT.has(r.key)&&!out.includes("dessert"))out.push("dessert");
+    if(isSoup(r)&&!out.includes("soup"))out.push("soup");
+    if(!out.length||(!out.some(c=>["meat","chicken","fish","egg","legume"].includes(c))&&isVeg(r)))out.push("veg");
+    return out;
+  }
+  const CAT_LABEL={tr:{soup:"çorba",rice:"pilav/pirinç yemeği",pasta:"makarna/hamur yemeği",egg:"yumurtalı yemek",bread:"hamur işi",salad:"salata",legume:"baklagil yemeği",dessert:"tatlı",fish:"deniz ürünü yemeği",chicken:"tavuk yemeği",meat:"etli yemek",veg:"sebze yemeği"},
+    en:{soup:"soup",rice:"rice dish",pasta:"pasta/noodle dish",egg:"egg dish",bread:"bread/dough dish",salad:"salad",legume:"legume dish",dessert:"dessert",fish:"seafood dish",chicken:"chicken dish",meat:"meat dish",veg:"vegetable dish"}};
+  const ROLE_ICON={acid:"🍋",heat:"🌶️",rich:"🧈",fresh:"🌿",crunch:"🥜",umami:"🍄",sweet:"🍯",aroma:"🧄",protein:"🥚",side:"🥗",cool:"🥛"};
+  const ROLE_NAME={tr:{acid:"asit",heat:"acı",rich:"yağlılık/kremsilik",fresh:"taze ot",crunch:"çıtırlık",umami:"derin lezzet",sweet:"tatlılık",aroma:"aroma",protein:"doyuruculuk",side:"yan lezzet",cool:"serinlik"},
+    en:{acid:"acidity",heat:"heat",rich:"richness",fresh:"fresh herbs",crunch:"crunch",umami:"depth",sweet:"sweetness",aroma:"aroma",protein:"heartiness",side:"a side",cool:"coolness"}};
+  const ALL="soup rice pasta egg bread salad legume dessert fish chicken meat veg".split(" ");
+  const SAV=ALL.filter(c=>c!=="dessert");
+  /* id, anahtar sözcükler, rol, uyumlu türler, etiketler, TR[ad,neden,nasıl], EN[name,why,how], zaman */
+  const XK=[
+   ["limon",["limon","lemon","lime"],"acid",SAV,"","Limon sıkmak","Asit, yağlı ve ağır tatları dengeler; yemeğin tadını 'açar'.","Servis ederken kişi başı ½ limon sık; kabuğunu rendelersen aroması artar.","Squeeze of lemon","Acidity balances rich, heavy flavours and brightens the dish.","Squeeze ½ lemon per person at the table; a little grated zest adds aroma.","finish"],
+   ["nane",["nane","mint","kuru nane"],"fresh","soup pasta legume veg salad egg rice".split(" "),"","Nane","Serin ve ferah bir koku katar; özellikle yoğurtlu, baklagilli ve hamurlu yemeklerde çok yakışır.","1 yemek kaşığı tereyağını ısıt, 1 tatlı kaşığı kuru nane at, 10 saniye çevirip üstüne gezdir.","Mint","Adds a cool, fresh note; great with yoghurt, legumes and dough dishes.","Heat 1 tbsp butter, add 1 tsp dried mint, swirl 10 seconds and drizzle on top.","finish"],
+   ["tazeot",["maydanoz","dereotu","kisnis","feslegen","parsley","dill","cilantro","coriander","basil","taze ot","fresh herbs"],"fresh",SAV,"","Taze ot (maydanoz, dereotu, kişniş…)","Taze ot, pişmiş yemeğe canlılık ve renk verir.","İnce kıyıp son dakikada ya da servis anında serp; pişirirken eklersen aroması kaybolur.","Fresh herbs (parsley, dill, coriander…)","Fresh herbs add brightness and colour to cooked food.","Chop finely and scatter at the end or when serving; cooking them kills the aroma.","finish"],
+   ["yogurt",["yogurt","yoghurt","cacik","tzatziki"],"cool","meat chicken veg legume rice bread fish pasta".split(" "),"","Yoğurt veya cacık","Serinletir, acı ve baharatı yumuşatır, yağlı yemeklere hafiflik katar.","Yanına 2–3 yemek kaşığı süzme yoğurt koy; istersen biraz sarımsak ve nane karıştır.","Yoghurt or tzatziki","Cools the palate, softens heat and spice and lightens rich dishes.","Serve 2–3 tbsp strained yoghurt on the side; stir in a little garlic and mint if you like.","finish"],
+   ["tereyagli",["tereyagi","tereyag","butter","kizdirilmis yag"],"rich","pasta egg soup legume veg rice bread".split(" "),"","Baharatlı tereyağı","Yemeğe yuvarlak, kremsi bir tat ve güzel bir parlaklık verir.","2 yemek kaşığı tereyağını eritip 1 tatlı kaşığı pul biber ya da kekik ekle; servis anında üstüne gezdir.","Spiced butter","Gives a round, creamy flavour and a lovely sheen.","Melt 2 tbsp butter with 1 tsp chilli flakes or thyme and drizzle over when serving.","finish"],
+   ["aci",["aci","acili","pul biber","biber","chili","chilli","sriracha","harissa","cayenne"],"heat",SAV,"heat","Acı (pul biber, acı sos)","Acı, tadı keskinleştirir ve yemeği daha 'canlı' yapar.","Önce ½ tatlı kaşığı pul biber ile başla, tadına bak; servis sırasında ayrıca acı sos sunarsan herkes kendi ayarını yapar.","Heat (chilli flakes, hot sauce)","Heat sharpens flavours and makes the dish feel livelier.","Start with ½ tsp chilli flakes and taste; serve hot sauce on the side so everyone can adjust.","cook"],
+   ["peynir",["peynir","cheese","parmesan","kasar","cheddar","rendelenmis peynir"],"rich","pasta rice egg veg bread meat soup legume".split(" "),"dairy","Rendelenmiş peynir","Tuzlu, yağlı ve umami; ısınınca yemeğin içine karışıp kremsi bir doku yapar.","Ocağı kapattıktan sonra 2–3 yemek kaşığı eski kaşar ya da parmesan serp, kapağı kapatıp 1 dakika bekle.","Grated cheese","Salty, rich and savoury; melts into the dish for a creamy texture.","Take the pan off the heat, sprinkle 2–3 tbsp aged cheese, cover for 1 minute.","finish"],
+   ["kizsogan",["kizarmis sogan","citir sogan","crispy onion","fried onion","sogan"],"crunch","rice legume soup meat veg chicken egg bread".split(" "),"","Çıtır kızarmış soğan","Tatlımsı, çıtır bir doku; pilav ve baklagillerde çok iyi gider.","1 soğanı ince halka doğra, un bulayıp kızgın yağda altın sarısı olana kadar kızart; üzerine serp.","Crispy fried onions","Sweet and crunchy; wonderful on rice and legumes.","Slice 1 onion into thin rings, dust with flour, fry until golden and scatter on top.","finish"],
+   ["kuruyemis",["ceviz","findik","badem","fistik","susam","nuts","almond","walnut","sesame","kuruyemis","antep fistigi"],"crunch","salad veg rice legume chicken dessert egg soup".split(" "),"nut","Kavrulmuş ceviz/fındık/susam","Çıtır doku ve kavrulmuş, yağlı bir aroma getirir.","Kuru tavada 2 dakika kavur, iri kır ve en son serp. (Alerjisi olanlara dikkat!)","Toasted nuts or sesame","Brings crunch and a toasty, nutty aroma.","Toast in a dry pan for 2 minutes, crush roughly and add at the end. (Mind allergies!)","finish"],
+   ["kruton",["kruton","crouton","galeta","ekmek","bread"],"crunch","soup salad egg veg".split(" "),"","Kruton / kızarmış ekmek","Kremsi çorbalara ve salatalara çıtır bir kontrast katar.","Ekmeği küp doğra, zeytinyağı ve tuzla fırında ya da tavada kızart.","Croutons","Adds a crisp contrast to creamy soups and salads.","Cube bread, toss with olive oil and salt and toast in the oven or a pan.","finish"],
+   ["yumurta",["yumurta","egg","rafadan","sahanda"],"protein","rice veg pasta legume bread salad meat".split(" "),"egg","Üstüne yumurta (sahanda/rafadan)","Doyuruculuğu artırır, akan sarısı sos görevi görür.","Ayrı tavada tereyağında sahanda yap ya da 6 dakika haşla; yemeğin üstüne yerleştir.","Egg on top","Adds protein; the runny yolk works as a sauce.","Fry in butter or boil for 6 minutes and place on top.","finish"],
+   ["avokado",["avokado","avocado","guacamole"],"rich","egg bread salad rice fish chicken veg".split(" "),"","Avokado","Kremsi ve serin; acı ve baharatlı yemeklerle harika bir ikili.","Dilimleyip üstüne ya da yanına koy, üzerine limon ve tuz damlat.","Avocado","Creamy and cool; a great partner for spicy dishes.","Slice onto or beside the dish, with lemon and salt.","finish"],
+   ["mantar",["mantar","mushroom"],"umami","pasta rice meat chicken egg soup veg bread".split(" "),"","Sote mantar","Derin, topraksı bir lezzet (umami) ve et gibi bir doku ekler.","250 g mantarı dilimleyip yüksek ateşta yağsız 4–5 dakika sotele, sonra tereyağı ve tuz ekle.","Sautéed mushrooms","Adds deep, earthy flavour (umami) and a meaty bite.","Slice 250 g mushrooms and sauté on high heat for 4–5 minutes, then add butter and salt.","cook"],
+   ["sarimsak",["sarimsak","garlic"],"aroma",SAV,"","Sarımsak","Yemeğe derinlik ve aroma katar; hafif de olsa her şeyin tadını yükseltir.","2–3 diş sarımsağı ezip yağda 30 saniye (renk almadan) çevir ve yemeğe ekle.","Garlic","Adds depth and aroma and lifts almost anything.","Crush 2–3 cloves and stir in hot oil for 30 seconds (don't brown) before adding to the dish.","cook"],
+   ["zeytinyagi",["zeytinyagi","zeytin yagi","olive oil","sizma"],"rich","soup legume veg salad pasta egg fish bread".split(" "),"","Sızma zeytinyağı","Meyvemsi, yumuşak bir yağlılık verir; sıcak yemeklerde son dokunuş olarak harikadır.","Servis anında 1 yemek kaşığı sızma zeytinyağını üstüne gezdir (pişirmede kullanma).","Extra-virgin olive oil","Gives fruity, soft richness; a perfect finishing touch.","Drizzle 1 tbsp over the dish when serving (don't cook with it).","finish"],
+   ["soya",["soya","soy sauce","soya sosu"],"umami","rice meat chicken veg pasta soup egg fish".split(" "),"","Soya sosu","Tuz ve umami birlikte gelir; et ve pirinç yemeklerini 'doyurucu' kılar.","1 tatlı kaşığı ile başla, tuzu azalt. Pişirmenin ortasında ekle.","Soy sauce","Salt and umami in one; makes meat and rice dishes taste deeper.","Start with 1 tsp and reduce the salt. Add mid-way through cooking.","cook"],
+   ["bal",["bal","honey"],"sweet","chicken meat veg salad legume fish".split(" "),"","Bal (tatlı-acı denge)","Biraz tatlılık, acı ve ekşiyi yumuşatır; kızarmış yüzeylere güzel bir karamel verir.","1 tatlı kaşığı bal; acılı ya da ekşili yemeklerde son 2 dakikada ekle.","Honey","A touch of sweetness softens heat and sourness and caramelises nicely.","1 tsp honey; add in the last 2 minutes for spicy or sour dishes.","cook"],
+   ["nareksisi",["nar eksisi","pomegranate molasses","nar sosu"],"acid","meat chicken salad veg legume fish".split(" "),"","Nar ekşisi","Hem ekşi hem hafif tatlı; kebap, salata ve baklagillere çok yakışır.","1 yemek kaşığını son anda ekle; kızarmış etlerin üstüne gezdir.","Pomegranate molasses","Sour and lightly sweet; lovely on grilled meat, salads and legumes.","Add 1 tbsp at the end; drizzle over grilled meat.","finish"],
+   ["sumak",["sumak","sumac"],"acid","meat chicken salad rice egg fish veg".split(" "),"","Sumak","Limon gibi ekşi ama kuru; soğanlı, etli ve salata türü yemeklerde klasiktir.","Servis anında 1 tatlı kaşığı serp.","Sumac","Lemony but dry; classic with onions, meat and salads.","Sprinkle 1 tsp when serving.","finish"],
+   ["kimyon",["kimyon","cumin"],"aroma","legume meat veg rice soup chicken egg".split(" "),"","Kimyon","Sıcak, topraksı bir baharat; baklagil ve et yemeklerini tamamlar.","½ tatlı kaşığı kimyonu yağda 15 saniye çevirerek aç; ya da sonda serp.","Cumin","A warm, earthy spice that completes legumes and meat.","Bloom ½ tsp in hot oil for 15 seconds, or sprinkle at the end.","cook"],
+   ["tarcin",["tarcin","cinnamon"],"aroma","dessert rice".split(" "),"","Tarçın","Tatlılarda sıcaklık, pilav ve etli yemeklerde şaşırtıcı bir derinlik katar.","Bir tutam (¼ tatlı kaşığı) ile başla.","Cinnamon","Adds warmth to desserts and surprising depth to rice and meat.","Start with a pinch (¼ tsp).","cook"],
+   ["tursu",["tursu","kornison","pickle","pickled"],"acid","meat bread rice legume egg chicken".split(" "),"","Turşu / kornişon","Asit ve çıtırlık birlikte; yağlı ya da hamurlu yemekleri dengeler.","Yanında küçük bir kase olarak sun ya da ince doğrayıp üstüne serp.","Pickles","Acidity and crunch together; balances rich or doughy dishes.","Serve in a small bowl or chop finely and scatter on top.","finish"],
+   ["domates",["domates","kuru domates","tomato"],"acid","egg pasta bread salad legume rice".split(" "),"","Taze veya kuru domates","Tatlı-ekşi bir tazelik verir.","Taze ise küp doğrayıp en sonda ekle; kuru domatesi ince kesip yağında hafifçe ısıt.","Fresh or sun-dried tomato","Gives a sweet-sour freshness.","Add diced fresh tomato at the end; warm chopped sun-dried tomato in its oil.","finish"],
+   ["misir",["misir","bezelye","corn","peas"],"sweet","rice pasta soup egg meat chicken".split(" "),"","Mısır veya bezelye","Tatlımsı renkli taneler, hem görünüşü hem tadı canlandırır.","Konserve ise süzüp son 3 dakikada ekle; donmuşsa 2 dakika haşla.","Sweetcorn or peas","Sweet, colourful bites that lift look and taste.","Drain tinned ones and add in the last 3 minutes; blanch frozen ones for 2 minutes.","cook"],
+   ["ispanak",["ispanak","roka","spinach","arugula"],"fresh","pasta egg soup rice bread legume".split(" "),"","Ispanak veya roka","Bir avuç yeşillik hem renk hem hafif acımsı bir tazelik katar.","Ispanağı son 2 dakikada karıştır; roka ise tabağın üstüne çiğ serp.","Spinach or rocket","A handful of greens adds colour and a slightly bitter freshness.","Stir spinach in during the last 2 minutes; scatter rocket raw on the plate.","finish"],
+   ["hindistancevizi",["hindistan cevizi","coconut","hindistancevizi sutu"],"rich","soup chicken fish legume rice veg".split(" "),"","Hindistan cevizi sütü","Acılı ve baharatlı yemeklere yumuşak, tatlımsı bir yuvarlaklık verir.","Son 5 dakikada ½ su bardağı ekle, kaynatmadan ısıt.","Coconut milk","Gives spicy dishes a soft, slightly sweet roundness.","Add ½ cup in the last 5 minutes and warm through without boiling.","cook"],
+   ["tahin",["tahin","tahini"],"rich","legume veg salad dessert".split(" "),"nut","Tahin","Fındıksı, kremsi bir yağlılık verir; baklagil ve sebzelerle klasik bir ikili.","1 yemek kaşığı tahini limon suyu ve biraz suyla açıp sos yap, üstüne gezdir.","Tahini","Nutty, creamy richness; a classic with legumes and vegetables.","Thin 1 tbsp tahini with lemon juice and water into a sauce and drizzle over.","finish"],
+   ["meyve",["meyve","cilek","muz","elma","fruit","berry","strawberry","banana"],"fresh","dessert".split(" "),"","Taze meyve","Tatlıya ekşi-taze bir denge ve renk ekler.","Dilimleyip servis anında üstüne ya da yanına koy.","Fresh fruit","Adds a tangy, fresh balance and colour to sweets.","Slice and add on top or beside when serving.","finish"],
+   ["dondurma",["dondurma","ice cream","kaymak"],"rich","dessert".split(" "),"dairy","Bir top dondurma veya kaymak","Sıcak tatlıya soğuk ve kremsi bir kontrast verir.","Servis anında yanına 1 top vanilyalı dondurma ya da bir kaşık kaymak koy.","A scoop of ice cream or clotted cream","Gives warm desserts a cold, creamy contrast.","Serve with a scoop of vanilla ice cream or a spoon of clotted cream.","finish"],
+   ["cikolata",["cikolata","chocolate","kakao","cocoa"],"sweet","dessert".split(" "),"","Çikolata (rendelenmiş / sos)","Tatlıya yoğun, acımsı-tatlı bir derinlik verir.","Bitter çikolatayı rendeleyip üstüne serp ya da eritip gezdir.","Chocolate (grated or melted)","Gives desserts an intense bittersweet depth.","Grate dark chocolate over it or drizzle melted.","finish"],
+   ["portakal",["portakal","orange","vanilya","vanilla","limon kabugu","zest"],"aroma","dessert".split(" "),"","Portakal kabuğu veya vanilya","Tatlılara ferah, parfüm gibi bir koku katar.","Portakalın yalnızca turuncu kısmını ince rendele; hamura ya da sosa karıştır.","Orange zest or vanilla","Gives desserts a fresh, perfumed aroma.","Finely grate only the orange part of the peel into the batter or sauce.","cook"],
+   ["pilavyan",["pilav","bulgur","pirinc","rice","kuskus","couscous"],"side","legume meat chicken veg fish".split(" "),"","Yanına pilav veya bulgur","Soslu yemekleri doyurucu bir öğüne çevirir; sosu da sahiplenir.","Sade tereyağlı pilav ya da bulgur pilavı yap; yemekle aynı anda hazır olsun.","Rice or bulgur on the side","Turns saucy dishes into a full meal and soaks up the sauce.","Make plain buttered rice or bulgur so it's ready at the same time.","finish"],
+   ["salataya",["salata","salad","mevsim salata","coban salata"],"side","meat chicken rice pasta fish bread legume egg".split(" "),"","Yanına mevsim salatası","Ağır yemeğe taze, ekşi ve çıtır bir eşlikçi.","Domates, salatalık ve soğanı doğrayıp limon-zeytinyağı ile karıştır.","A fresh side salad","A fresh, tangy and crisp companion to a heavy dish.","Chop tomato, cucumber and onion and toss with lemon and olive oil.","finish"],
+   ["zencefil",["zencefil","ginger"],"aroma","soup chicken fish rice veg meat".split(" "),"","Taze zencefil","Keskin, ısıtan ve ferah; çorbalarda ve tavukta çok iyi çalışır.","1 yemek kaşığı rendelenmiş zencefili sarımsakla birlikte yağda çevir.","Fresh ginger","Sharp, warming and fresh; works well in soups and chicken.","Fry 1 tbsp grated ginger with the garlic in hot oil.","cook"],
+   ["kekik",["kekik","biberiye","thyme","rosemary","oregano","fesleğen","origano"],"aroma","meat chicken veg pasta bread egg legume fish".split(" "),"","Kekik / biberiye / fesleğen","Akdeniz kokusu; et ve sebze yemeklerine karakter verir.","1 tatlı kaşığı kuru kekik ya da bir dal biberiyeyi pişirmenin ortasında ekle.","Thyme / rosemary / oregano","A Mediterranean aroma that gives meat and vegetables character.","Add 1 tsp dried thyme or a sprig of rosemary midway through cooking.","cook"],
+   ["etli",["sucuk","pastirma","bacon","jambon","sausage","ham"],"umami","egg pasta legume bread veg".split(" "),"meat","Kızarmış sucuk / pastırma","Tuzlu, dumanlı ve doyurucu; yumurta, makarna ve baklagillerle çok iyi gider.","İnce doğrayıp kendi yağında 3–4 dakika kızart, yemeğin üstüne ya da içine ekle.","Fried sausage or cured meat","Salty, smoky and hearty; great with eggs, pasta and legumes.","Chop thinly and fry in its own fat for 3–4 minutes, then add on top or stir in.","cook"],
+   ["zeytin",["zeytin","olive","kapari","caper","kapris"],"umami","pasta salad bread egg fish chicken veg".split(" "),"","Zeytin / kapari","Tuzlu, hafif acı ve ekşimsi bir derinlik katar.","Doğrayıp son 2 dakikada ekle; tuzu buna göre azalt.","Olives or capers","Adds a salty, slightly bitter and tangy depth.","Chop and add in the last 2 minutes; reduce the salt accordingly.","finish"],
+   ["kuruuzum",["kuru uzum","kayisi","raisin","kuru meyve","dried fruit","kuru kayisi"],"sweet","rice meat chicken salad veg legume".split(" "),"","Kuru üzüm / kuru kayısı","Tuzlu yemeğe tatlı sürprizler katar (özellikle pilav ve kuzu/tavukta).","Ilık suda 10 dakika beklet, süz ve son 5 dakikada ekle.","Raisins or dried apricots","Sweet surprises in savoury food, especially rice and lamb or chicken.","Soak in warm water for 10 minutes, drain and add in the last 5 minutes.","cook"]
+  ];
+  const XB=XK.map(([id,kw,role,cats,flag,tn,tw,th,en_,ew,eh,when])=>({id,kw,role,cats,flag,when,tr:{n:tn,w:tw,h:th},en:{n:en_,w:ew,h:eh}}));
+  const xt=(a,k)=>a[en()?"en":"tr"][k];
+  const findAddon=n=>{let best=null,bl=0;for(const a of XB)for(const w of a.kw){const x=N(w);if(x.length>bl&&hasW(n,x)){best=a;bl=x.length}}return best};
+  const fitsCat=(a,cats)=>cats.some(c=>a.cats.includes(c));
+  const inRecipe=(a,txt)=>a.kw.some(w=>w.length>3&&hasW(txt,w))&&a.id!=="pilavyan"&&a.id!=="salataya";
+  function extrasFor(r,count,exclude){
+    const txt=recText(r),cats=catsOf(r),have=rolesOf(txt),vegPref=ctx.prefs&&ctx.prefs.veg,dish=isVeg(r),isDes=cats.includes("dessert");
+    const pool=[];
+    for(const a of XB){
+      if(exclude&&exclude.has(a.id))continue;
+      if(inRecipe(a,txt))continue;
+      if(isDes&&!a.cats.includes("dessert"))continue;                     // tatlıya etli/tuzlu ekleme önerme
+      if(!isDes&&a.cats.length===1&&a.cats[0]==="dessert")continue;
+      if(!fitsCat(a,cats))continue;
+      if(a.flag==="meat"&&(vegPref||dish))continue;
+      if(a.flag==="heat"&&ctx.prefs&&ctx.prefs.spicy<0)continue;
+      let s=1.5;
+      if(a.role in have)s+=have[a.role]?-1.5:2;else s+=0.3;
+      if(a.flag==="heat"&&ctx.prefs&&ctx.prefs.spicy>0)s+=1.2;
+      s+=Math.random()*1.1;                                                // her seferinde farklı sonuç
+      pool.push({a,s});
+    }
+    pool.sort((x,y)=>y.s-x.s);
+    const out=[],roles=new Set();
+    for(const p of pool){if(out.length>=count)break;if(roles.has(p.a.role))continue;roles.add(p.a.role);out.push(p.a)}
+    for(const p of pool){if(out.length>=count)break;if(!out.includes(p.a))out.push(p.a)}
+    return {list:out,have,cats,left:pool.length-out.length};
+  }
+  function whenText(a,r){
+    const steps=recSteps(r);
+    if(a.when==="finish")return en()?"at the very end, when serving":"en sonda, servis ederken";
+    const i=steps.findIndex(s=>/yag|sogan|kavur|sote|isit|oil|onion|fry|saute|heat/.test(N(s)));
+    if(i>=0)return en()?`early on, around step ${i+1}, together with the oil/onion`:`erken aşamada, ${i+1}. adım civarında yağ/soğanla birlikte (ya da pişmenin ortasında)`;
+    return en()?"midway through cooking":"pişirmenin ortasında";
+  }
+  const hasPart=(txt,a)=>a.kw.some(w=>hasW(txt,w));
+  function profileLine(r,have,cats){
+    const lab=cats.slice(0,2).map(c=>CAT_LABEL[en()?"en":"tr"][c]).join(" / ");
+    const present=Object.keys(have).filter(k=>have[k]).map(k=>ROLE_NAME[en()?"en":"tr"][k]);
+    const missing=["acid","fresh","crunch","heat","rich"].filter(k=>!have[k]&&!(cats.includes("dessert")&&k!=="fresh"&&k!=="crunch")).map(k=>ROLE_NAME[en()?"en":"tr"][k]);
+    if(en())return `I read the recipe: ${link(r)} is a **${lab}**. It already has ${present.length?present.join(", "):"few strong accents"}; what it lacks is ${missing.slice(0,3).join(", ")||"nothing big"}. So I'd add:`;
+    return `Tarifi okudum: ${link(r)} bir **${lab}**. İçinde ${present.length?present.join(", "):"belirgin bir vurgu"} var; eksik kalan taraflar ${missing.slice(0,3).join(", ")||"yok denecek kadar az"}. Bu yüzden şunları düşündüm:`;
+  }
+  const xline=a=>`- ${ROLE_ICON[a.role]||"✨"} **${xt(a,"n")}** – ${xt(a,"w")} **${en()?"How":"Nasıl"}:** ${xt(a,"h")}`;
+  function extraList(r,more){
+    ctx.extra=ctx.extra&&ctx.extra.r===r?ctx.extra:{r,shown:new Set()};
+    const res=extrasFor(r,4,ctx.extra.shown);
+    if(!res.list.length){chips([en()?"Suggest a dish":"Yemek öner"]);return en()?`That's all I'd add to ${link(r)}; it is already well balanced! 👌`:`${link(r)} için ekleyebileceğim başka bir şey kalmadı; zaten gayet dengeli! 👌`}
+    res.list.forEach(a=>ctx.extra.shown.add(a.id));ctx.lastRecipe=r;
+    chips([...res.list.slice(0,2).map(a=>xt(a,"n").split(" (")[0]),res.left>0?(en()?"Other ideas":"Başka öner"):(en()?"Suggest a dish":"Yemek öner")]);
+    return (more?(en()?"Here are some different ideas:\n":"İşte farklı fikirler:\n"):profileLine(r,res.have,res.cats)+"\n")+res.list.map(xline).join("\n")
+      +"\n\n"+(en()?"Tell me which one you like (or name your own idea) and I'll tell you the amount and exactly when to add it.":"Hangisi hoşuna gittiyse söyle (ya da kendi fikrini yaz); ne kadar ve tam ne zaman ekleyeceğini anlatayım.");
+  }
+  function addonDetail(a,r){
+    const txt=recText(r),cats=catsOf(r),fit=fitsCat(a,cats),already=inRecipe(a,txt);
+    ctx.extra=ctx.extra&&ctx.extra.r===r?ctx.extra:{r,shown:new Set()};ctx.extra.shown.add(a.id);ctx.lastRecipe=r;
+    let s=en()?`**${xt(a,"n")}** with ${link(r)}: `:`${link(r)} için **${xt(a,"n")}**: `;
+    if(already)s+=en()?"the recipe already uses something like it, so adding more would just make that note louder. ":"tarifte buna benzer bir şey zaten var; fazlası o tadı daha baskın yapar. ";
+    else if(fit)s+=en()?"a good match. ":"güzel bir eşleşme. ";
+    else s+=en()?"not a classic pairing for this kind of dish, but it can work in small amounts. ":"bu tür bir yemekte klasik bir eşleşme değil ama az miktarda denenebilir. ";
+    s+=xt(a,"w")+"\n- "+(en()?"How much / how: ":"Ne kadar / nasıl: ")+xt(a,"h")+"\n- "+(en()?"When: ":"Ne zaman: ")+whenText(a,r);
+    if(a.flag==="nut")s+="\n"+(en()?"⚠️ Contains nuts/seeds: check allergies.":"⚠️ Kuruyemiş/tohum içerir: alerjisi olanlara dikkat.");
+    if(a.flag==="meat"&&isVeg(r))s+="\n"+(en()?"⚠️ This makes the dish non-vegetarian.":"⚠️ Bu, yemeği vejetaryen olmaktan çıkarır.");
+    if(!fit){const alt=extrasFor(r,2,new Set([a.id])).list;if(alt.length)s+="\n\n"+(en()?"More natural options:\n":"Daha doğal seçenekler:\n")+alt.map(x=>`- ${ROLE_ICON[x.role]||"✨"} **${xt(x,"n")}**`).join("\n")}
+    chips([en()?"Other ideas":"Başka ekstra öner",en()?"Walk me through it":"Adım adım anlat",en()?"Scale it for 2":"2 kişilik yap"]);ctx.offer={type:"steps",r};
+    return s;
+  }
+  const STOPW=new Set("bir sey bisey bisi ekstra extra biraz yemege yemek yemekte tarifi tarife tarifte bunu buna bunun daha ben de da ne sunu su o bu ona icine uzerine ustune yanina hemen simdi yemegime yemegimin tatli".split(" "));
+  function unknownAddon(n){
+    const m=n.match(/([a-z]+(?: [a-z]+)?)\s+(?:ekle\w*|eklem\w*|koy\w*|kat\w*|at(?:sam|mak|ayim|sak))/);if(!m)return null;
+    const parts=m[1].split(" ").filter(w=>!STOPW.has(w)&&w.length>2);return parts.length?parts.join(" "):null;
+  }
+  function extraReply(n,recipe){
+    const a=findAddon(n);
+    if(a&&recipe)return addonDetail(a,recipe);
+    if(a){chips([en()?"Suggest a dish":"Yemek öner"]);
+      const fits=SAV.concat(["dessert"]).filter(c=>a.cats.includes(c)).slice(0,4).map(c=>CAT_LABEL[en()?"en":"tr"][c]).join(", ");
+      return `${ROLE_ICON[a.role]} **${xt(a,"n")}**: ${xt(a,"w")}\n- ${en()?"Best with":"En çok şunlarla gider"}: ${fits}\n- ${en()?"How":"Nasıl"}: ${xt(a,"h")}\n\n`+(en()?"Which dish do you want to add it to? Open a recipe or write its name.":"Hangi yemeğe eklemek istiyorsun? Bir tarif aç ya da adını yaz.")}
+    if(recipe){
+      const cand=unknownAddon(n);
+      if(cand){const res=extrasFor(recipe,3,null);ctx.extra={r:recipe,shown:new Set(res.list.map(x=>x.id))};ctx.lastRecipe=recipe;
+        chips([...res.list.slice(0,2).map(x=>xt(x,"n").split(" (")[0]),en()?"Other ideas":"Başka öner"]);
+        return (en()?`I don't know "${cand}" well enough to say how it behaves in ${link(recipe)}, so I won't guess. Taste it on its own first: if it's salty, tangy or sweet, add a little at the end and taste. Safer ideas that I do know fit this dish:\n`
+                    :`"${cand}" malzemesini ${link(recipe)} içinde nasıl davranacağını söyleyecek kadar iyi tanımıyorum, tahmin yürütmek istemem. Önce tek başına tadına bak; tuzlu, ekşi ya da tatlıysa en sonda azar azar ekleyip tat. Bu yemeğe uyacağını bildiğim daha güvenli fikirler:\n`)+res.list.map(xline).join("\n")}
+      return extraList(recipe,false);
+    }
+    chips([en()?"Suggest a dish":"Yemek öner",en()?"Add lemon?":"Limon eklesem?"]);
+    return en()?"Sure! Which dish do you want to upgrade? Open a recipe or write its name. Meanwhile, three things that lift almost any savoury dish: a squeeze of **lemon**, fresh **herbs**, and crispy **fried onions**."
+              :"Tabii! Hangi yemeği zenginleştirmek istiyorsun? Bir tarif aç ya da adını yaz. Şimdilik hemen hemen her tuzlu yemeği yukarı taşıyan üç şey: **limon**, **taze otlar** ve **çıtır kızarmış soğan**.";
+  }
+  /* ---- Okuma soruları: "bunda süt var mı", "yumurta ne zaman eklenir", "kaç adım", "vejetaryen mi" ---- */
+  const DIET={
+    meat:[["et","tavuk","dana","kiyma","kuzu","balik","karides","sucuk","pastirma","jambon","domuz","chicken","beef","lamb","pork","fish","shrimp","bacon","meat","mince","sausage","et suyu","stock","broth"],"et/balık içeriyor","contains meat or fish"],
+    dairy:[["sut","tereyag","krema","peynir","yogurt","mascarpone","kaymak","milk","butter","cream","cheese","ghee"],"süt ürünü içeriyor","contains dairy"],
+    egg:[["yumurta","egg"],"yumurta içeriyor","contains egg"],
+    gluten:[["un","makarna","ekmek","bulgur","yufka","irmik","galeta","eriste","tortilla","kuskus","flour","pasta","bread","noodle","couscous","semolina","soya sosu","soy sauce"],"gluten içerebilir","may contain gluten"],
+    nut:[["fistik","findik","ceviz","badem","antep","nut","almond","walnut","peanut","cashew","pistachio","hazelnut"],"kuruyemiş içeriyor","contains nuts"]
+  };
+  function readQ(n,r,raw){
+    const disp=t=>((raw||"").split(/\s+/).find(w=>N(w).replace(/[^a-z]/g,"")===t)||t).replace(/[.,!?]+$/,"");
+    if(/\b(elimde|evde|bende|i have|at home)\b/.test(n))return null;
+    const txt=recText(r),lines=recLines(r).filter(l=>!en()||true),steps=recSteps(r);
+    // 1) beslenme / alerji
+    const dq=n.match(/vejetaryen|vegan|vegetarian|glutensiz|gluten|laktoz|sutlu|sutsuz|dairy|yumurtali|yumurtasiz|kuruyemis|fistik alerji|nut allergy|et iceri|alerji|allerg/);
+    if(dq&&/(mi\b|mu\b|mı\b|var\b|iceri|uygun|can i|is it|does it|safe|contain)/.test(n)){
+      const hit=k=>DIET[k][0].filter(w=>hasW(txt,w));
+      const m=hit("meat"),d=hit("dairy"),e=hit("egg"),g=hit("gluten"),nu=hit("nut");
+      const L2=(arr,k)=>arr.length?`${en()?DIET[k][2]:DIET[k][1]} (${arr.slice(0,3).join(", ")})`:null;
+      const yes=[L2(m,"meat"),L2(d,"dairy"),L2(e,"egg"),L2(g,"gluten"),L2(nu,"nut")].filter(Boolean);
+      let head;
+      if(/vegan/.test(n))head=(m.length||d.length||e.length)?(en()?"Not vegan as written":"Yazıldığı gibi vegan değil"):(en()?"Looks vegan by its ingredient list":"Malzeme listesine göre vegan görünüyor");
+      else if(/vejetaryen|vegetarian/.test(n))head=m.length?(en()?"Not vegetarian as written":"Yazıldığı gibi vejetaryen değil"):(en()?"Looks vegetarian":"Vejetaryen görünüyor");
+      else if(/gluten/.test(n))head=g.length?(en()?"May contain gluten":"Gluten içerebilir"):(en()?"No obvious gluten source":"Belirgin bir gluten kaynağı görünmüyor");
+      else if(/laktoz|sutlu|sutsuz|dairy/.test(n))head=d.length?(en()?"Contains dairy":"Süt ürünü içeriyor"):(en()?"No dairy found":"Süt ürünü görünmüyor");
+      else head=en()?"Here's what I found in the ingredients":"Malzemelerde şunları buldum";
+      ctx.lastRecipe=r;
+      return `${link(r)}: **${head}.**\n`+(yes.length?bullets(yes):(en()?"- No meat, dairy, egg, gluten or nut ingredient found.":"- Et, süt, yumurta, gluten ya da kuruyemiş içeren bir malzeme bulamadım."))+"\n"+(en()?"I only read the ingredient list, so please check product labels if you have an allergy.":"Yalnızca malzeme listesini okudum; alerjin varsa ürün etiketlerini de kontrol et.");
+    }
+    // 2) "X ne zaman / hangi adımda"
+    const wm=n.match(/([a-z ]{3,24}?)\s+(?:ne zaman|hangi adimda|nezaman|when do i|at which step|when to add)/)||n.match(/(?:ne zaman|hangi adimda|when do i add|when to add)\s+([a-z ]{3,24})/);
+    if(wm){
+      const term=wm[1].split(" ").filter(w=>!STOPW.has(w)&&w.length>2).pop();
+      if(term){const idx=[];steps.forEach((s,i)=>{if(N(s).includes(term.slice(0,Math.max(4,term.length-2))))idx.push(i)});
+        if(idx.length){ctx.lastRecipe=r;return `${link(r)}: **${disp(term)}** ${en()?"is used in":"şu adım(lar)da geçiyor:"}\n`+idx.slice(0,3).map(i=>`- ${en()?"Step":"Adım"} ${i+1}: ${steps[i]}`).join("\n")}
+        if(recText(r).includes(term.slice(0,4)))return `${link(r)}: ${en()?`"${disp(term)}" is in the ingredient list but no step mentions it directly; add it where it makes sense (see the recipe).`:`"${disp(term)}" malzeme listesinde var ama adımlarda doğrudan geçmiyor; mantıklı bir aşamada ekleyebilirsin.`}`;
+        const ad=findAddon(term);
+        return `${link(r)}: ${en()?`"${disp(term)}" isn't part of this recipe.`:`"${disp(term)}" bu tarifte yok.`}`+(ad?" "+(en()?"If you'd like to add it:":"Eklemek istersen:")+"\n"+addonDetail(ad,r).split("\n").slice(1).join("\n"):"");
+      }
+    }
+    // 3) "içinde X var mı"
+    const cm=n.match(/(?:icinde|icerisinde|tarifte|bunda|burada|in it|in this)?\s*([a-z ]{3,22}?)\s+(?:var mi|varmi|kullaniliyor mu|geciyor mu|lazim mi|gerekli mi|is there|is used)/);
+    if(cm){
+      const term=cm[1].split(" ").filter(w=>!STOPW.has(w)&&!["icinde","icerisinde","tarifte","bunda","burada","in","it","this","the","any","a"].includes(w)&&w.length>2).pop();
+      if(term){const stem=term.slice(0,Math.max(4,term.length-2));const li=recLines(r).filter(l=>N(l).includes(stem));
+        ctx.lastRecipe=r;
+        if(li.length)return `${link(r)}: ${en()?"Yes,":"Evet,"} **${disp(term)}** ${en()?"is in the ingredients:":"malzemelerde var:"}\n`+bullets(li.slice(0,3));
+        return `${link(r)}: ${en()?`No, I can't find "${disp(term)}" in the ingredient list.`:`Hayır, malzeme listesinde "${disp(term)}" göremiyorum.`} `+(en()?"Want ideas for adding something extra?":"İstersen ekstra ekleme fikirleri sunayım.");}
+    }
+    // 4) adım sayısı, fırın, derece
+    if(/kac adim|how many steps/.test(n)){ctx.lastRecipe=r;return `${link(r)}: **${steps.length}** ${en()?"steps":"adım"}, ${L(r,"time")}.`}
+    if(/kac derece|hangi isi|what temperature|how hot/.test(n)){const t=steps.map((s,i)=>({s,i})).filter(x=>/\d+\s*(°|derece|c\b|f\b|degrees)/i.test(N(x.s)));ctx.lastRecipe=r;
+      return t.length?`${link(r)}:\n`+t.slice(0,2).map(x=>`- ${en()?"Step":"Adım"} ${x.i+1}: ${x.s}`).join("\n"):`${link(r)}: ${en()?"no oven temperature is given in the steps.":"adımlarda bir sıcaklık belirtilmemiş."}`}
+    const tool=n.match(/(firin|oven|blender|mikser|mixer|tava|tencere|pan\b|pot\b|ocak|buzdolabi|fridge|izgara|grill)/);
+    if(tool&&/(gerekli mi|lazim mi|kullaniliyor mu|do i need|needed|required|is a|var mi)/.test(n)){const w=tool[1];const idx=steps.findIndex(s=>N(s).includes(w.slice(0,4)));ctx.lastRecipe=r;
+      return idx>=0?`${link(r)}: ${en()?"Yes, step":"Evet, adım"} ${idx+1}: ${steps[idx]}`:`${link(r)}: ${en()?`I don't see "${w}" mentioned in the steps.`:`Adımlarda "${w}" geçmiyor.`}`}
+    return null;
+  }
+  /* ---- Olumsuz ifadeler: "tavuk olmasın", "süt kullanma", "without egg" ---- */
+  function splitNeg(text){
+    let n=N(text);const neg=[];
+    const rx=/([a-z]+(?: [a-z]+)?)\s+(?:olmasin|olmadan|istemiyorum|istemem|kullanma|kullanmayalim|haric|yemiyorum|yemem|sevmiyorum|sevmem|olmayan)\b|\b(?:without|no|except|excluding|hate)\s+([a-z]+(?: [a-z]+)?)/g;
+    const cats=[];
+    n=n.replace(rx,(m,a,b)=>{const w=a||b||"";const ids=findIngredients(w);let hit=false;
+      if(ids.length){neg.push(...ids);hit=true}
+      if(/tatli|dessert|sweet/.test(w)){cats.push("dessert");hit=true}
+      if(/corba|soup/.test(w)){cats.push("soup");hit=true}
+      return hit?" ":m});
+    return {text:(neg.length||cats.length)?n.replace(/\s+/g," ").trim():text,neg:[...new Set(neg)],cats};
+  }
+  const FOODCUE=/yemek|tarif|pisir|lezzet|\btat\b|tadi|sos\b|malzeme|ekle|ocak|firin|corba|tatli|kahvalti|aksam|ogle|dish|cook|taste|flavou?r|meal|bake|recipe|ingredient/;
+  function clarify(n){
+    if(tok(n).length<3||!FOODCUE.test(n))return null;
+    chips(en()?["Suggest extras for this dish","Suggest a dish","Walk me through a recipe","Substitute an ingredient"]:["Bu yemeğe ekstra öner","Yemek öner","Tarifi adım adım anlat","Malzeme alternatifi öner"]);
+    return en()?"I want to get this right, so let me check what you mean. Is it one of these?\n- improve or add something to a dish\n- find a dish to cook\n- a recipe's steps or ingredients\n- replace a missing ingredient\nTell me in a few more words or tap one below. 👇"
+             :"Doğru anlamak istiyorum, bu yüzden teyit edeyim. Şunlardan biri mi?\n- Bir yemeği zenginleştirmek / bir şey eklemek\n- Pişirecek bir yemek bulmak\n- Bir tarifin adımları ya da malzemeleri\n- Eksik malzemenin yerine bir şey bulmak\nBiraz daha ayrıntı yaz ya da aşağıdan birine dokun. 👇";
+  }
+  const EXTRA_RX=/(^|[^a-z])(ekstra|extra|ilave|ekle\w*|eklem\w*|eklic\w*|koys\w*|koym\w*|koyay\w*|kats\w*|katm\w*|katay\w*|ats[ai]m|atay\w*|yanina|ustune|uzerine|icine|zenginles\w*|lezzetlen\w*|tadini\w*|add\w*|topping|spice up|upgrade|boost|goes with|go with|pair\w*)/;
+  const FLAT_RX=/tadi (duz|yavan|sonuk|bos|eksik)|yavan|duz geliyor|lezzetsiz|tuzu yok|eksik bir sey var|bland|flat|tasteless|needs something|lacks flavou?r|something is missing/;
+  function pickRef(text,n,addon){
+    const res=resolveRecipe(text);
+    const open=state.open&&RECIPES.find(x=>x.key===state.open);
+    const ctxR=(ctx.extra&&ctx.extra.r)||ctx.lastRecipe||open||null;
+    if(res.how==="named"&&ctxR&&res.r!==ctxR){
+      const tt=N(res.r.title+" "+(res.r.en&&res.r.en.title||""));
+      const ids=findIngredients(text),words=ING.filter(g=>ids.includes(g.id)).flatMap(g=>g.words);
+      const terms=[...(addon?addon.kw:[]),...words].map(N);
+      if(!findRecipe(text)||terms.some(w=>w.length>2&&hasW(tt,w)))return ctxR;
+    }
+    return res.r;
+  }
+  function pairReply(x){
+    let dish=x.trim();if(!dish)return null;
+    const GEN=/^(pilav\w*|makarna\w*|corba\w*|salata\w*|et\w*|tavuk\w*|balik\w*|kofte\w*|yumurta\w*|tatli\w*|kebap\w*|rice|pasta|soup|salad|meat|chicken|fish|eggs?|dessert)$/;
+    const named=GEN.test(N(dish))?null:findRecipe(dish);
+    if(named)return extraList(named,false);
+    dish=dish.replace(/(ya|ye|a|e)$/i,"");
+    const fake={key:"_pair",title:dish,desc:"",ing:[],steps:[],en:{title:dish}};
+    if(!catsOf(fake).some(c=>c!=="veg")&&!/(^|[^a-z])(pilav|makarna|corba|salata|et|tavuk|balik|kofte|yumurta|rice|pasta|soup|salad|meat|chicken|fish|eggs?)/.test(N(dish)))return null;
+    const res=extrasFor(fake,4,null);if(!res.list.length)return null;
+    const lab=catsOf(fake).filter(c=>c!=="veg").slice(0,2).map(c=>CAT_LABEL[en()?"en":"tr"][c]).join(" / ")||dish;
+    ctx.extra=null;
+    chips([en()?"Suggest a dish":"Yemek öner",...res.list.slice(0,2).map(a=>xt(a,"n").split(" (")[0])]);
+    return (en()?`For a **${lab}** like "${dish}", these go well:\n`:`"${dish}" gibi bir **${lab}** için şunlar yakışır:\n`)+res.list.map(xline).join("\n");
+  }
+  function flatTaste(recipe){
+    const tip=en()?"Flat taste usually means one of four things, in this order: **salt** (add a pinch and taste), **acid** (a few drops of lemon or vinegar), **fat** (a little butter or olive oil) or **freshness** (herbs). Change one thing at a time and taste in between."
+                  :"Yemeğin düz gelmesi çoğunlukla şu dört şeyden biridir ve bu sırayla denenir: **tuz** (bir tutam ekleyip tat), **asit** (birkaç damla limon ya da sirke), **yağ** (biraz tereyağı ya da zeytinyağı) veya **tazelik** (taze ot). Her seferinde yalnızca birini değiştirip tadına bak.";
+    if(!recipe){chips([en()?"Suggest extras for this dish":"Bu yemeğe ekstra öner"]);return tip+"\n\n"+(en()?"Tell me which dish it is and I'll read its recipe and suggest what's missing.":"Hangi yemek olduğunu söylersen tarifini okuyup neyin eksik olduğunu söyleyeyim.")}
+    return tip+"\n\n"+extraList(recipe,false);
+  }
+  function think(text,n){
+    if(/^\s*(ogren|learn|unut|forget)\s*:/.test(n))return null;
+    const mentionedAddon=findAddon(n);
+    const recipe=pickRef(text,n,mentionedAddon);
+    // A) tarifi okuma soruları
+    if(recipe){const rq=readQ(n,recipe,text);if(rq)return rq}
+    // B) "X'e ne gider?"
+    const pm=n.match(/^(.{3,40}?)\s+(?:ne gider|neyle gider|neyle yenir|ne yakisir|yanina ne|yanina ne iyi gider|ne ile gider|ne eklesem|ne koysam|ne katsam|ne atsam|ne ekleyebilirim|ne koyabilirim|ne eklenir|ne katabilirim|what goes with|what pairs with|what to serve with)\b/)||n.match(/^(?:what goes with|what pairs with|what to serve with)\s+(.{3,40})/);
+    if(pm){const dn=pm[1].replace(/\b(bu|su|o|my|the)\b/g,"").trim();const rawW=text.split(/\s+/).find(w=>N(w).startsWith(dn.split(" ")[0]));const pr=pairReply(rawW&&!dn.includes(" ")?rawW.replace(/[.,!?'’]+.*$/,""):dn);if(pr)return pr}
+    // C) tadı düz / lezzetsiz
+    if(FLAT_RX.test(n))return flatTaste(recipe);
+    // D) ekstra / ekleme isteği
+    const wantsExtra=EXTRA_RX.test(n)&&!/favori|favourite|alisveris|shopping|sepet|\bliste|yerine|instead|alternatif|ikame|kisilik|people|porsiyon/.test(n)&&(recipe||/yemek|tarif|dish|meal|recipe|tabag|corba|pilav|makarna/.test(n)||mentionedAddon||unknownAddon(n));
+    if(wantsExtra)return extraReply(n,recipe);
+    // E) önceki ekstra listesine takip
+    if(ctx.extra&&ctx.extra.r){
+      if(/(^|[^a-z])(baska|farkli|daha fazla|another|more ideas|other ideas|else|different)/.test(n)&&!/yemek oner|tarif oner|suggest a dish/.test(n))return extraList(ctx.extra.r,true);
+      if(mentionedAddon&&n.split(" ").length<=6)return addonDetail(mentionedAddon,ctx.extra.r);
+    }
+    return null;
+  }
   let qRaw="";
   function answer(q){
     qRaw=q;ctx.chips=[];ctx.turns++;
-    const text=q.trim(),n=N(text);
+    let text=q.trim(),n=N(text);
     // 1) Adım adım modundaysak gezinme komutları
     if(ctx.stepRecipe&&ctx.step>=0){
       const steps=L(ctx.stepRecipe,"steps");
@@ -3155,6 +3472,8 @@ const ChefAI=(()=>{
     // 3) Küçük sohbet
     const gcSafe=/intihar|kendimi oldur|olmek istiyorum|yasamak istemiyorum|kendime zarar|canima kiy|kill myself|suicide|want to die|hurt myself/.test(n);
     const st=gcSafe?null:smallTalk(n);if(st)return st;
+    if(!gcSafe){const th=think(text,n);if(th)return th}
+    let negIds=[],negCats=[];if(!gcSafe){const sn=splitNeg(text);if(sn.neg.length||sn.cats.length){negIds=sn.neg;negCats=sn.cats;text=sn.text;n=N(text)}}
     if(!findRecipe(text)||gcSafe){const gc=generalChat(n,text);if(gc)return gc}
     // 4) "Başka öner" – önceki önerinin devamı
     if(/\b(baska|daha fazla|farkli|diger|another|more|else|other)\b/.test(n)&&ctx.lastFilters&&!findIngredients(text).length&&!/yerine|instead/.test(n))
@@ -3195,8 +3514,8 @@ const ChefAI=(()=>{
       case "thanks":return en()?"You're welcome! 🍲":"Rica ederim! 🍲";
       case "help":chips([en()?"What can I make with chicken?":"Tavukla ne yapabilirim?",en()?"Tell me a joke":"Şaka yap",en()?"Suggest a dessert":"Tatlı öner"]);
         return en()
-        ?"I'm the site's own AI, running in your browser. You can chat with me naturally. I can:\n- **suggest dishes** (by ingredient, country, time, vegetarian, dessert, soup) and give **more** if you ask\n- **walk you through a recipe step by step** (say \"next\", \"back\")\n- **scale a recipe** (\"make it for 6\")\n- suggest **substitutes**, tell a dish's **story**, **time**, **ingredients** and **where to eat** it\n- remember the dish we're talking about, so \"what about for 2?\" works\n- chat a little, remember your name and even tell a joke 😄"
-        :"Ben sitenin kendi yapay zekâsıyım ve tarayıcında çalışırım. Benimle normal konuşur gibi sohbet edebilirsin. Şunları yapabilirim:\n- **Yemek önermek** (malzemeye, ülkeye, süreye göre; vejetaryen, tatlı, çorba), istersen **başka** seçenekler sunmak\n- **Tarifi adım adım anlatmak** (\"sonraki\", \"önceki\" diyerek ilerlersin)\n- **Porsiyon ayarlamak** (\"6 kişilik yap\")\n- **Alternatif malzeme**, yemeğin **hikâyesi**, **süresi**, **malzemeleri** ve **nerede yenir** bilgisi\n- Konuştuğumuz yemeği hatırlarım; \"peki 2 kişilik?\" diyebilirsin\n- Sohbet ederim: ruh hâlin, saat ve tarih, hesap makinesi, ölçü çevirme (su bardağı → gram), yazı tura, zar, sayı tahmin oyunu, bilmece, ilginç bilgiler\n- Bana yeni şeyler öğretebilirsin: **öğren: soru => cevap**\n- Adını ve tercihlerini (vejetaryen, acı sever) hatırlarım 😄";
+        ?"I'm the site's own AI, running in your browser. You can chat with me naturally. I can:\n- **suggest dishes** (by ingredient, country, time, vegetarian, dessert, soup) and give **more** if you ask\n- **read a recipe and answer questions** (\"is it vegetarian?\", \"when do I add the cumin?\")\n- **think about extras** for a dish (\"what could I add to this?\", \"what goes with rice?\") and give different ideas each time\n- **walk you through a recipe step by step** (say \"next\", \"back\")\n- **scale a recipe** (\"make it for 6\")\n- suggest **substitutes**, tell a dish's **story**, **time**, **ingredients** and **where to eat** it\n- remember the dish we're talking about, so \"what about for 2?\" works\n- chat a little, remember your name and even tell a joke 😄"
+        :"Ben sitenin kendi yapay zekâsıyım ve tarayıcında çalışırım. Benimle normal konuşur gibi sohbet edebilirsin. Şunları yapabilirim:\n- **Yemek önermek** (malzemeye, ülkeye, süreye göre; vejetaryen, tatlı, çorba), istersen **başka** seçenekler sunmak\n- **Tarifi okuyup sorularını yanıtlamak** (\"vejetaryen mi?\", \"kimyon ne zaman eklenir?\")\n- **Yemeğine ekstra ne ekleyeceğini düşünmek** (\"buna ne eklesem?\", \"pilava ne gider?\"), her seferinde farklı fikirlerle\n- **Tarifi adım adım anlatmak** (\"sonraki\", \"önceki\" diyerek ilerlersin)\n- **Porsiyon ayarlamak** (\"6 kişilik yap\")\n- **Alternatif malzeme**, yemeğin **hikâyesi**, **süresi**, **malzemeleri** ve **nerede yenir** bilgisi\n- Konuştuğumuz yemeği hatırlarım; \"peki 2 kişilik?\" diyebilirsin\n- Sohbet ederim: ruh hâlin, saat ve tarih, hesap makinesi, ölçü çevirme (su bardağı → gram), yazı tura, zar, sayı tahmin oyunu, bilmece, ilginç bilgiler\n- Bana yeni şeyler öğretebilirsin: **öğren: soru => cevap**\n- Adını ve tercihlerini (vejetaryen, acı sever) hatırlarım 😄";
       case "steps":return startSteps(recipe);
       case "about":{
         ctx.offer={type:"steps",r:recipe};chips([en()?"Yes, how do I make it?":"Evet, nasıl yapılır?",en()?"What's its story?":"Hikâyesi ne?",en()?"Where to eat it?":"Nerede yenir?"]);
@@ -3243,8 +3562,10 @@ const ChefAI=(()=>{
     }
     // Öneri (varsayılan)
     const f={ings:findIngredients(text),country:findCountry(text),minutes:findMinutes(text),easy:/kolay|basit|easy|simple|beginner/.test(n),
-      veg:/vejetaryen|etsiz|vegetarian|meatless|vegan/.test(n),drink:/kahve|icecek|coffee|drink/.test(n),dessert:/tatli|dessert|sweet/.test(n),soup:/corba|soup/.test(n)};
+      veg:/vejetaryen|etsiz|vegetarian|meatless|vegan/.test(n),drink:/kahve|icecek|coffee|drink/.test(n),dessert:/tatli|dessert|sweet/.test(n),soup:/corba|soup/.test(n),not:negIds,noDessert:negCats.includes("dessert"),noSoup:negCats.includes("soup")};
+    if((negIds.length||negCats.length)&&tok(n).length<3&&ctx.lastFilters)Object.assign(f,ctx.lastFilters,{not:[...new Set([...(ctx.lastFilters.not||[]),...negIds])],noDessert:f.noDessert||ctx.lastFilters.noDessert,noSoup:f.noSoup||ctx.lastFilters.noSoup});
     if(intent==="unknown"&&!Object.values(f).some(v=>Array.isArray(v)?v.length:v)){
+      const cl=clarify(n);if(cl)return cl;
       chips([en()?"What can you do?":"Neler yapabilirsin?",en()?"Suggest a dish":"Yemek öner",en()?"Tell me a joke":"Şaka yap"]);
       return reflect(n,text);
     }
@@ -3262,6 +3583,7 @@ const ChefAI=(()=>{
     if(f.ings.length)cond.push((en()?"with ":"")+f.ings.map(id=>PN(PANTRY_BY[id])).join(", ")+(en()?"":" ile"));
     if(f.country)cond.push(CN(DATA.find(c=>c.id===f.country)));
     if(f.minutes)cond.push((en()?"under ":"")+f.minutes+(en()?" min":" dk altında"));
+    if(f.not&&f.not.length)cond.push((en()?"without ":"")+f.not.map(id=>PN(PANTRY_BY[id])).join(", ")+(en()?"":" olmadan"));
     if(f.veg)cond.push(en()?"vegetarian":"vejetaryen");if(f.easy)cond.push(en()?"easy":"kolay");
     if(f.dessert)cond.push(en()?"dessert":"tatlı");if(f.soup)cond.push(en()?"soup":"çorba");
     const head=more?(en()?"Here are some more:":"İşte birkaç tane daha:"):cond.length?(en()?`My picks (${cond.join(", ")}):`:`Önerilerim (${cond.join(", ")}):`):(en()?`How about one of these${nm()}?`:`Şunlardan birine ne dersin${nm()}?`);
@@ -3604,14 +3926,8 @@ $("closeSheet").onclick=closeSheet;$("scrim").onclick=closeSheet;
 $("sheetFav").onclick=()=>toggleFav(state.open);
 $("shareBtn").onclick=copyList;
 $("closeCook").onclick=closeCook;
-$("pitch").oninput=e=>{pitchV=+e.target.value;$("pitchVal").textContent=pitchWord(pitchV);$("femaleBtn").setAttribute("aria-pressed",pitchV>=1.4)};
-$("pitch").onchange=e=>{pitchV=+e.target.value;pitchTouched=true;store.set("bm-pitch-set",true);store.set("bm-pitch",pitchV);if(!voiceOn){voiceOn=true;store.set("bm-voice",true);updateVoiceBtn()}speak(currentStepText())};
-$("femaleBtn").onclick=()=>{
-  const on=effPitch()<1.4;pitchV=on?FEMALE_PITCH:1;pitchTouched=true;store.set("bm-pitch-set",true);store.set("bm-pitch",pitchV);updatePitchUI();
-  toast(on?t("femaleOn"):t("femaleOff"));
-  if(!voiceOn){voiceOn=true;store.set("bm-voice",true);updateVoiceBtn()}
-  speak(currentStepText());
-};
+$("rate").oninput=e=>{voiceRate=+e.target.value;$("rateVal").textContent=rateWord(voiceRate)+" · "+voiceRate.toFixed(2).replace(/0$/,"")+"×"};
+$("rate").onchange=e=>{voiceRate=+e.target.value;store.set("bm-voice-rate",voiceRate);if(!voiceOn){voiceOn=true;store.set("bm-voice",true);updateVoiceBtn()}speak(currentStepText())};
 $("voiceSel").onchange=e=>{
   voiceName=e.target.value;store.set("bm-voice-name",voiceName);updatePitchUI();
   const v=allVoices().find(x=>x.name===voiceName);

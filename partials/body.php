@@ -74,6 +74,10 @@
     <div class="lg-track" id="lgTrack"></div>
   </section>
 
+  <section class="dtr" id="dayRecipe" hidden></section>
+
+  <section class="mood" id="moodBox" hidden></section>
+
   <section class="pantry" id="pantry">
     <div class="p-head"><h2 id="pTitle">🧺 What's in my kitchen?</h2><p id="pDesc"></p></div>
     <div class="p-tools">
@@ -137,10 +141,9 @@
     <button class="voice-btn" id="voiceBtn" aria-pressed="false"><span class="vi">🔇</span><span id="voiceLbl">Read aloud off</span></button>
   </div>
   <div class="pitch-row" id="pitchRow" hidden>
-    <button class="chip" id="femaleBtn" aria-pressed="false">♀ Higher, softer voice</button>
-    <label class="pitch"><span id="pitchLbl">Voice pitch</span>
-      <input type="range" id="pitch" min="0.6" max="2" step="0.1" value="1">
-      <b id="pitchVal">Normal</b></label>
+    <label class="pitch"><span id="rateLbl">Speed</span>
+      <input type="range" id="rate" min="0.6" max="1.6" step="0.05" value="0.95">
+      <b id="rateVal">Normal</b></label>
   </div>
   <div class="dots" id="dots"></div>
   <div class="cook-main" id="cookMain"></div>
@@ -371,4 +374,5 @@
     <p class="g-note" id="gNote"></p>
   </main>
 </div>
+
 

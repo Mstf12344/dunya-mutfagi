@@ -431,7 +431,7 @@ select{height:38px;border-radius:999px;border:1px solid var(--line);background:v
 @media (max-width:640px){
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   /* Üst menüde yalnızca logo, arama ve profil kalsın; diğerleri alt menüye taşındı */
-  .bar #wheelBtn,.bar #favToggle,.bar #langBtn,.bar #sizeBtn,.bar #themeBtn,.bar #gateBtn,.bar #installBtn,.bar #userBtn{display:none!important}
+  .bar #wheelBtn,.bar #favToggle,.bar #sizeBtn,.bar #themeBtn,.bar #gateBtn,.bar #installBtn,.bar #userBtn{display:none!important}
   .bar .wrap{flex-wrap:wrap;gap:10px;padding-top:10px;padding-bottom:10px}
   .logo{margin-right:auto}
   .search{order:0;flex-basis:100%}
@@ -880,3 +880,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;paddin
 .note-box summary em{font-style:normal;font-weight:600;font-size:12.5px;color:#3DDC84}
 .note-box textarea{width:100%;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:inherit;font-size:14.5px;resize:vertical}
 @media (max-width:640px){.pp-flags{grid-template-columns:repeat(5,1fr)}.pp-tabs button{font-size:12px}.pp-badges{grid-template-columns:repeat(3,1fr)!important}}
+.lp{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;font:800 11.5px var(--mono,monospace);letter-spacing:.03em}
+.lp b{padding:4px 8px;line-height:1;color:var(--ink)}.lp b.on{background:var(--ink);color:var(--bg)}
+#langBtn{width:auto!important;min-width:0;padding:0 6px}
+@media (max-width:640px){#langBtn{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;height:34px}.lp{font-size:10px}.lp b{padding:4px 6px}.bar .wrap{gap:6px!important;height:auto!important;padding-top:8px!important;padding-bottom:8px!important}.bar #pantryBtn{display:none!important}.bar .search{flex:1 1 100%;order:5}}

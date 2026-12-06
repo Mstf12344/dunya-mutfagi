@@ -7,6 +7,11 @@
 <meta property="og:url" content="<?= e(SITE_URL) ?>">
 <meta name="description" content="World Kitchen is a free recipe atlas: around 2,000 recipes from more than 100 countries, with cooking mode, timers, a food wheel and a 'what can I cook' ingredient finder.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%233B070B%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23FFF3F1%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%229.3%22%20stroke-width%3D%221.4%22%20opacity%3D%22.6%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%226.4%22/%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2216%22%20rx%3D%222.8%22%20ry%3D%226.4%22/%3E%3Cpath%20d%3D%22M9.6%2016h12.8M10.6%2012.8h10.8M10.6%2019.2h10.8%22/%3E%3Cpath%20d%3D%22M2.4%205.5v4.2M4.2%205.5v4.2M6%205.5v4.2M2.4%209.7c0%201.6.8%202.5%201.8%202.5S6%2011.3%206%209.7M4.2%2012.2V26.5%22/%3E%3Cpath%20d%3D%22M28.6%2026.5V5.5c-1.9%201.1-2.8%203.9-2.8%206.9%200%201.5.9%202.4%202.8%202.6%22/%3E%3C/g%3E%3C/svg%3E">
+<script>(function(){try{var st=matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone||/[?&]app=1/.test(location.search);if(st){document.documentElement.classList.add("app");if(/[?&]app=1/.test(location.search))sessionStorage.setItem("force-app","1")}else if(sessionStorage.getItem("force-app"))document.documentElement.classList.add("app")}catch(e){}})()</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Dünya Mutfağı">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -15,6 +20,7 @@
 <link rel="stylesheet" href="<?= asset('assets/css/tweaks.css') ?>">
 <link rel="stylesheet" id="authCss" href="<?= asset('assets/css/auth.css') ?>">
 <link rel="stylesheet" href="<?= asset('assets/css/atlas.css') ?>">
+<link rel="stylesheet" href="<?= asset('assets/css/extras.css') ?>">
 <?php if (ANALYTICS): ?>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>

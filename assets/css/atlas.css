@@ -337,6 +337,11 @@ button,a,.chip,.pchip,.card{touch-action:manipulation}
   .card:hover,.pantry:hover{transform:none}
   .card:hover .art img{transform:none}
   .card{content-visibility:auto;contain-intrinsic-size:auto 132px}
+  .hd-track,.gate-col,.au-bgcol{will-change:transform}
+  .hd-item,.lg-card,.chip{contain:layout paint style}
+  .gate-col img,.au-bgcol img{filter:none!important}
+  .ai-fab,.card,.lg-card,.hd-item{box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
+  .pl,.hl-steam,.fab-ring{animation:none!important}
   .rv{transition-duration:.25s!important}
 }
 @media (max-width:640px){
