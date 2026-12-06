@@ -9,6 +9,11 @@ Dünya mutfaklarından tarifleri, hikâyeleriyle birlikte sunan bir tarif sitesi
 ## Projenin amacı
 Evde elindeki malzemeyle ne pişireceğini bilmeyen ya da farklı ülkelerin mutfaklarını keşfetmek isteyen kişiye, tarifi tek ekranda adım adım pişirebileceği bir kaynak sunmak. Her tarifte malzemeler, yapılış, tarifin hikâyesi, nerede yenir bilgisi, diyet ve alerji bilgisi bulunur.
 
+
+## 6 Aralık güncellemesi (HTML sitesinden aktarıldı)
+
+HTML sürümündeki son özelliklerin hepsi PHP sürümünde de var: "Yerine ne koyarım?" malzeme alternatifleri, ruh haline göre öneri, Mutfak Pasaportu, ölçü dönüştürücü, mutfak testi, pişirme modu ses ayarları, tarif paylaşım kartı, günün tarifi, Lahmacun tarifi (toplam 1977 tarif) ve PWA/çevrimdışı mod (`manifest.webmanifest`, `sw.js`, `icons/`). Yeni dosyalar: `assets/css/extras.css`, `assets/js/extra1-7.js`, `partials/extras.php`.
+
 ## Özellikler
 - **Tarif kataloğu:** 115 mutfak; ülkeye, zorluk düzeyine ve kaynağa göre filtreleme, favoriler, arama
 - **Tarif detayı:** Malzeme listesi (işaretlenebilir), yapılış adımları, hikâye, "Nerede yenir?", diyet ve alerji sekmeleri
