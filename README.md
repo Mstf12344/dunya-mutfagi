@@ -122,8 +122,8 @@ docs/                Ekran görüntüleri, tanıtım videosu metni, teslim kontr
 Google ile girişin çalışması için Supabase'de izin verilen adreslere sitenin adresi (ör. `http://localhost`) eklenmelidir.
 
 ## Tanıtım videosu
-PHP ve MySQL'li kayıt sistemini gösteren 1 dakikalık video: [docs/kayit-sistemi-tanitim.mp4](docs/kayit-sistemi-tanitim.mp4) (Drive klasöründe de vardır).
-Sitenin genel özelliklerini gösteren önceki video: [docs/tanitim-videosu.mp4](docs/tanitim-videosu.mp4).
+Siteyi ve Tariflerim bölümünü tanıtan 1 dakikalık video: [docs/tanitim-1-dakika.mp4](docs/tanitim-1-dakika.mp4) (Drive klasöründe de vardır).
+Önceki, daha uzun video: [docs/tanitim-videosu.mp4](docs/tanitim-videosu.mp4).
 
 ## Yedek
 Son sürümün ZIP paketi ve tanıtım videosu (Google Drive): [254309252_MustafaCakmak_PHP_Proje](https://drive.google.com/drive/folders/1nUrcfA6XQTv1II3nV6swGywZ_tEzSV02?usp=sharing)
