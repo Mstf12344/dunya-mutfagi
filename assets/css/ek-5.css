@@ -1,0 +1,21 @@
+.srv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.srv b{font:700 13px var(--mono,monospace);letter-spacing:.02em}
+.srv .st{display:inline-flex;align-items:center;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.srv .st button{width:36px;height:34px;border:0;background:transparent;color:var(--ink);font-weight:700;font-size:18px;line-height:1;font-family:inherit;cursor:pointer}
+.srv .st output{min-width:34px;text-align:center;font:800 15px var(--mono,monospace)}
+.srv .rs{margin-left:auto;border:0;background:none;color:var(--accent,#B7351C);font-weight:600;font-size:12.5px;font-family:inherit;cursor:pointer;text-decoration:underline}
+.shop-add{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.shop-add button{border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer}
+.shop-add button.p{background:var(--ink);color:var(--bg)}
+#shopSheet .sl-grp{margin:14px 0 4px;font:700 12px var(--mono,monospace);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+#shopSheet .sl-i{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}
+#shopSheet .sl-i label{flex:1;display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:15px}
+#shopSheet .sl-i input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent,#B7351C)}
+#shopSheet .sl-i.d span{text-decoration:line-through;opacity:.5}
+#shopSheet .sl-i .x{border:0;background:none;color:var(--muted);font-size:17px;cursor:pointer;padding:4px 8px}
+#shopSheet .sl-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#shopSheet .sl-bar button{border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer}
+#shopSheet .sl-bar button.p{background:var(--ink);color:var(--bg)}
+#shopSheet{max-height:86vh;overflow:auto}
+#shopBtn .sb{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:#B7351C;color:#fff;font:700 10.5px/17px var(--mono,monospace);text-align:center;padding:0 4px}
+@media (max-width:640px){.bar #shopBtn{display:none!important}}

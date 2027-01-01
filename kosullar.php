@@ -2,21 +2,58 @@
 declare(strict_types=1);
 require __DIR__ . '/config.php';
 header('Content-Type: text/html; charset=utf-8');
-$title = "Terms of Use · World Kitchen";
-include __DIR__ . '/partials/legal_top.php';
 ?>
-<a class="top" href="./">← World Kitchen</a>
-<h1>Terms of Use</h1><small>Last updated: 3 November 2026</small>
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kullanım Koşulları · Dünya Mutfağı / World Kitchen</title>
+<style>
+:root{--bg:#2B1311;--card:#3A1A17;--ink:#FBF3E8;--muted:#E0CBBE;--acc:#F2B866}
+@media (prefers-color-scheme: light){:root{--bg:#FBF3E8;--card:#FFFFFF;--ink:#2B1311;--muted:#5A4038;--acc:#B4472F}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 16px 64px}
+a{color:var(--acc)} h1{font-size:32px;line-height:1.2;margin:8px 0 6px} h2{font-size:20px;margin:28px 0 8px}
+.k{background:var(--card);border-radius:16px;padding:22px 24px;margin-top:20px} p,li{color:var(--muted)} small{color:var(--muted)}
+.top{font-weight:700;text-decoration:none}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lang button{border:1.5px solid var(--acc);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font:700 13px inherit;cursor:pointer;margin-left:6px}
+.lang button[aria-pressed="true"]{background:var(--acc);color:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}th,td{border:1px solid rgba(128,128,128,.35);padding:8px 10px;text-align:left;vertical-align:top;color:var(--muted)}th{color:var(--ink)}
+.nav{margin-top:26px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+</style><?php analiz(); ?>
+</head><body data-tr="Kullanım Koşulları" data-en="Terms of Use"><main>
+<div class="bar"><a class="top" href="./">← Dünya Mutfağı</a><div class="lang"><button type="button" data-l="tr">TR</button><button type="button" data-l="en">EN</button></div></div>
+<div data-t="tr"><h1>Kullanım Koşulları</h1><small>Son güncelleme: 9 Aralık 2026</small>
 <div class="k">
+<p>Dünya Mutfağı ücretsiz bir tarif sitesidir. Siteyi kullanarak aşağıdaki koşulları kabul etmiş olursun.</p>
+<h2>İçerik</h2><p>Sitedeki 93 özgün tarif site sahibine aittir; üyelerin gönderdiği tarifler ise kendilerine aittir. Wikibooks Yemek Kitabı’ndan alınan tarifler yazarlarına aittir ve <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> lisansıyla paylaşılır; her biri kaynağına bağlantı verir. Wikimedia Commons ve Flickr’dan alınan fotoğrafların yazarı ve lisansı her tarifin “Hikâyesi” bölümünde gösterilir; bu fotoğrafların bir kısmı yemeği temsil eder, tarifin kendisi değildir. Bir içeriğin hakkı sana aitse ve izinsiz kullanıldığını düşünüyorsan <a href="mailto:mustafackm0808@gmail.com">mustafackm0808@gmail.com</a> adresine yaz; inceleyip gerekirse hemen kaldırırız.</p>
+<h2>Sağlık ve alerji bilgisi</h2><p>Diyet, kalori ve alerji bilgileri genel rehberlik amaçlıdır ve bir kısmı otomatik olarak tahmin edilir. Tıbbi tavsiye değildir. Ciddi bir alerjin varsa kullandığın ürünlerin etiketlerini ve malzemeleri her zaman kendin kontrol et. “Diyet / alerji filtresi” tarifleri bu tahminlere göre eler; filtrelenmiş bir tarifin senin için güvenli olduğunu garanti etmez.</p>
+<h2>Hesaplar</h2><p>Hesabını kendi bilgilerinle aç ve parolanı kimseyle paylaşma. Siteyi kötüye kullanan hesaplar kaldırılabilir. Kişisel verilerin <a href="kvkk.php">KVKK Aydınlatma Metni</a> ve <a href="gizlilik.php">Gizlilik Politikası</a> kapsamında işlenir.</p>
+<h2>Yorumlar ve üye tarifleri</h2><p>Üyeler tariflere puan ve yorum verebilir, kendi tariflerini fotoğrafıyla gönderebilir. Gönderdiğin içerik sana ait olmalı ya da paylaşma hakkın bulunmalı; başkasının fotoğrafını veya metnini izinsiz gönderme. Hakaret, nefret söylemi, reklam, spam, kişisel bilgi, tehlikeli ya da yanıltıcı sağlık bilgisi içeren gönderiler yayınlanmaz. Yorum ve tarifler gönderildiği anda yayınlanır; içeriğin sorumluluğu gönderen üyeye aittir. Site, bu kurallara uymayan ya da uygunsuz bulduğu bir gönderiyi gerekçe göstermeden kaldırma hakkını saklı tutar.</p>
+<p>Bir tarif gönderdiğinde, içeriğin hakları sende kalır; Dünya Mutfağı’na bu tarifi ve fotoğrafı sitede ve sitenin paylaşım bağlantılarında adınla yayınlamak, gösterilmesi için biçimini (ör. fotoğraf boyutu, sayfa düzeni) uyarlamak üzere ücretsiz ve münhasır olmayan bir kullanım izni vermiş olursun. Tarifini sildiğinde bu izin sona erer ve içerik siteden kaldırılır. Yorum ve tariflerdeki görüşler üyelere aittir.</p>
+<h2>Şef asistanı</h2><p>Şef, kurallar ve hazır mutfak bilgisiyle tarayıcında çalışan küçük bir asistandır; cevapları yanlış ya da eksik olabilir. Pişirme sıcaklığı, gıda güvenliği, alerji ve sağlıkla ilgili konularda güvenilir kaynaklara ve gerektiğinde bir uzmana danış.</p>
+<h2>Sorumluluk</h2><p>Site “olduğu gibi” sunulur; kesintisiz çalışacağı garanti edilmez.</p>
+</div></div><div data-t="en" hidden><h1>Terms of Use</h1><small>Last updated: 9 December 2026</small><div class="k">
 <p>World Kitchen is a free recipe website. By using the site you agree to the terms below.</p>
 <h2>Content</h2>
-<p>The 32 original recipes on the site belong to the project owner. Recipes taken from the Wikibooks Cookbook belong to their authors and are shared under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> licence; every such recipe links to its source. Photo licences are shown with each recipe.</p>
+<p>The 93 original recipes on the site belong to the site owner; recipes shared by members belong to them. Recipes taken from the Wikibooks Cookbook belong to their authors and are shared under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> licence; every such recipe links to its source. The author and licence of photos taken from Wikimedia Commons and Flickr are shown in each recipe’s “Story” section; some of these photos represent the dish rather than the exact recipe. If you own the rights to any content and believe it is used without permission, e-mail <a href="mailto:mustafackm0808@gmail.com">mustafackm0808@gmail.com</a> and we will review it and remove it promptly if needed.</p>
 <h2>Health and allergy information</h2>
-<p>Diet, calorie and allergy information is general guidance, and part of it is estimated automatically. It is not medical advice. If you have a serious allergy, always check the labels of the products you use.</p>
+<p>Diet, calorie and allergy information is general guidance, and part of it is estimated automatically. It is not medical advice. The “Diet / allergy filter” hides recipes based on these estimates and does not guarantee that a recipe is safe for you. If you have a serious allergy, always check the labels of the products you use.</p>
 <h2>Accounts</h2>
-<p>Create your account with your own details and do not share your password with anyone. Accounts that misuse the site may be removed.</p>
+<p>Create your account with your own details and do not share your password with anyone. Accounts that misuse the site may be removed. Your personal data is processed as described in the <a href="kvkk.php?lang=en">KVKK Notice</a> and the <a href="gizlilik.php?lang=en">Privacy Policy</a>.</p>
+<h2>Reviews and member recipes</h2><p>Members can rate and review recipes and share their own recipes with a photo. What you send must be yours or you must have the right to share it; do not post other people's photos or text without permission. Submissions containing insults, hate speech, advertising, spam, personal data or dangerous or misleading health information are not published. Reviews and recipes go live as soon as they are sent; the member who sends them is responsible for their content. The site may remove any submission that breaks these rules or that it finds inappropriate, without giving a reason.</p>
+<p>When you share a recipe you keep the rights to it, and you grant Dünya Mutfağı a free, non-exclusive permission to publish the recipe and photo under your name on the site and in its share links, and to adapt its format (e.g. photo size, page layout) for display. This permission ends when you delete your recipe, and the content is removed from the site. Opinions in reviews and recipes are those of the members.</p>
+<h2>Chef assistant</h2>
+<p>The Chef is a small assistant that runs in your browser using rules and built-in cooking knowledge; its answers may be wrong or incomplete. For cooking temperatures, food safety, allergies and health, check reliable sources and consult a professional when needed.</p>
 <h2>Liability</h2>
-<p>The site is a student project and is provided “as is”; uninterrupted operation is not guaranteed.</p>
-</div>
-<p style="margin-top:28px"><small>World Kitchen is a student project by Mustafa Çakmak. Source code: <a href="https://github.com/Mstf12344/Mustafa-Cakmak-254309252">GitHub</a>.</small></p>
-<?php include __DIR__ . '/partials/legal_bottom.php';
+<p>The site is provided “as is”; uninterrupted operation is not guaranteed.</p>
+</div></div>
+<p class="nav"><a href="kvkk.php">KVKK Aydınlatma Metni</a><a href="acik-riza.php">Açık Rıza Metni</a><a href="gizlilik.php">Gizlilik Politikası</a><a href="kosullar.php">Kullanım Koşulları</a></p>
+<p style="margin-top:20px"><small>© 2026 Dünya Mutfağı / World Kitchen · Mustafa Çakmak <a href="https://github.com/Mstf12344/Mustafa-Cakmak-254309252">GitHub</a></small></p>
+</main>
+<script>
+(function(){var l="tr";try{l=localStorage.getItem("bm-lang")==="en"?"en":"tr"}catch(e){}
+if(/[?&]lang=(en|tr)/.test(location.search))l=RegExp.$1;
+function set(x){document.documentElement.lang=x;document.querySelectorAll("[data-t]").forEach(function(e){e.hidden=e.getAttribute("data-t")!==x});
+document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===x)});
+document.title=(x==="en"?document.body.getAttribute("data-en"):document.body.getAttribute("data-tr"))+" · Dünya Mutfağı / World Kitchen"}
+document.querySelectorAll(".lang button").forEach(function(b){b.onclick=function(){set(b.dataset.l)}});set(l)})();
+</script></body></html>

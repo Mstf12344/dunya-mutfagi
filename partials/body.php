@@ -28,12 +28,14 @@
     <label class="search">
       <span class="sr">Search recipes or ingredients</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search recipes or ingredients: avocado, chicken…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qSug" aria-autocomplete="list">
+      <input id="q" type="search" placeholder="Search recipes or ingredients" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qSug" aria-autocomplete="list">
       <div class="q-sug" id="qSug" role="listbox" hidden></div>
       <span class="kbd">/</span>
     </label>
+    <button class="gate-open-btn tp-hbtn" id="tarifEkleBtn" type="button"><span aria-hidden="true">📝</span><span id="tarifEkleLbl">Add recipe</span></button>
     <button class="gate-open-btn" id="gateBtn"><span aria-hidden="true">🔑</span><span id="gateBtnLbl">Sign-in screen</span></button>
     <button class="icon-btn user-btn" id="userBtn"></button>
+    <a class="icon-btn" id="myRecipesBtn" href="tariflerim/liste.php" title="Tariflerim (MySQL)" style="text-decoration:none"><span id="myRecipesIc" aria-hidden="true"></span><span class="bl" id="myRecipesLbl">My recipes</span></a>
     <button class="icon-btn" id="favToggle" aria-pressed="false" title="My favourites" aria-label="Show favourites only">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 4 4 7.6 4c2 0 3.4 1.1 4.4 2.5C13 5.1 14.4 4 16.4 4 20 4 22.4 7.6 21.2 11.1 19.5 15.9 12 20.5 12 20.5Z"/></svg>
       <span class="badge" id="favCount" hidden>0</span>
@@ -43,29 +45,48 @@
     <button class="icon-btn" id="langBtn" title="Language" aria-label="Language"><span id="langLbl" style="font-weight:800;font-size:13px">EN</span></button>
     <button class="icon-btn" id="sizeBtn" title="Text and image size" aria-label="Change page size"><span style="font-weight:800;font-size:15px">Aa</span></button>
     <button class="icon-btn" id="wheelBtn" title="Food wheel" aria-label="Open the food wheel"><span style="font-size:18px" aria-hidden="true">🎡</span></button>
-    <a class="icon-btn" id="myRecipesBtn" href="tariflerim/liste.php" title="Tariflerim (MySQL)" aria-label="Tariflerim: kendi tariflerini ekle, düzenle, sil" style="text-decoration:none"><span style="font-size:18px" aria-hidden="true">📒</span></a>
     <button class="icon-btn" id="themeBtn" title="Choose theme" aria-label="Choose theme" aria-haspopup="dialog" aria-controls="skinPop">
       <span style="font-size:18px" aria-hidden="true">🎨</span>
     </button>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="hero">
-    <div class="hero-box">
-      <div class="hb-top"><div class="h-eye" id="heroEye" aria-hidden="true"></div><span class="hb-no" aria-hidden="true">Nº 01</span></div>
-      <div class="hb-main">
-        <h1><span class="h-l1">The world's kitchen,</span><span class="h-l2">on your counter<i class="h-dot">.</i></span></h1>
-        <span class="hb-mark" aria-hidden="true"><svg class="hb-ring" viewBox="0 0 200 200"><defs><path id="hbCircle" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0"/></defs><text><textPath href="#hbCircle" id="hbRingTxt" textLength="508">WORLD KITCHEN • RECIPE ATLAS •</textPath></text></svg><span class="hb-core"><svg class="lg-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="9.3" stroke-width="1.4" opacity=".6"/><circle cx="16" cy="16" r="6.4" fill="var(--lg-dot,#E8A86A)" fill-opacity=".22"/><ellipse cx="16" cy="16" rx="2.8" ry="6.4"/><path d="M9.6 16h12.8M10.6 12.8h10.8M10.6 19.2h10.8"/><path d="M2.4 5.5v4.2M4.2 5.5v4.2M6 5.5v4.2M2.4 9.7c0 1.6.8 2.5 1.8 2.5S6 11.3 6 9.7M4.2 12.2V26.5"/><path d="M28.6 26.5V5.5c-1.9 1.1-2.8 3.9-2.8 6.9 0 1.5.9 2.4 2.8 2.6"/></svg></span></span>
+<section class="tz" id="tz" data-m="pick" data-y="kure" aria-label="Pick a dish and get its ingredients ready">
+  <svg class="tz-bg" preserveAspectRatio="none" aria-hidden="true"><rect width="100%" height="100%" fill="#12403A"/><path d=""/></svg>
+  <div class="ku-zemin"></div>
+  <div class="tz-in">
+    <div class="tz-col">
+      <div class="tz-head"><span class="tz-logo"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="9.3" stroke-width="1.4" opacity=".6"/><circle cx="16" cy="16" r="6.4" fill="var(--lg-dot,#E8A86A)" fill-opacity=".22"/><ellipse cx="16" cy="16" rx="2.8" ry="6.4"/><path d="M9.6 16h12.8M10.6 12.8h10.8M10.6 19.2h10.8"/><path d="M2.4 5.5v4.2M4.2 5.5v4.2M6 5.5v4.2M2.4 9.7c0 1.6.8 2.5 1.8 2.5S6 11.3 6 9.7M4.2 12.2V26.5"/><path d="M28.6 26.5V5.5c-1.9 1.1-2.8 3.9-2.8 6.9 0 1.5.9 2.4 2.8 2.6"/></svg></span><h1><span class="tz-ad">World Kitchen</span> The world's kitchen, on your counter.</h1></div>
+      <div class="tz-sec" id="tzSec" role="group"><i aria-hidden="true"></i><button type="button" data-y="kure" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 2.6 3.2 15.4 0 18M12 3c-3.2 2.6-3.2 15.4 0 18"/></svg><span>World globe</span></button><button type="button" data-y="yemek" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15h18a9 9 0 0 1-18 0Z"/><path d="M12 6v3M8 8v2M16 8v2"/></svg><span>Dishes</span></button></div>
+      <div class="tz-panel">
+        <div class="tz-v tz-v-pick" aria-live="polite"><span class="tz-name">Menemen</span><div class="tz-meta"></div><p class="tz-desc"></p></div>
+        <div class="tz-v tz-v-build"></div>
+        <div class="tz-v tz-v-done"></div>
       </div>
-      <div class="hb-dishes" id="heroDishes"></div>
-      <div class="hb-foot">
-        <div class="hb-left"><p id="heroText">Tick off ingredients, follow cooking mode step by step, set timers and watch a video whenever you get stuck.</p>
-        <button type="button" class="wh-cta" id="wheelCta"><span aria-hidden="true">🎡</span><span id="wheelCtaT">Can't decide? Spin the food wheel</span></button></div>
-        <div class="flags" aria-hidden="true" id="heroFlags"></div>
+      <div class="tz-act">
+        <button type="button" class="tz-ctl"><span class="tz-lb tz-l1"></span><span class="tz-lb tz-l2"><span></span></span><span class="tz-knob" aria-hidden="true"></span></button>
+        <button type="button" class="tz-link"></button>
       </div>
-      <i class="hb-c hb-c1" aria-hidden="true"></i><i class="hb-c hb-c2" aria-hidden="true"></i><i class="hb-c hb-c3" aria-hidden="true"></i><i class="hb-c hb-c4" aria-hidden="true"></i>
+      <div class="tz-lw"><ul class="tz-list"></ul></div>
+      <div class="ku-sol"><h2 id="kuBas">Spin the world, pick a kitchen</h2><p id="kuAcik">Tap a country to see its dishes.</p><button type="button" class="rt-bas" id="kuRast"><span>Surprise me</span><i></i></button><div class="ku-suz" id="kuSuz"></div><div class="ku-bos" id="kuBos"></div></div>
+      <div class="tz-sp"></div>
     </div>
+    <div class="tz-stage" tabindex="0" role="group"><div class="tz-c"></div></div>
+    <div class="ku-yer"><div class="ku-sahne"><canvas id="kuTuval" tabindex="0" role="application"></canvas><div class="ku-zum"><button type="button" data-z="1.35">+</button><button type="button" data-z=".74">−</button></div></div><aside class="ku-yan" id="kuYan" aria-live="polite"></aside></div>
+  </div>
+</section>
+<main class="wrap">
+  <section class="bigsearch" id="bigSearch" aria-labelledby="bsTitle">
+    <h2 id="bsTitle">🔍 Ne pişirmek istersin?</h2>
+    <p id="bsSub">Yemek adı, malzeme ya da ülke yaz; 2000'den fazla tarif arasından hemen bulalım.</p>
+    <form class="bs-form" id="bsForm" role="search">
+      <label class="sr" for="bsQ" id="bsLbl">Tarif ara</label>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="bsQ" type="search" autocomplete="off" placeholder="ör. mercimek çorbası, tavuk, patlıcan…">
+      <button class="btn primary" type="submit" id="bsBtn">Ara</button>
+    </form>
+    <div class="bs-chips" id="bsChips"></div>
+    <div class="bs-res" id="bsRes" aria-live="polite"></div>
   </section>
 
   <section class="legends" id="legends" hidden>
@@ -74,26 +95,38 @@
     <div class="lg-track" id="lgTrack"></div>
   </section>
 
-  <section class="dtr" id="dayRecipe" hidden></section>
+  <div class="ikili" id="ikili">
+    <section class="bant gn" id="dayRecipe"><i class="bant-z" aria-hidden="true"></i><div class="gn-ic" id="gnIc"></div></section>
+    <section class="tp-bolum" id="tpBolum" aria-labelledby="tpBolumBaslik"></section>
+    <div class="ik-serit" id="tpSerit" hidden></div>
+  </div>
 
-  <section class="mood" id="moodBox" hidden></section>
+  <section class="bant te" id="moodBox" hidden><i class="bant-z" aria-hidden="true"></i><div class="te-ic" id="teIc"></div></section>
 
-  <section class="pantry" id="pantry">
-    <div class="p-head"><h2 id="pTitle">🧺 What's in my kitchen?</h2><p id="pDesc"></p></div>
-    <div class="p-tools">
+  <section class="bant tn" id="pantry"><i class="bant-z" aria-hidden="true"></i>
+    <div class="tn-sol">
+      <div class="p-head"><h2 id="pTitle">What's in my kitchen?</h2><p id="pDesc"></p></div>
       <label class="p-search"><span class="sr" id="pSearchLbl">Search ingredients</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="pq" type="search" autocomplete="off"></label>
-      <span class="p-sel" id="pSel"></span>
-      <button class="link-btn" id="pClear"></button>
+        <input id="pq" name="malzeme-ara" type="search" autocomplete="off" readonly onpointerdown="this.readOnly=false" onfocus="this.readOnly=false"></label>
+      <div class="tn-kat" id="tnKat" role="group"></div>
+      <div class="p-box" id="pBox"></div>
+      <div class="tn-alt"><p class="p-note" id="pNote"></p><button type="button" class="yn" data-y="-1"></button><button type="button" class="yn" data-y="1"></button></div>
     </div>
-    <div class="p-box" id="pBox"></div>
-    <p class="p-note" id="pNote"></p>
-    <div class="p-results" id="pResults" aria-live="polite"></div>
+    <div class="tn-orta">
+      <div class="tn-kap" id="tnKap"><img src="tezgah/tencere.webp" alt="" loading="lazy" decoding="async"><canvas id="tnTuval" role="img"></canvas><span class="tn-buhar" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <div class="tn-say"><span class="p-sel" id="pSel" aria-live="polite"></span><button type="button" class="tn-sil" id="pClear"></button></div>
+    </div>
+    <div class="tn-sag" id="tnSag"></div>
+    <div class="p-results" id="pResults" hidden></div>
+  </section>
+
+  <section class="bant ul" id="ulkeler"><i class="bant-z" aria-hidden="true"></i>
+    <div class="cu-head" id="cuisines"></div>
+    <div class="ul-ser"><div class="chips" id="chips" role="group" aria-label="Country filter"></div></div>
   </section>
 
   <div class="filters">
-    <div class="chips" id="chips" role="group" aria-label="Country filter"></div>
     <div class="tools">
       <button class="chip legend" id="legendToggle" aria-pressed="false">📜 Famous stories</button>
       <select id="level" aria-label="Difficulty">
@@ -105,7 +138,7 @@
     </div>
   </div>
   <p class="count" id="count" aria-live="polite"></p>
-  <div class="grid" id="grid"></div>
+  <div class="grid" id="grid"><div class="sk-card" aria-hidden="true"><i class="sk-img"></i><i class="sk-l"></i><i class="sk-l s"></i></div><div class="sk-card" aria-hidden="true"><i class="sk-img"></i><i class="sk-l"></i><i class="sk-l s"></i></div><div class="sk-card" aria-hidden="true"><i class="sk-img"></i><i class="sk-l"></i><i class="sk-l s"></i></div><div class="sk-card" aria-hidden="true"><i class="sk-img"></i><i class="sk-l"></i><i class="sk-l s"></i></div><div class="sk-card" aria-hidden="true"><i class="sk-img"></i><i class="sk-l"></i><i class="sk-l s"></i></div><div class="sk-card" aria-hidden="true"><i class="sk-img"></i><i class="sk-l"></i><i class="sk-l s"></i></div></div>
 
   <section class="mdb" id="mdb" aria-labelledby="mdbTitle">
     <div class="mdb-head">
@@ -118,8 +151,10 @@
     </div>
     <p class="mdb-note" id="mdbNote"></p>
   </section>
+  <div class="tz-foot"><p id="heroText"></p></div>
 </main>
 
+<noscript><p><a href="tarif.php">Tüm tarifler / All recipes</a></p></noscript>
 <footer><div class="wrap">Video buttons open a YouTube search for that recipe. Your favourites and ticked ingredients are saved in this browser. In the stories, legend is kept apart from documented fact; legends are marked as "it is said". · <a href="gizlilik.php" style="color:inherit">Privacy Policy</a> · <a href="kosullar.php" style="color:inherit">Terms of Use</a></div></footer>
 
 <div class="scrim" id="scrim"></div>
@@ -178,6 +213,7 @@
 <nav class="mnav" id="mnav" aria-label="Bottom menu">
   <button data-go="home" aria-current="page"><span class="mi">🏠</span><span class="ml" id="mnHome">Explore</span></button>
   <button data-go="search"><span class="mi">🔍</span><span class="ml" id="mnSearch">Search</span></button>
+  <button data-go="tarif"><span class="mi">📝</span><span class="ml" id="mnTarif">Add recipe</span></button>
   <button data-go="fav"><span class="mi">❤️</span><span class="ml" id="mnFav">Favourites</span><span class="mbadge" id="mnFavN" hidden>0</span></button>
   <button data-go="settings"><span class="mi">⚙️</span><span class="ml" id="mnSet">Settings</span></button>
   <button data-go="profile"><span class="mi mav" id="mnAv">M</span><span class="ml" id="mnProf">Profile</span></button>
@@ -221,6 +257,7 @@
       <button type="button" role="tab" data-ptab="set" aria-selected="false"></button>
     </div>
     <div class="pp-pane" data-pane="gen">
+      <div id="pmTopluluk"></div>
       <div class="pm-stats pp-stats" id="pmStats"></div>
       <h3 class="pp-h" id="pmActH"></h3><div class="pp-act" id="pmAct"></div>
       <h3 class="pp-h" id="pmFlagsH"></h3><div class="pp-flags" id="pmFlags"></div>
@@ -270,7 +307,7 @@
   <div class="au-bg" aria-hidden="true"><div class="au-bgcols" id="auBgCols"></div></div><div class="au-veil" aria-hidden="true"></div>
   <div class="au-shell">
     <header class="au-top">
-      <div class="au-brand"><span class="au-logo"><svg class="lg-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="9.3" stroke-width="1.4" opacity=".6"/><circle cx="16" cy="16" r="6.4" fill="var(--lg-dot,#E8A86A)" fill-opacity=".22"/><ellipse cx="16" cy="16" rx="2.8" ry="6.4"/><path d="M9.6 16h12.8M10.6 12.8h10.8M10.6 19.2h10.8"/><path d="M2.4 5.5v4.2M4.2 5.5v4.2M6 5.5v4.2M2.4 9.7c0 1.6.8 2.5 1.8 2.5S6 11.3 6 9.7M4.2 12.2V26.5"/><path d="M28.6 26.5V5.5c-1.9 1.1-2.8 3.9-2.8 6.9 0 1.5.9 2.4 2.8 2.6"/></svg></span><b>World Kitchen</b></div>
+      <div class="au-brand" lang="en"><span class="au-logo"><svg class="lg-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="9.3" stroke-width="1.4" opacity=".6"/><circle cx="16" cy="16" r="6.4" fill="var(--lg-dot,#E8A86A)" fill-opacity=".22"/><ellipse cx="16" cy="16" rx="2.8" ry="6.4"/><path d="M9.6 16h12.8M10.6 12.8h10.8M10.6 19.2h10.8"/><path d="M2.4 5.5v4.2M4.2 5.5v4.2M6 5.5v4.2M2.4 9.7c0 1.6.8 2.5 1.8 2.5S6 11.3 6 9.7M4.2 12.2V26.5"/><path d="M28.6 26.5V5.5c-1.9 1.1-2.8 3.9-2.8 6.9 0 1.5.9 2.4 2.8 2.6"/></svg></span><b id="auBrandT">World Kitchen</b></div>
       <div class="au-top-r">
         <button type="button" class="au-link" id="auBack" hidden>← <span id="auBackLbl">Back to site</span></button>
         <button type="button" class="au-chip" id="auLang">EN</button>
@@ -376,3 +413,90 @@
 </div>
 
 
+<script>
+window.APP_CONFIG = <?= json_encode(['supaUrl' => SUPA_URL, 'supaKey' => SUPA_KEY, 'supaGoogle' => SUPA_GOOGLE], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+</script>
+<script>var WB_DATA=[],MDB_FLAGS={};</script>
+<script src="<?= asset('veri/wb-ozet.js') ?>"></script>
+<script src="<?= asset('veri/turk-tarifleri.js') ?>"></script>
+<script src="<?= asset('veri/sef-bilgi.js') ?>" defer></script>
+<script src="<?= asset('assets/js/app.js') ?>"></script>
+<!--ATLAS-JS-->
+<script src="<?= asset('assets/js/atlas.js') ?>"></script>
+<!--/ATLAS-JS-->
+<link rel="stylesheet" href="<?= asset('assets/css/ek-4.css') ?>">
+<script src="<?= asset('assets/js/extra1.js') ?>"></script>
+<link rel="stylesheet" id="shopCss" href="<?= asset('assets/css/ek-5.css') ?>">
+<div class="pm-scrim" id="shopScrim" hidden></div>
+<section class="pm msheet" id="shopSheet" role="dialog" aria-modal="true" aria-labelledby="shopTitle" hidden>
+  <button class="icon-btn pm-close" id="shopClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h2 id="shopTitle">🛒</h2>
+  <div id="shopBody"></div>
+</section>
+<script src="<?= asset('assets/js/extra2.js') ?>"></script>
+<link rel="stylesheet" id="planCss" href="<?= asset('assets/css/ek-6.css') ?>">
+<div class="pm-scrim" id="planScrim" hidden></div>
+<section class="pm msheet" id="planSheet" role="dialog" aria-modal="true" aria-labelledby="planTitle" hidden>
+  <button class="icon-btn pm-close" id="planClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h2 id="planTitle">📅</h2>
+  <div id="planBody"></div>
+</section>
+<script src="<?= asset('assets/js/extra3.js') ?>"></script>
+<link rel="stylesheet" id="subCss" href="<?= asset('assets/css/ek-7.css') ?>">
+<script src="<?= asset('assets/js/extra4.js') ?>"></script>
+<link rel="stylesheet" id="moodCss" href="<?= asset('assets/css/ek-8.css') ?>">
+<div class="pm-scrim" id="passScrim" hidden></div>
+<section class="pm msheet" id="passSheet" role="dialog" aria-modal="true" aria-labelledby="passTitle" hidden>
+  <button class="icon-btn pm-close" id="passClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h2 id="passTitle">🛂</h2>
+  <div id="passBody"></div>
+</section>
+<script src="<?= asset('assets/js/extra5.js') ?>"></script>
+<link rel="stylesheet" id="toolsCss" href="<?= asset('assets/css/ek-9.css') ?>">
+<div class="pm-scrim" id="convScrim" hidden></div>
+<section class="pm msheet" id="convSheet" role="dialog" aria-modal="true" aria-labelledby="convTitle" hidden>
+  <button class="icon-btn pm-close" id="convClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h2 id="convTitle">⚖️</h2><div id="convBody"></div>
+</section>
+<div class="pm-scrim" id="quizScrim" hidden></div>
+<section class="pm msheet" id="quizSheet" role="dialog" aria-modal="true" aria-labelledby="quizTitle" hidden>
+  <button class="icon-btn pm-close" id="quizClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h2 id="quizTitle">🧠</h2><div id="quizBody"></div>
+</section>
+<script src="<?= asset('assets/js/extra6.js') ?>"></script>
+<link rel="stylesheet" id="dietCss" href="<?= asset('assets/css/ek-10.css') ?>">
+<div class="pm-scrim" id="dietScrim" hidden></div>
+<section class="pm msheet" id="dietSheet" role="dialog" aria-modal="true" aria-labelledby="dietTitle" hidden>
+  <button class="icon-btn pm-close" id="dietClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h2 id="dietTitle">🥗</h2><div id="dietBody"></div>
+</section>
+<script src="<?= asset('assets/js/extra7.js') ?>"></script>
+<link rel="stylesheet" id="consentCss" href="<?= asset('assets/css/ek-11.css') ?>">
+<script src="<?= asset('assets/js/extra8.js') ?>"></script>
+<link rel="stylesheet" id="tmCss" href="<?= asset('assets/css/ek-12.css') ?>">
+<div id="tmAlarm" role="alertdialog" aria-live="assertive" hidden></div>
+<div class="pm-scrim" id="tmScrim" hidden></div>
+<section class="pm msheet" id="tmSheet" role="dialog" aria-modal="true" aria-labelledby="tmTitle" hidden>
+  <button class="icon-btn pm-close" id="tmClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h2 id="tmTitle">⏱</h2><div id="tmBody"></div>
+</section>
+<button type="button" id="tmChip" hidden></button>
+<script src="<?= asset('assets/js/extra9.js') ?>"></script>
+<link rel="stylesheet" id="appCss" href="<?= asset('assets/css/ek-13.css') ?>">
+<div id="appSplash" aria-hidden="true" hidden><img src="icons/icon-192.png" alt=""></div>
+<script src="<?= asset('js/topluluk.js') ?>" defer></script>
+<script src="<?= asset('js/hareket.js') ?>" defer></script>
+<script src="<?= asset('js/arayuz.js') ?>" defer></script>
+<script src="<?= asset('js/kayan-arka.js') ?>" defer></script>
+<script src="<?= asset('js/tezgah.js') ?>" defer></script>
+<link rel="stylesheet" href="<?= asset('js/tarif.css') ?>">
+<script src="<?= asset('js/tarif.js') ?>" defer></script>
+<link rel="stylesheet" href="<?= asset('js/pencere.css') ?>">
+<script src="<?= asset('js/gezinti.js') ?>" defer></script>
+<script src="<?= asset('js/ikon.js') ?>" defer></script>
+<script src="<?= asset('js/menu.js') ?>" defer></script>
+<script src="<?= asset('js/liste.js') ?>" defer></script>
+<link rel="stylesheet" href="<?= asset('js/bolumler.css') ?>">
+<script src="<?= asset('js/bolumler.js') ?>" defer></script>
+<script src="<?= asset('js/kure.js') ?>" defer></script>
+<script>(function(){var d=document.documentElement;if(!d.classList.contains("app"))return;var sp=document.getElementById("appSplash");sp.hidden=false;var go=function(){sp.classList.add("out");setTimeout(function(){sp.remove()},600)};if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",function(){setTimeout(go,300)});setTimeout(go,4000)})()</script>

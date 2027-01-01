@@ -19,16 +19,16 @@ const ZORLUK = [1 => 'Kolay', 2 => 'Orta', 3 => 'Zor'];
 
 function sayfa_ust(string $baslik): void
 {
-    echo '<!DOCTYPE html><html lang="tr" data-theme="light" data-skin="atlas"><head><meta charset="utf-8">'
+    echo '<!DOCTYPE html><html lang="tr" data-theme="dark" data-skin="silk"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<title>' . h($baslik) . ' – Tariflerim · Dünya Mutfağı</title>'
         . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">'
         . '<link rel="stylesheet" href="../assets/css/main.css"><link rel="stylesheet" href="../assets/css/atlas.css"><link rel="stylesheet" href="stil.css">'
-        // Sitenin seçili temasını (localStorage: bm-skin = atlas | night) bu sayfada da uygula
-        . '<script>try{var d=document.documentElement,k=JSON.parse(localStorage.getItem("bm-skin")||"\"atlas\"");if(k==="night"){d.setAttribute("data-skin","night");d.setAttribute("data-theme","dark")}}catch(e){}</script>'
+        // Sitenin seçili temasını bu sayfada da uygula (localStorage: bm-skin = tema, bm-theme2 = dark | light)
+        . '<script>try{var d=document.documentElement,o=function(k,v){try{return JSON.parse(localStorage.getItem(k))||v}catch(e){return v}};d.setAttribute("data-skin",o("bm-skin","silk"));d.setAttribute("data-theme",o("bm-theme2","dark"))}catch(e){}</script>'
         . '</head><body>'
         . '<header class="bar"><div class="wrap">'
-        . '<a class="logo" href="../" style="text-decoration:none"><i>🍽</i>World Kitchen</a>'
+        . '<a class="logo" href="../" style="text-decoration:none"><i>🍽</i>Dünya Mutfağı</a>'
         . '<span class="tf-rozet">Tariflerim</span>'
         . oturum_menusu() . '</div></header>'
         . '<main class="wrap tf"><h1>' . h($baslik) . '</h1>';

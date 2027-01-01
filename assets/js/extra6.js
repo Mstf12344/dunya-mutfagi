@@ -92,8 +92,9 @@ async function shareCard(r){
   }catch(e){toast(T("cardFail"))}}
 function addCardBtn(){
   const body=$("sheetBody");if(!body)return;const r=RECIPES.find(x=>x.key===state.open);if(!r)return;
-  const row=body.querySelector(".actions");if(!row||row.querySelector("#cardBtn"))return;
-  const b=document.createElement("button");b.type="button";b.className="btn";b.id="cardBtn";b.textContent=T("card");b.onclick=()=>shareCard(r);row.appendChild(b)}
+  let b=$("cardBtn");if(!b){b=document.createElement("button");b.type="button";b.className="icon-btn";b.id="cardBtn";$("shareBtn").before(b);
+    b.onclick=()=>{const x=RECIPES.find(y=>y.key===state.open);if(x)shareCard(x)}}
+  b.innerHTML=window.IK?IK("share"):"↗";b.title=T("card").replace(/^[^\p{L}]+/u,"");b.setAttribute("aria-label",b.title)}
 const _rs4=renderSheet;renderSheet=function(){_rs4.apply(this,arguments);try{addCardBtn()}catch(e){console.error(e)}};
 
 /* ---------- giriş noktaları ---------- */

@@ -2,7 +2,14 @@
   const tr=()=>{try{return LANG==="tr"}catch(e){return document.documentElement.lang==="tr"}};
   const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   if("serviceWorker" in navigator&&location.protocol!=="file:"){
-    addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+    addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(reg=>{
+      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})});
+    }).catch(()=>{}));
+    /* yeni sürüm yüklenince sayfayı bir kez yenile (form doldururken değil) */
+    if(navigator.serviceWorker.controller){let yenilendi=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(yenilendi)return;const a=document.activeElement,yaziyor=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||document.querySelector("#tpModal:not([hidden])");
+      if(yaziyor){try{toast(LANG==="en"?"A new version is ready, it will load next time":"Yeni sürüm hazır, bir sonraki açılışta yüklenecek")}catch(e){}return}
+      yenilendi=true;location.reload()})}
   }
   /* çevrimdışı şeridi */
   let off=null;

@@ -263,10 +263,14 @@ const ICON_PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const norm=s=>s.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");
+/* Aynı kısa metinler (başlık, malzeme) her tuşta yeniden normalleştiriliyordu; sonuçlar saklanır */
+const _nc=new Map();
+const norm=s=>{let v=_nc.get(s);if(v!==undefined)return v;
+  v=s.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");
+  if(s.length<=160){if(_nc.size>60000)_nc.clear();_nc.set(s,v)}return v};
 const store={
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
-  set(k,v){try{if(/^bm-(favs|checks|pantry)$/.test(k)&&!PROFILE)return}catch(e){}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}
     try{if(PROFILE&&String(k).endsWith("@"+PROFILE)&&typeof sbSchedule==="function")sbSchedule()}catch(e){}}
 };
 
@@ -550,12 +554,14 @@ const NEEDS={
 /* ---- i18n ---- */
 const EN_ADJ={tr:"Turkish",it:"Italian",jp:"Japanese",mx:"Mexican",in:"Indian",fr:"French",cn:"Chinese",es:"Spanish",th:"Thai",kr:"Korean"};
 let LANG="en";try{const _l=JSON.parse(localStorage.getItem("bm-lang")||"null");if(_l==="tr")LANG="tr"}catch(e){}
+/* tarif sayfalarından gelen ?dil=tr|en bağlantısı (kayıtlı dil tercihini değiştirmez) */
+try{const _d=new URLSearchParams(location.search).get("dil");if(_d==="tr"||_d==="en")LANG=_d}catch(e){}
 const T={
- tr:{docTitle:"Dünya Mutfağı — Tarifler ve Hikâyeleri",logo:"Dünya Mutfağı",searchLabel:"Tarif veya malzeme ara",searchPh:"Tarif veya malzeme ara: avokado, tavuk…",
+ tr:{docTitle:"Dünya Mutfağı — Tarifler ve Hikâyeleri",logo:"Dünya Mutfağı",searchLabel:"Tarif veya malzeme ara",searchPh:"Tarif veya malzeme ara",
   favTitle:"Favorilerim",favAria:"Sadece favorileri göster",sizeTitle:"Yazı ve görsel boyutu",themeTitle:"Tema seç",langTitle:"Switch to English",langLbl:"EN",
   heroH1:"Dünyanın mutfağı, senin tezgâhında",heroText:(n,m)=>`${n} ülkeden ${m} tarif ve arkalarındaki hikâyeler. Malzemeleri işaretle, pişirme modunda adım adım ilerle, zamanlayıcıyı kur ve takıldığın yerde videosunu izle.`,
   legH2:"Tarihe geçmiş yemekler",legP:"Bir kraliçenin adını taşıyan pizzadan mahkemelik olan tavuk yemeğine kadar, tabağın arkasındaki hikâyeler.",
-  legendToggle:"📜 Hikâyesi ünlü olanlar",allLevels:"Tüm zorluklar",lvEasy:"Kolay",lvMed:"Orta",sortDefault:"Önerilen sıra",sortFast:"En hızlı önce",sortAz:"A'dan Z'ye",sortKcal:"Düşük kalori önce",kcal:"Kalori",kcalNote:"Kalori değerleri yaklaşıktır; malzemelere ve porsiyona göre değişebilir.",
+  legendToggle:"📜 Hikâyesi ünlü olanlar",allLevels:"Tüm zorluklar",lvEasy:"Kolay",lvMed:"Orta",lvHard:"Zor",sortDefault:"Önerilen sıra",sortFast:"En hızlı önce",sortAz:"A'dan Z'ye",sortKcal:"Düşük kalori önce",kcal:"Kalori",kcalNote:"Kalori değerleri yaklaşıktır; malzemelere ve porsiyona göre değişebilir.",
   chipsAria:"Ülke filtresi",levelAria:"Zorluk",sortAria:"Sırala",
   footer:"Video düğmeleri YouTube'da o tarifin aramasını açar. Favorilerin ve işaretlediğin malzemeler bu tarayıcıda saklanır. Hikâyelerde efsane ile belgelenmiş bilgi ayrı tutulmuştur; efsaneler \"anlatılır\" diye geçer.",
   close:"Kapat",copyList:"Alışveriş listesini kopyala",addFav:"Favorilere ekle",cookMode:"Pişirme modu",exitCook:"Pişirme modundan çık",prev:"Önceki adım",next:"Sonraki adım",finish:"Bitir",
@@ -569,11 +575,11 @@ const T={
   up_too_large:"Dosya çok büyük; 20 MB'tan küçük bir fotoğraf seç",up_unsupported_type:"Bu dosya türü desteklenmiyor; JPG, PNG veya WebP seç",up_not_granted:"Fotoğraf eklemek için bu sayfayı düzenleme iznin olmalı",up_quota_or_state:"Fotoğraf alanı doldu; önce bir fotoğrafı kaldır",up_rate_limited:"Çok hızlı yükleme yapıldı; biraz bekleyip tekrar dene",
   pickImage:"Lütfen bir fotoğraf dosyası seç",uploading:"Fotoğraf yükleniyor…",photoAdded:"Fotoğraf eklendi",uploadFail:"Fotoğraf yüklenemedi; tekrar dene",photoRemoved:"Fotoğraf kaldırıldı",removeFail:"Fotoğraf kaldırılamadı; tekrar dene",
   sizes:["Küçük","Normal","Büyük","Çok büyük"],sizeToast:x=>`Sayfa boyutu: ${x}`,enjoy:"Afiyet olsun! 🎉",langSet:"Dil: Türkçe"},
- en:{docTitle:"World Kitchen — Recipes and Their Stories",logo:"World Kitchen",searchLabel:"Search recipes or ingredients",searchPh:"Search recipes or ingredients: avocado, chicken…",
+ en:{docTitle:"World Kitchen — Recipes and Their Stories",logo:"World Kitchen",searchLabel:"Search recipes or ingredients",searchPh:"Search recipes or ingredients",
   favTitle:"My favourites",favAria:"Show favourites only",sizeTitle:"Text and image size",themeTitle:"Choose theme",langTitle:"Language",langLbl:"EN",
   heroH1:"The world's kitchen, on your counter",heroText:(n,m)=>`${m} recipes from ${n} cuisines, and the stories behind them. Tick off ingredients, follow cooking mode step by step, set timers, and watch the video when you get stuck.`,
   legH2:"Dishes that made history",legP:"From a pizza named after a queen to a chicken dish that ended up in court: the stories behind the plate.",
-  legendToggle:"📜 Famous stories",allLevels:"All levels",lvEasy:"Easy",lvMed:"Medium",sortDefault:"Recommended",sortFast:"Quickest first",sortAz:"A to Z",sortKcal:"Lowest calories first",kcal:"Calories",kcalNote:"Calorie values are approximate and vary with ingredients and portion size.",
+  legendToggle:"📜 Famous stories",allLevels:"All levels",lvEasy:"Easy",lvMed:"Medium",lvHard:"Hard",sortDefault:"Recommended",sortFast:"Quickest first",sortAz:"A to Z",sortKcal:"Lowest calories first",kcal:"Calories",kcalNote:"Calorie values are approximate and vary with ingredients and portion size.",
   chipsAria:"Country filter",levelAria:"Difficulty",sortAria:"Sort",
   footer:"Video buttons open a YouTube search for that recipe. Your favourites and ticked ingredients are saved in this browser. The stories keep legend apart from documented fact; legends are introduced with \"the story goes\" or \"it is said\".",
   close:"Close",copyList:"Copy shopping list",addFav:"Add to favourites",cookMode:"Cooking mode",exitCook:"Exit cooking mode",prev:"Previous step",next:"Next step",finish:"Finish",
@@ -603,10 +609,11 @@ function applyStatic(){
   att("#sizeBtn","title","sizeTitle");att("#sizeBtn","aria-label","sizeTitle");
   att("#themeBtn","title","themeTitle");att("#themeBtn","aria-label","themeTitle");
   att("#langBtn","title","langTitle");att("#pantryBtn","title","pBtn");att("#pantryBtn","aria-label","pBtn");att("#langBtn","aria-label","langTitle");langPill();
-  {const h=q(".hero h1");if(h){const v=t("heroH1"),i=v.indexOf(",");h.innerHTML=i>0?`<span class="h-l1">${esc(v.slice(0,i+1))}</span><span class="h-l2">${esc(v.slice(i+1).trim())}<i class="h-dot">.</i></span>`:esc(v)}
+  {const h=q("#tz h1");if(h){const v=t("heroH1"),i=v.indexOf(",");h.innerHTML=`<span class="tz-ad">${esc(t("logo"))}</span> `+(i>0?`<span class="h-l1">${esc(v.slice(0,i+1))}</span> <span class="h-l2">${esc(v.slice(i+1).trim())}<i class="h-dot">.</i></span>`:esc(v));
+   const s=document.querySelectorAll("#tzSec button span");if(s[1]){s[0].textContent=LANG==="en"?"World globe":"Dünya küresi";s[1].textContent=LANG==="en"?"Dishes":"Yemekler";$("kuBas").textContent=LANG==="en"?"Spin the world, pick a kitchen":"Dünyayı çevir, mutfağını seç";$("kuAcik").textContent=LANG==="en"?"Tap a country to see its dishes.":"Bir ülkeye dokun, yemekleri açılsın.";$("kuRast").firstChild.textContent=LANG==="en"?"Surprise me":"Şansıma bırak";q("#tzSec").setAttribute("aria-label",LANG==="en"?"Show dishes or the globe":"Yemekleri veya küreyi göster")}}
    const rt=q("#hbRingTxt");if(rt)rt.textContent=LANG==="en"?`WORLD KITCHEN • RECIPE ATLAS • ${DATA.length} CUISINES • ${RECIPES.length} RECIPES •`:`DÜNYA MUTFAĞI • TARİF ATLASI • ${DATA.length} ÜLKE • ${RECIPES.length} TARİF •`;
    const ey=q("#heroEye");if(ey)ey.innerHTML=`<span>${LANG==="en"?"Recipe atlas":"Tarif atlası"}</span><b></b><span>${DATA.length} ${LANG==="en"?"cuisines":"ülke"} / ${RECIPES.length} ${LANG==="en"?"recipes":"tarif"}</span>`}txt("#legends h2","legH2");txt("#legends > p","legP");txt("#legendToggle","legendToggle");
-  const lo=document.querySelectorAll("#level option");["allLevels","lvEasy","lvMed"].forEach((k,i)=>lo[i]&&(lo[i].textContent=t(k)));
+  const lo=document.querySelectorAll("#level option");["allLevels","lvEasy","lvMed","lvHard"].forEach((k,i)=>lo[i]&&(lo[i].textContent=t(k)));
   const so=document.querySelectorAll("#sort option");["sortDefault","sortFast","sortAz","sortKcal"].forEach((k,i)=>so[i]&&(so[i].textContent=t(k)));
   att("#chips","aria-label","chipsAria");att("#level","aria-label","levelAria");att("#sort","aria-label","sortAria");
   txt("footer .wrap","footer");
@@ -614,7 +621,7 @@ function applyStatic(){
   att("#cook","aria-label","cookMode");att("#closeCook","aria-label","exitCook");txt("#prevStep","prev");
 }
 function langPill(){const b=$("langBtn");if(!b)return;b.innerHTML=`<span class="lp"><b class="${LANG==="tr"?"on":""}">TR</b><b class="${LANG==="en"?"on":""}">EN</b></span>`;b.title=LANG==="tr"?"Switch to English":"Türkçeye geç";b.setAttribute("aria-label",b.title)}
-function setLang(l){l=l==="tr"?"tr":"en";LANG=l;store.set("bm-lang",l);applyStatic();if(typeof mdbStatic==="function")mdbStatic();if(typeof whStatic==="function"){whStatic();if(!$("whModal").hidden&&!WH.spinning){whFilters();WH.stage==="dish"&&WH.country?whDishStage(WH.country):whCountryStage()}}if(typeof voiceStatic==="function")voiceStatic();if(typeof mnavUpdate==="function")mnavUpdate();if(typeof aiStatic==="function"){aiStatic();if(!$("aiPanel").hidden){aiRender();aiRenderSugs()}}renderHero();renderChips();refresh();if(typeof updateUserBtn==="function")updateUserBtn();toast(t("langSet"))}
+function setLang(l){l=l==="tr"?"tr":"en";LANG=l;store.set("bm-lang",l);applyStatic();if(typeof bsTexts==="function"&&document.getElementById("bsQ"))bsTexts();if(typeof mdbStatic==="function")mdbStatic();if(typeof whStatic==="function"){whStatic();if(!$("whModal").hidden&&!WH.spinning){whFilters();WH.stage==="dish"&&WH.country?whDishStage(WH.country):whCountryStage()}}if(typeof voiceStatic==="function")voiceStatic();if(typeof mnavUpdate==="function")mnavUpdate();if(typeof aiStatic==="function"){aiStatic();if(!$("aiPanel").hidden){aiRender();aiRenderSugs()}}renderHero();renderChips();refresh();if(typeof updateUserBtn==="function")updateUserBtn();toast(t("langSet"))}
 
 /* ---- Türkiye: 10 yeni tarif ---- */
 PANTRY.push(
@@ -770,6 +777,14 @@ const KCAL={
  "th-0":[650,"1 porsiyon","1 serving"],"th-1":[150,"1 kase","1 bowl"],
  "kr-0":[600,"1 kase","1 bowl"],"kr-1":[450,"1 kase","1 bowl"]
 };
+/* ek Türk tarifleri (veri/turk-tarifleri.js) – mevcut anahtarlar (tr-0…tr-12) değişmez, yenileri sona eklenir */
+const TR_EXTRA_KEYS={},TR_EXTRA_IMG={};
+if(window.TR_EXTRA){const trc=DATA.find(c=>c.id==="tr");
+  window.TR_EXTRA.forEach(r=>{if(trc.recipes.some(x=>x.title===r.title))return;trc.recipes.push(r);const key="tr-"+(trc.recipes.length-1);TR_EXTRA_KEYS[r.title]=key;
+    const en=(window.TR_EXTRA_EN||{})[r.title];if(en)EN_RECIPES[r.title]=en;
+    const m=(window.TR_EXTRA_META||{})[r.title];if(m&&m.n)NEEDS[key]=m.n;
+    const kc=(window.TR_EXTRA_KCAL||{})[r.title];if(kc)KCAL[key]=kc;
+    const ph=(window.TR_EXTRA_PHOTOS||{})[r.title];if(ph&&ph.u){r.img=ph.u;r.photo=ph;TR_EXTRA_IMG[key]=ph.u}})}
 const RECIPES=[];
 DATA.forEach(c=>c.recipes.forEach((r,i)=>RECIPES.push({...r,key:c.id+"-"+i,country:c,order:RECIPES.length,en:EN_RECIPES[r.title]})));
 RECIPES.forEach(r=>{const k=KCAL[r.key];if(k){r.kcal=k[0];r.kcalUnit=k[1];r.kcalUnitEn=k[2]}});
@@ -987,19 +1002,24 @@ function mdbHex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),
 /* Wikibooks bölgeleri için İngilizce ülke adı: sıfat yerine ülke adı (British → United Kingdom) */
 const WB_REGION_EN={"African":"Africa","Asian":"Asia","Caribbean":"Caribbean","Central American":"Central America","East Asian":"East Asia","European":"Europe","Jewish":"Jewish","Mediterranean":"Mediterranean","Middle Eastern":"Middle East","North African":"North Africa","North American":"North America","South Asian":"South Asia","Southeast Asian":"Southeast Asia","Unknown":"Other"};
 const WB_NAME_FIX={"Myanmar (Burma)":"Myanmar","Palestinian Territories":"Palestine","Trinidad & Tobago":"Trinidad and Tobago"};
+let _dn=null;
 function wbEnName(area,cc){
   if(WB_REGION_EN[area])return WB_REGION_EN[area];
-  if(cc){try{const n=new Intl.DisplayNames(["en"],{type:"region"}).of(cc.toUpperCase());if(n&&n.toUpperCase()!==cc.toUpperCase())return WB_NAME_FIX[n]||n}catch(e){}}
+  if(cc){try{const n=(_dn||(_dn=new Intl.DisplayNames(["en"],{type:"region"}))).of(cc.toUpperCase());if(n&&n.toUpperCase()!==cc.toUpperCase())return WB_NAME_FIX[n]||n}catch(e){}}
   return area}
+const _mc=new Map();
 function mdbCountry(area){
   area=(area||"Unknown").trim();
+  {const hit=_mc.get(area);if(hit)return hit}
+  const c0=mdbCountry0(area);_mc.set(area,c0);return c0}
+function mdbCountry0(area){
   const own=MDB_AREAS[area];if(own){const c=DATA.find(x=>x.id===own);if(c)return c}
   const id="x-"+area.toLowerCase().replace(/[^a-z]+/g,"-");
   let c=DATA.find(x=>x.id===id);if(c)return c;
   const info=MDB_AREA_TR[area]||MDB_AREA_TR[area.split(",")[0]]||[area,""];
   let hsh=0;for(const ch of area)hsh=(hsh*31+ch.charCodeAt(0))%360;
   const cc=info[1];
-  c={id,name:info[0],flag:"🌍",flagUrl:MDB_FLAGS[cc]||"",color:mdbHex(hsh,55,38),dark:mdbHex(hsh,70,72),intro:"",recipes:[],mdb:true};
+  c={id,name:info[0],flag:"🌍",flagUrl:cc?"bayrak/"+cc.toLowerCase()+".png":"",color:mdbHex(hsh,55,38),dark:mdbHex(hsh,70,72),intro:"",recipes:[],mdb:true};
   DATA.push(c);EN_COUNTRY[id]={name:wbEnName(area,cc),adj:area==="Unknown"?"World":area,intro:""};c.wb=true;
   return c;
 }
@@ -1138,11 +1158,33 @@ function wbArt(r){
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${base}"/><stop offset="1" stop-color="${base}" stop-opacity=".72"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/>${dots}<g>${(art[type]||art.plate)()}</g></svg>`;
   return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
+/* Açılışı hızlandırmak için: veri/wb-ozet.js'teki önceden hesaplanmış özet varsa ağır metin taramasını atla.
+   Yalnız diyet sekmesindeki açıklama cümleleri (p/w/s) gerektiğinde, ilk açılışta hesaplanır. */
+const mdbFmt=(m,en)=>m<60?`≈ ${m} ${en?"min":"dk"}`:`≈ ${Math.floor(m/60)} ${en?"h":"sa"}${m%60?` ${m%60} ${en?"min":"dk"}`:""}`;
+function mdbQuick(o,ad,steps){
+  const z=!window.__WB_OZET_OFF&&window.WB_OZET&&window.WB_OZET[o.i];
+  if(!z)return mdbEnrich(ad,steps);
+  const sp=x=>x?x.split(" "):[];let full=null;const F=()=>full||(full=mdbEnrich(ad,steps));
+  const diet={a:sp(z[0]),m:sp(z[1]),d:sp(z[2]),auto:true};
+  ["p","w","s"].forEach(k=>Object.defineProperty(diet,k,{enumerable:true,configurable:true,get(){const v=F().diet[k];Object.defineProperty(diet,k,{value:v,writable:true,enumerable:true,configurable:true});return v},set(v){Object.defineProperty(diet,k,{value:v,writable:true,enumerable:true,configurable:true})}}));
+  return {diet,mins:z[3],time:mdbFmt(z[3],false),timeEn:mdbFmt(z[3],true),level:z[4]?"Orta":"Kolay"};
+}
+/* yapılış dosyaları: 24 parça; tarif açılınca o parça, sayfa boşta kalınca hepsi (çevrimdışı kullanım için) iner */
+const WB_ADIM={n:24,v:{},p:{},al(i){const k=i%this.n;return this.p[k]||(this.p[k]=fetch("veri/adim/"+k+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{Object.assign(this.v,d);return true}).catch(()=>{delete this.p[k];return false}))},
+  async hepsi(){for(let k=0;k<this.n;k++){if(!this.p[k])await this.al(k);await new Promise(r=>setTimeout(r,120))}}};
+const adimHazir=r=>!r||r.src!=="wb"||r.wbId>9e6||!!WB_ADIM.v[r.wbId];
+function adimYukle(r){return adimHazir(r)?Promise.resolve(true):WB_ADIM.al(r.wbId)}
 function mdbToRecipe(o){
   const c=mdbCountry(o.a),key="wb-"+o.i;
-  const ing=o.L.filter(x=>!x.startsWith("§ ")),steps=o.s.filter(x=>!x.startsWith("§ "));
-  const ad={g:[...ing,...(o.k||[])].map(x=>[x]),s:steps.join("\n"),c:o.c||""};
-  const E=mdbEnrich(ad,steps);
+  const ing=o.L.filter(x=>!x.startsWith("§ "));
+  /* yapılış, not ve tanıtım ayrı dosyada (veri/adim): tarif açılınca iner */
+  const D=()=>o.z?WB_ADIM.v[o.i]||{}:o,duzA=a=>(a||[]).filter(x=>!x.startsWith("§ ")).map(x=>x.replace(/^\s*\d+\s*[.)]\s*(?=\D)/,"")),stepsOf=()=>duzA(D().s);
+  /* Türkçesi: ad (t) ve malzeme (T) dizinde, yapılış (S), ipucu (N), tanıtım (A) adım dosyasında; çevrilmemiş yapılış İngilizce kalır (trAdim=false) */
+  const ingTr=o.T?o.T.filter(x=>!x.startsWith("§ ")):ing,stepsTr=()=>{const S=D().S;return S&&S.length?duzA(S):stepsOf()};
+  const bolum=L=>{const b={};let n=0;(L||[]).forEach(x=>{if(x.startsWith("§ "))b[n]=x.slice(2);else n++});return b};
+  const steps={join:x=>stepsOf().join(x)};
+  const ad={g:[...ing,...(o.k||[])].map(x=>[x]),get s(){return stepsOf().join("\n")},c:o.c||""};
+  const E=mdbQuick(o,ad,o.z?[]:stepsOf());
   if(o.v>=1&&!E.diet.d.includes("veg"))E.diet.d.unshift("veg");
   if(o.v===2&&!E.diet.d.includes("vegan"))E.diet.d.splice(E.diet.d.indexOf("veg")+1,0,"vegan");
   const wm=wbMins(o.tm),mins=wm||E.mins;
@@ -1151,35 +1193,51 @@ function mdbToRecipe(o){
    Object.defineProperty(NEEDS,key,{configurable:true,enumerable:true,get(){const v=mdbNeeds({g:src.map(x=>[x])});Object.defineProperty(NEEDS,key,{value:v,writable:true,configurable:true,enumerable:true});return v},set(v){Object.defineProperty(NEEDS,key,{value:v,writable:true,configurable:true,enumerable:true})}})}
   const course=WB_COURSE[o.c]||["Tarif","Recipe"];
   const url="https://en.wikibooks.org/wiki/Cookbook:"+encodeURIComponent(o.n.replace(/ /g,"_"));
-  const credit=`Bu tarif Wikibooks Cookbook’tan alınmıştır ve CC BY-SA 4.0 lisansıyla paylaşılır; malzemeler ve yapılış özgün hâliyle İngilizcedir.`;
+  const credit=`Bu tarif Wikibooks Cookbook’tan alındı, Türkçeye çevrildi ve ölçüleri metrik sisteme uyarlandı; CC BY-SA 4.0 lisansıyla paylaşılır.${o.S||!o.z?"":" Yapılış bölümü henüz çevrilmedi, özgün hâliyle İngilizcedir."}`;
   const creditEn=`This recipe comes from the Wikibooks Cookbook and is shared under CC BY-SA 4.0.`;
-  return {title:o.n,emoji:"🍽️",mins,time:wm?wbFmt(wm,false):E.time,serves:o.sv?o.sv+" kişilik":"—",level,diet:E.diet,
-    desc:o.own?`${c.name} · ${course[0]}`:`${c.name} · ${course[0]} · Wikibooks`,yt:o.n+" recipe",ing,steps,
-    tip:(o.nt&&o.nt[0])||(o.own?"":"Wikibooks tarifi; içerik İngilizcedir."),story:(o.own?"Bu tarif Dünya Mutfağı’na özgüdür.":credit)+(o.in?(o.own?" ":" Wikibooks’taki açıklama: “")+o.in+(o.own?"":"”"):""),
+  return {title:o.t||o.n,emoji:"🍽️",mins,time:wm?wbFmt(wm,false):E.time,serves:o.vt||(o.sv?o.sv+" kişilik":"—"),level,diet:E.diet,
+    desc:o.own?`${c.name} · ${course[0]}`:`${c.name} · ${course[0]} · Wikibooks`,yt:o.n+" recipe",ing:ingTr,bolum:bolum(o.T||o.L),trAdim:!!(o.S||!o.z),get steps(){return stepsTr()},
+    get tip(){return D().N||""},get story(){const d=D();return (d.A?d.A+" ":"")+(o.own?"Bu tarif Dünya Mutfağı’na özgüdür.":credit)},
     own:!!o.own,legend:false,img:o.p||wbArt({title:o.n,wbCourse:o.c,country:c}),src:"wb",wbId:o.i,wbCourse:o.c||"",ytUrl:"",key,country:c,order:RECIPES.length,
     wb:{url,drawn:!o.p,img:o.p?{a:o.pa||"",l:o.pl||"",u:o.pu||"",r:!!o.pr}:null},
-    en:{time:wm?wbFmt(wm,true):E.timeEn,serves:o.sv?"Serves "+o.sv:"—",desc:`${o.a==="Unknown"?"World":o.a} · ${course[1]}${o.own?"":" · Wikibooks"}`,
-      story:(o.own?"This recipe is original to Dünya Mutfağı.":creditEn)+(o.in?" "+o.in:""),tip:(o.nt&&o.nt[0])||"Recipe from the Wikibooks Cookbook."}};
+    en:{time:wm?wbFmt(wm,true):E.timeEn,serves:o.ve||(o.sv?"Serves "+o.sv:"—"),title:o.n,ing,bolum:bolum(o.L),get steps(){return stepsOf()},desc:`${o.a==="Unknown"?"World":o.a} · ${course[1]}${o.own?"":" · Wikibooks"}`,
+      get story(){const d=D();return (o.own?"This recipe is original to Dünya Mutfağı.":creditEn)+(d.in?" "+d.in:"")},get tip(){const d=D();return (d.nt&&d.nt[0])||"Recipe from the Wikibooks Cookbook."}}};
 }
 function mdbMerge(list){
   if(!list||!list.length)return 0;
   const have=new Set(RECIPES.map(r=>r.key));let n=0;
-  const HIDE=/^Abacha Mmiri/i;list.forEach(o=>{if(!o||!o.i||have.has("wb-"+o.i)||HIDE.test(o.n||""))return;const r=mdbToRecipe(o);if(!r.ing.length&&!r.steps.length)return;RECIPES.push(r);have.add(r.key);n++});
+  const HIDE=/^Abacha Mmiri/i;list.forEach(o=>{if(!o||!o.i||have.has("wb-"+o.i)||HIDE.test(o.n||""))return;const r=mdbToRecipe(o);if(!r.ing.length&&!o.z&&!r.steps.length)return;RECIPES.push(r);have.add(r.key);n++});
   MDB_INFO.count=RECIPES.filter(r=>r.src==="wb").length;
   try{MIX=null}catch(e){}
   return n;
 }
 /* Elle eklenen tarifler */
 const WB_EXTRA=[{"i": 9000001, "n": "Lahmacun (Turkish Thin Meat Flatbread)", "a": "Turkish", "c": "Main course", "L": ["§ Dough", "500 g (4 cups) plain flour", "1 tsp salt", "1 tsp sugar", "1 tsp instant dry yeast", "about 250 ml (1 cup) lukewarm water", "2 tbsp olive oil", "§ Topping", "300 g minced lamb or beef", "2 medium tomatoes, grated and drained", "1 medium onion, grated and squeezed dry", "1 green pepper, finely chopped", "3 garlic cloves, crushed", "1 small bunch of parsley, finely chopped", "1 tbsp tomato paste", "1 tbsp red pepper paste (biber salçası)", "1 tsp paprika", "1 tsp pul biber (chilli flakes)", "1 tsp salt", "½ tsp black pepper", "§ To serve", "Lemon wedges", "Fresh parsley", "Sliced red onion (optional)", "Sumac (optional)"], "s": ["Mix the flour, salt, sugar and yeast. Add the water and olive oil and knead for 8–10 minutes until smooth and elastic. Cover and let rise for 1 hour.", "Mix all the topping ingredients in a bowl until it becomes a thick, spreadable paste. If it is wet, drain off the excess liquid, otherwise the dough will turn soggy.", "Heat the oven to its highest setting, 250 °C (480 °F), with a baking tray or pizza stone inside.", "Divide the dough into 8 balls. On a floured surface roll each one out as thin as you can, almost see-through, to about 20–25 cm (8–10 in) across.", "Spread a thin, even layer of topping over each round, right to the edges. Use about 2 heaped tablespoons each.", "Bake one or two at a time for 5–7 minutes, until the edges are lightly golden and the base is crisp but still bendable. Do not overbake.", "Serve hot, scattered with parsley and onion, with lemon squeezed over. Roll it up around the herbs and eat it with your hands."], "k": ["flour", "salt", "sugar", "yeast", "water", "olive oil", "lamb", "beef", "tomatoes", "onion", "green pepper", "garlic", "parsley", "tomato paste", "pepper paste", "paprika", "chilli flakes", "lemon", "sumac"], "nt": ["Roll the dough very thin and keep the topping thin too; that is what makes lahmacun crisp.", "Squeeze the grated onion and tomato well so the mixture is not watery.", "A very hot oven is the key; a home oven works best with a preheated pizza stone or inverted baking tray."], "in": "Lahmacun is a thin, crisp flatbread topped with spiced minced meat, tomato and herbs, a staple of Turkish street food and the southeast of the country. It is usually rolled up around fresh parsley with a squeeze of lemon.", "tm": "1 hour 30 minutes", "df": 3, "sv": 4, "v": 0, "own": 1, "p": "https://commons.wikimedia.org/wiki/Special:FilePath/Lahmacun_in_Istanbul.jpg?width=640", "pa": "LWYang", "pl": "CC BY 2.0", "pu": "https://commons.wikimedia.org/wiki/File:Lahmacun_in_Istanbul.jpg"}];
-mdbMerge(WB_DATA.concat(WB_EXTRA));
+/* siteden kaldırılan Wikibooks tarifleri (kimlik numarasıyla) */
+const WB_HIDE=new Set([236968,30754]); /* Yuvarlak (Greek Meatballs), Grilled Dog */
+mdbMerge(WB_EXTRA);
+let WB_KURULDU=false;
+/* veri/dizin.js inince çağrılır: Wikibooks tarifleri listeye katılır, ekran yenilenir */
+function wbKur(){
+  if(WB_KURULDU||!WB_DATA.length||!window.DM_HAZIR)return;WB_KURULDU=true;
+  mdbMerge(WB_DATA.filter(o=>!WB_HIDE.has(o.i)));WB_DATA=[];
+  try{kcalEkle&&kcalEkle()}catch(e){}
+  document.documentElement.classList.remove("dm-bekle");
+  try{applyStatic();$("heroText").textContent=t("heroText",DATA.length,RECIPES.length);renderChips();renderGrid(true);renderPantry();updateFavBadge()}catch(e){console.error(e)}
+  dispatchEvent(new Event("dm-tarifler"));
+  const bos=window.requestIdleCallback||(f=>setTimeout(f,4000)),cn=navigator.connection||{};
+  if(!cn.saveData&&!/2g/.test(cn.effectiveType||""))setTimeout(()=>bos(()=>WB_ADIM.hepsi()),6000);
+}
 /* Wikibooks kaynak ve lisans notu (CC BY-SA 4.0 gereği her tarifte gösterilir) */
 function wbCredit(r){
-  if(!r.wb)return"";const en=LANG==="en",im=r.wb.img;
+  if(r.src==="uye")return window.Topluluk?Topluluk.kredi(r):"";
+  if(!r.wb){const ph=r.photo;if(!ph||!ph.p)return"";const en=LANG==="en";
+    return `<div class="wb-credit"><b>📷 ${en?"Photo":"Fotoğraf"}:</b> ${esc(ph.a||"")} · <a href="${esc(ph.p)}" target="_blank" rel="noopener">${/flickr/.test(ph.p||"")?"Flickr":"Wikimedia Commons"}</a> · ${esc(ph.l||"")}${en?" · Illustrative photo of the dish, not of this exact recipe.":" · Yemeği temsil eden fotoğraftır, bu tarifle birebir yapılmamıştır."}</div>`}const en=LANG==="en",im=r.wb.img;
   if(r.own)return im&&im.l?`<div class="wb-credit"><b>📷 ${en?"Photo":"Fotoğraf"}:</b> ${esc(im.a)} · <a href="${esc(im.u)}" target="_blank" rel="noopener">Wikimedia Commons</a> · ${esc(im.l)}</div>`:"";
-  return `<div class="wb-credit"><b>📖 ${en?"Source":"Kaynak"}:</b> <a href="${r.wb.url}" target="_blank" rel="noopener">Wikibooks Cookbook – ${esc(r.title)}</a>
+  return `<div class="wb-credit"><b>📖 ${en?"Source":"Kaynak"}:</b> <a href="${r.wb.url}" target="_blank" rel="noopener">Wikibooks Cookbook – ${esc(r.en.title)}</a>
     · ${en?"Licence":"Lisans"}: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.${en?"en":"tr"}" target="_blank" rel="noopener">CC BY-SA 4.0</a>
-    · ${en?"Adapted for this site’s layout.":"Sitenin düzenine uyarlanmıştır."}
-    ${r.wb.drawn?`<br><b>🎨 ${en?"Image":"Görsel"}:</b> ${en?"Illustration drawn by Dünya Mutfağı (Wikibooks has no photo of this dish); not a photo of the actual recipe.":"Wikibooks’ta bu yemeğin fotoğrafı olmadığı için Dünya Mutfağı’nın kendi çizimidir; tarifin gerçek fotoğrafı değildir."}`:""}${im?`<br><b>📷 ${im.r?(en?"Representative photo (a similar dish, not this exact recipe)":"Temsilî fotoğraf (benzer bir yemek, bu tarifin kendisi değil)"):(en?"Photo":"Fotoğraf")}:</b> ${esc(im.a||"Wikimedia Commons")}${im.l?` · ${esc(im.l)}`:""}${im.u?` · <a href="${im.u}" target="_blank" rel="noopener">Wikimedia Commons</a>`:""}`:""}</div>`;
+    · ${en?"Adapted for this site’s layout.":"Türkçeye çevrildi, sitenin düzenine uyarlandı."}
+    ${r.wb.drawn?`<br><b>🎨 ${en?"Image":"Görsel"}:</b> ${en?"Illustration drawn by Dünya Mutfağı (Wikibooks has no photo of this dish); not a photo of the actual recipe.":"Wikibooks’ta bu yemeğin fotoğrafı olmadığı için Dünya Mutfağı’nın kendi çizimidir; tarifin gerçek fotoğrafı değildir."}`:""}${im?`<br><b>📷 ${im.r?(en?"Representative photo (a similar dish, not this exact recipe)":"Temsilî fotoğraf (benzer bir yemek, bu tarifin kendisi değil)"):(en?"Photo":"Fotoğraf")}:</b> ${esc(im.a||"Wikimedia Commons")}${im.l?` · ${esc(im.l)}`:""}${im.u?` · <a href="${im.u}" target="_blank" rel="noopener">${/flickr/.test(im.u)?"Flickr":"Wikimedia Commons"}</a>`:""}`:""}</div>`;
 }
 
 /* ---------- Diyet etkileri ve alerjenler ----------
@@ -1322,13 +1380,16 @@ const DIET={
    w:["Pirinç keki yüksek karbonhidratlıdır. Soya sosu buğday içerir.","Rice cakes are high in carbs. Soy sauce contains wheat."],
    s:["Glutensiz tamari kullan; pirinç kekini azaltıp sebze ekle.","Use gluten-free tamari; use fewer rice cakes and add vegetables."]}
 };
+for(const t in TR_EXTRA_KEYS){const m=(window.TR_EXTRA_META||{})[t];if(m){const d={a:m.a||[],d:m.d||[],p:m.p,w:m.w,s:m.s};if(m.m)d.m=m.m;DIET[TR_EXTRA_KEYS[t]]=d}}
 RECIPES.forEach(r=>{const d=DIET[r.key];if(d)r.diet=d});
+/* Wikibooks'ta fotoğrafı olmayan tariflere temsilî fotoğraf (veri/turk-tarifleri.js → WB_PHOTO_FIX) */
+if(window.WB_PHOTO_FIX||window.WB_PHOTO_FIX_ID)RECIPES.forEach(r=>{const f=r.src==="wb"&&((window.WB_PHOTO_FIX||{})[r.en.title]||(window.WB_PHOTO_FIX_ID||{})[r.wbId]);if(f&&r.wb){r.img=f.u;r.wb.img={a:f.a,l:f.l,u:f.p,r:true};r.wb.drawn=false;r._art=null;r.wbFixed=true}});
 const DT=(o)=>LANG==="en"?o[2]:o[1];
 const dietI=(arr)=>arr[LANG==="en"?1:0];
 function dietBadges(r){
   const d=r.diet;if(!d)return"";
   const tags=d.d.includes("vegan")?["vegan"]:d.d.includes("veg")?["veg"]:[];if(d.d.includes("gf"))tags.push("gf");
-  return tags.length?`<div class="diet-badges">${tags.map(k=>`<span class="db db-${k}">${DIETS[k][0]} ${esc(DT(DIETS[k]))}</span>`).join("")}</div>`:"";
+  return tags.length?`<div class="diet-badges">${tags.map(k=>`<span class="db db-${k}">${esc(DT(DIETS[k]))}</span>`).join("")}</div>`:"";
 }
 function dietHTML(r){
   const d=r.diet,en=LANG==="en";
@@ -1355,25 +1416,34 @@ function dietHTML(r){
 
 let state={country:"all",q:"",level:"",sort:"default",onlyFav:false,legendOnly:false,open:null,tab:"ing",step:0};
 let PHOTOS={}, assetsApi=null, dbApi=null;
-const photoUrl=key=>PHOTOS[key]?"/_blob/"+PHOTOS[key]:(EMBED[key]||null);
+const EMBED={"tr-2": "foto/tr-2.jpg", "tr-1": "foto/tr-1.jpg", "tr-0": "foto/tr-0.jpg", "in-0": "foto/in-0.jpg", "in-1": "foto/in-1.jpg", "it-2": "foto/it-2.jpg", "it-0": "foto/it-0.jpg", "it-1": "foto/it-1.jpg", "jp-0": "foto/jp-0.jpg", "jp-1": "foto/jp-1.jpg", "mx-0": "foto/mx-0.jpg", "mx-1": "foto/mx-1.jpg", "fr-1": "foto/fr-1.jpg", "fr-0": "foto/fr-0.jpg", "kr-0": "foto/kr-0.jpg", "kr-1": "foto/kr-1.jpg", "es-0": "foto/es-0.jpg", "es-1": "foto/es-1.jpg", "cn-1": "foto/cn-1.jpg", "cn-0": "foto/cn-0.jpg", "th-1": "foto/th-1.jpg", "th-0": "foto/th-0.jpg", "tr-4": "foto/tr-4.jpg", "tr-6": "foto/tr-6.jpg", "tr-10": "foto/tr-10.jpg", "tr-12": "foto/tr-12.jpg", "tr-9": "foto/tr-9.jpg", "tr-7": "foto/tr-7.jpg", "tr-3": "foto/tr-3.jpg", "tr-5": "foto/tr-5.jpg", "tr-11": "foto/tr-11.jpg", "tr-8": "foto/tr-8.jpg"};
+const photoUrl=key=>PHOTOS[key]?"/_blob/"+PHOTOS[key]:(EMBED[key]||TR_EXTRA_IMG[key]||null);
 const ICON_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 document.addEventListener("error",e=>{const im=e.target;if(!im||im.tagName!=="IMG"||im.dataset.fb)return;im.dataset.fb="1";
   try{const host=im.closest("[data-key]"),k=host&&host.dataset.key;let r=k&&RECIPES.find(x=>x.key===k);
     if(!r&&im.alt)r=RECIPES.find(x=>L(x,"title")===im.alt);
-    if(r&&r.src==="wb"){im.src=wbArt({title:r.title,wbCourse:r.wbCourse,country:r.country});return}}catch(_){}
+    if(r&&r.src==="wb"){im.src=wbArt({title:r.en.title,wbCourse:r.wbCourse,country:r.country});return}}catch(_){}
   im.alt="";im.style.visibility="hidden"},true);
 const WB_BAD_IMG=new Set([129664, 129762]); /* görseli çizim/şema olan tarifler: yerine sitenin kendi çizimi */
 function thumbUrl(r){
-  if(r.src==="wb"&&r.wb&&!r.wb.drawn&&WB_BAD_IMG.has(r.wbId))return r._art||(r._art=wbArt({title:r.title,wbCourse:r.wbCourse,country:r.country}));
-  return r.img||photoUrl(r.key)}
-function artHTML(r){const u=thumbUrl(r);return u?`<img src="${u}" alt="${esc(L(r,"title"))}" loading="lazy" decoding="async">`:r.emoji}
+  if(r.src==="wb"&&r.wb&&!r.wb.drawn&&WB_BAD_IMG.has(r.wbId)&&!r.wbFixed)return r._art||(r._art=wbArt({title:r.en.title,wbCourse:r.wbCourse,country:r.country}));
+  return r.img||photoUrl(r.key)||(r.course&&r.src!=="wb"?(r._art||(r._art=wbArt({title:r.title,wbCourse:r.course,country:r.country}))):null)}
+/* Kartlarda küçük boyutlu fotoğraf: telefonda 960 px'lik görseli 108 px'lik kutuya sığdırmak kaydırmayı yavaşlatıyordu */
+const CARD_W=(()=>{try{return matchMedia("(max-width:640px)").matches?330:500}catch(e){return 500}})();
+function cardImg(u){if(!u||u.startsWith("data:"))return u;
+  if(/\/thumb\/.+\/960px-/.test(u))return u.replace("/960px-","/"+CARD_W+"px-");
+  if(/staticflickr\.com\/.+_b\.jpg$/.test(u))return u.replace(/_b\.jpg$/,CARD_W<400?"_n.jpg":"_z.jpg");
+  return u}
+const IMG_FB=` onerror="if(this.dataset.b){this.src=this.dataset.b;this.dataset.b=''}"`;
+function smallImgHTML(u,alt){const s=cardImg(u);return `<img src="${s}" alt="${alt}" loading="lazy" decoding="async"${s!==u?` data-b="${u}"${IMG_FB}`:""}>`}
+function artHTML(r,big){const u=thumbUrl(r);return u?(big?`<img src="${u}" alt="${esc(L(r,"title"))}" loading="lazy" decoding="async">`:smallImgHTML(u,esc(L(r,"title")))):r.emoji}
 let PROFILE=(()=>{
   const ok=n=>{try{const u=JSON.parse(localStorage.getItem("bm-auth-users")||"{}");return !!(n&&u[String(n).trim().replace(/\s+/g," ").toLocaleLowerCase("tr")]&&store.get("bm-profiles",{})[n])}catch(e){return false}};
   try{const s=sessionStorage.getItem("bm-session");if(s){const n=JSON.parse(s);if(ok(n))return n}}catch(e){}
   const r=store.get("bm-session",null);return ok(r)?r:null})();
 const K=k=>PROFILE?k+"@"+PROFILE:k;
-let favs=new Set(PROFILE?store.get(K("bm-favs"),[]):[]);
-let checks=PROFILE?store.get(K("bm-checks"),{}):{};
+let favs=new Set(store.get(K("bm-favs"),[]));
+let checks=store.get(K("bm-checks"),{});
 
 function isDark(){const t=document.documentElement.getAttribute("data-theme");if(t)return t==="dark";return matchMedia("(prefers-color-scheme: dark)").matches}
 const col=c=>isDark()?c.dark:c.color;
@@ -1381,6 +1451,7 @@ const col=c=>isDark()?c.dark:c.color;
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1900)}
 
 /* ---------- list ---------- */
+window.DM_HAZIR=false;
 /* "Tümü" görünümünde yemekler karışık sıralanır: her ülke listeye eşit aralıklarla dağılır,
    yan yana aynı ülke gelmez. Sıra sayfa her açıldığında yeniden karılır. */
 let MIX=null;
@@ -1398,6 +1469,22 @@ function mixRank(r){
   }
   return MIX.get(r.key)??999;
 }
+/* Türkçe yazınca İngilizce tarifler de bulunsun: "tavuk" → chicken, "mercimek çorbası" → lentil + soup */
+const ARA_TR={corba:"soup stew",tatli:"dessert sweet cake pudding",kek:"cake cupcake muffin",pasta:"cake gateau",kurabiye:"cookie biscuit",ekmek:"bread loaf",borek:"pastry pie turnover",corek:"bun roll",salata:"salad",pilav:"rice pilaf",kofte:"meatball kofta patty",makarna:"pasta spaghetti macaroni noodle",eriste:"noodle",sos:"sauce gravy dip",turta:"pie tart",guvec:"casserole stew",kizartma:"fried fritter",izgara:"grilled barbecue",firin:"baked roast",kahvalti:"breakfast pancake omelette",icecek:"drink beverage juice",dondurma:"ice cream sorbet",recel:"jam",tursu:"pickle",kebap:"kebab",kebab:"kebab",sarma:"roll stuffed",dolma:"stuffed",haslama:"boiled",omlet:"omelette omelet",krep:"crepe pancake",hamburger:"burger",tavuk:"chicken",et:"beef meat lamb",dana:"beef veal",sigir:"beef",kuzu:"lamb mutton",kiyma:"ground beef minced",hindi:"turkey",balik:"fish salmon cod tuna",somon:"salmon",karides:"shrimp prawn",ton:"tuna",patates:"potato",sogan:"onion",sarimsak:"garlic",domates:"tomato",salca:"tomato paste",biber:"pepper chili",patlican:"eggplant aubergine",kabak:"zucchini courgette squash",balkabagi:"pumpkin",havuc:"carrot",ispanak:"spinach",lahana:"cabbage",karnabahar:"cauliflower",brokoli:"broccoli",pirasa:"leek",kereviz:"celery",mantar:"mushroom",misir:"corn",bezelye:"pea",fasulye:"bean",nohut:"chickpea garbanzo",mercimek:"lentil dal",bulgur:"bulgur",pirinc:"rice",yulaf:"oat",un:"flour",yumurta:"egg",sut:"milk",yogurt:"yogurt yoghurt",peynir:"cheese",krema:"cream",tereyagi:"butter",zeytinyagi:"olive oil",zeytin:"olive",avokado:"avocado",elma:"apple",armut:"pear",muz:"banana",cilek:"strawberry",limon:"lemon",portakal:"orange",ananas:"pineapple",uzum:"grape raisin",kiraz:"cherry",visne:"cherry",seftali:"peach",kayisi:"apricot",incir:"fig",hurma:"date",nar:"pomegranate",cikolata:"chocolate cocoa",kakao:"cocoa",kahve:"coffee",cay:"tea",bal:"honey",seker:"sugar",findik:"hazelnut",fistik:"peanut pistachio",ceviz:"walnut",badem:"almond",susam:"sesame tahini",hindistancevizi:"coconut",zencefil:"ginger",tarcin:"cinnamon",kimyon:"cumin",nane:"mint",maydanoz:"parsley",dereotu:"dill",feslegen:"basil",kori:"curry",kori:"curry",aci:"spicy hot chili",vegan:"vegan",vejetaryen:"vegetarian",sandvic:"sandwich",pizza:"pizza",lazanya:"lasagna",gozleme:"flatbread",manti:"dumpling ravioli",sushi:"sushi",sucuk:"sausage",sosis:"sausage",pastirma:"bacon",jambon:"ham",ordek:"duck",midye:"mussel clam",ahtapot:"octopus",kalamar:"squid",yengec:"crab"};
+const _aq=new Map();
+function araTerim(q){let v=_aq.get(q);if(v)return v;
+  v=q.split(/\s+/).filter(Boolean).map(w=>{const o=[w],ek=k=>{if(ARA_TR[k])ARA_TR[k].split(" ").forEach(x=>o.push(x));return !!ARA_TR[k]};
+    if(!ek(w)&&w.length>3){const kok=[w.replace(/(lari|leri|lar|ler|li|lu|si|su|i|u|a|e|nin|nun|in|un)$/,""),w.replace(/(gi|bi|ci|di)$/,m=>({gi:"k",bi:"p",ci:"c",di:"t"})[m]),w.replace(/(sulu|suz|siz|li|lu|si|su)$/,"")];for(const k of kok)if(k.length>1&&ek(k)){o.push(k);break}}
+    return o});
+  if(_aq.size>300)_aq.clear();_aq.set(q,v);return v}
+const araIc=(m,w)=>{let i=m.indexOf(w);while(i>=0){if(i===0||!/[a-z0-9]/.test(m[i-1]))return true;if(w.length>4)return true;i=m.indexOf(w,i+1)}return false};
+function araUygun(r,q){const m=sblob(r);return m.includes(q)&&(q.length>3||araIc(m,q))||araTerim(q).every(a=>a.some(w=>araIc(m,w)))}
+function araPuan(r,q){const b=norm(L(r,"title")+" "+r.title+" "+((r.en&&r.en.title)||"")),t=araTerim(q);let p=0;
+  if(b.startsWith(q))p+=60;if(b.includes(q))p+=40;t.forEach(a=>{if(a.some(w=>araIc(b,w)))p+=20});if(r.src!=="wb")p+=12;if(r.wb&&!r.wb.drawn)p+=3;return p}
+/* Tarifin aranabilir metni (başlık, açıklama, ülke, hikâye, malzemeler) dil başına bir kez hazırlanır */
+const _sbW=new WeakMap();
+function sblob(r){let o=_sbW.get(r);if(!o){o={};_sbW.set(r,o)}
+  return o[LANG]||(o[LANG]=norm([L(r,"title"),L(r,"desc"),CN(r.country),r.src==="wb"?"":L(r,"story"),...L(r,"ing"),r.title,(r.en&&r.en.title)||""].join(" ")))}
 function filtered(){
   const q=norm(state.q.trim());
   let list=RECIPES.filter(r=>
@@ -1406,7 +1493,8 @@ function filtered(){
     (!state.onlyFav||favs.has(r.key))&&
     (!state.legendOnly||r.legend)&&
     (!state.srcOnly||r.src==="wb")&&
-    (!q||norm([L(r,"title"),L(r,"desc"),CN(r.country),L(r,"story"),...L(r,"ing"),r.title].join(" ")).includes(q)));
+    (!q||araUygun(r,q)));
+  if(q&&state.sort==="default"){const pu=new Map(list.map(r=>[r,araPuan(r,q)]));return list.sort((a,b)=>pu.get(b)-pu.get(a)||a.order-b.order)}
   if(state.sort==="fast")list.sort((a,b)=>a.mins-b.mins);
   else if(state.sort==="az")list.sort((a,b)=>L(a,"title").localeCompare(L(b,"title"),LANG));
   else if(state.sort==="kcal")list.sort((a,b)=>(a.kcal||9999)-(b.kcal||9999));
@@ -1415,13 +1503,7 @@ function filtered(){
   return list;
 }
 
-function renderChips(){
-  const all=[{id:"all",name:t("all"),flag:"🌍"},...DATA];
-  $("chips").innerHTML=all.map(c=>{
-    const n=c.id==="all"?RECIPES.length:RECIPES.filter(r=>r.country===c).length;
-    return `<button class="chip" data-id="${c.id}" aria-pressed="${state.country===c.id}" style="${c.id!=="all"?`--c:${c.color}`:""}"><span>${FL(c)}</span>${CN(c)}<span class="n">${n}</span></button>`}).join("");
-  $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{state.country=b.dataset.id;renderChips();renderGrid()});
-}
+function renderChips(){window.Bolum&&Bolum.serit()} /* ülke şeridi: js/bolumler.js */
 
 let gridShow=48;
 function renderGrid(keep){
@@ -1439,11 +1521,11 @@ function renderGrid(keep){
       <div class="art"><span class="fl">${FL(r.country)} ${CN(r.country)}</span>${artHTML(r)}</div>
       <button class="fav" data-fav="${r.key}" aria-pressed="${favs.has(r.key)}" aria-label="${t("addFav")}">${ICON_HEART}</button>
       <div class="body">
-        ${r.legend?`<span class="legend-badge">${t("histBadge")}</span>`:""}${r.src==="wb"?`<span class="mdb-tag">📖 Wikibooks · EN</span>`:""}
+        ${r.legend?`<span class="legend-badge">${t("histBadge")}</span>`:""}${r.src==="wb"?`<span class="mdb-tag">📖 Wikibooks${LANG!=="en"&&!r.trAdim?" · yapılışı İngilizce":""}</span>`:""}${window.Topluluk?Topluluk.uyeEtiket(r):""}
         <h3>${esc(L(r,"title"))}</h3>
         <p>${esc(L(r,"desc"))}</p>
         ${dietBadges(r)}
-        <div class="meta"><span>${ICON_CLOCK}${esc(L(r,"time"))}</span><span>${ICON_BAR}${esc(LV(r.level))}</span>${r.kcal?`<span title="${esc(KU(r))}">🔥 ${r.kcal} kcal</span>`:""}</div>
+        <div class="meta"><span>${ICON_CLOCK}${esc(L(r,"time"))}</span><span>${ICON_BAR}${esc(LV(r.level))}</span>${r.kcal?`<span title="${esc(KU(r))}">🔥 ${r.kcal} kcal</span>`:""}${window.Topluluk?Topluluk.yildiz(r.key):""}</div>
       </div>
     </article>`).join("")+(rest>0?`<div style="grid-column:1/-1;text-align:center;margin-top:6px"><button class="btn" id="gridMore">${LANG==="en"?`Show more (${rest} more recipes)`:`Daha fazla göster (${rest} tarif daha)`}</button></div>`:"");
   {const gm=$("gridMore");if(gm)gm.onclick=()=>{gridShow+=48;renderGrid(true)}}
@@ -1464,16 +1546,15 @@ function renderLegends(){
   $("lgTrack").querySelectorAll(".lg-card").forEach(b=>b.onclick=()=>openSheet(b.dataset.key,"story"));
 }
 function renderHero(){
-  $("heroFlags").innerHTML=DATA.filter(c=>!c.mdb).map(c=>`<span title="${CN(c)}">${FL(c)}</span>`).join("");
-  {const hd=$("heroDishes");if(hd){const item=(r,dup)=>`<button type="button" class="hd-item" data-key="${r.key}"${dup?' tabindex="-1" aria-hidden="true"':""}><span class="hd-img">${artHTML(r)}</span><span class="hd-txt"><b>${esc(L(r,"title"))}</b><small>${FL(r.country)} ${esc(CN(r.country))}</small></span></button>`;
-    let HR=RECIPES.filter(r=>r.src!=="wb").concat(RECIPES.filter(r=>r.src==="wb"&&r.wb&&!r.wb.drawn).slice(0,16));if(matchMedia("(max-width:700px)").matches)HR=HR.filter(r=>r.src==="wb"||r.legend).concat(HR.filter(r=>!(r.src==="wb"||r.legend))).slice(0,18);hd.innerHTML=`<div class="hd-track">${HR.map(r=>item(r)).join("")}${HR.map(r=>item(r,1)).join("")}</div>`;
-    hd.querySelectorAll(".hd-item").forEach(b=>b.onclick=()=>openSheet(b.dataset.key))}}
   $("heroText").textContent=t("heroText",DATA.length,RECIPES.length);
+  tezgahInit();
 }
+function tezgahInit(){try{if(!window.Tezgah)return;const by={};RECIPES.forEach(r=>{by[r.key]=r});
+  Tezgah.render(Tezgah.keys.map(k=>by[k]).filter(Boolean).map(r=>({key:r.key,title:L(r,"title"),country:CN(r.country),flag:FL(r.country),time:L(r,"time"),level:typeof LV==="function"?LV(r.level):L(r,"level"),desc:L(r,"desc"),serves:L(r,"serves"),ing:L(r,"ing")})),LANG)}catch(e){console.error(e)}}
+window.addEventListener("DOMContentLoaded",tezgahInit);
 function resetFilters(){state={...state,country:"all",q:"",level:"",sort:"default",onlyFav:false,legendOnly:false,srcOnly:false};if(typeof mdbStatic==="function")mdbStatic();$("legendToggle").setAttribute("aria-pressed","false");$("q").value="";$("level").value="";$("sort").value="default";$("favToggle").setAttribute("aria-pressed","false");renderChips();renderGrid()}
 
 function toggleFav(key){
-  if(!PROFILE){askAccount("fav");return}
   const r=RECIPES.find(x=>x.key===key);
   if(favs.has(key)){favs.delete(key);toast(t("favRemoved",L(r,"title")))}else{favs.add(key);toast(t("favAdded",L(r,"title")));if(typeof logEvent==="function")logEvent("f",key)}
   store.set(K("bm-favs"),[...favs]);updateFavBadge();renderGrid();
@@ -1484,12 +1565,13 @@ function updateFavBadge(){setTimeout(()=>{if(typeof mnavUpdate==="function")mnav
 /* ---------- detail ---------- */
 let lastFocus=null;
 function openSheet(key,tab){
-  lastFocus=document.activeElement;
+  {const w=RECIPES.find(x=>x.key===key);if(!w)return;if(!adimHazir(w))adimYukle(w).then(ok=>{if(state.open===key){if(ok)renderSheet();else toast(LANG==="en"?"Couldn't load the steps, check your connection":"Yapılış yüklenemedi, bağlantını kontrol et")}})}
+  if(!$("sheet").classList.contains("open"))lastFocus=document.activeElement;
   state.open=key;state.tab=tab||"ing";if(typeof trackView==="function")trackView(key);if(state.tab==="story"&&typeof trackStory==="function")trackStory();
   renderSheet();
   $("sheet").classList.add("open");$("scrim").classList.add("open");$("sheet").setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden";
-  setTimeout(()=>$("closeSheet").focus(),50);
+  setTimeout(()=>{const s=$("sheet");s.tabIndex=-1;s.style.outline="none";if(!s.contains(document.activeElement))s.focus({preventScroll:true})},50);
 }
 function closeSheet(){setTimeout(()=>{if(typeof aiRenderSugs==="function"&&!$("aiPanel").hidden)aiRenderSugs()},0);
   $("sheet").classList.remove("open");$("scrim").classList.remove("open");$("sheet").setAttribute("aria-hidden","true");
@@ -1534,74 +1616,13 @@ function whereHTML(r){
   if(tr)out+=`<h3 class="w-title">${t("whereTR")}</h3><p class="w-note" style="margin:0 2px 10px">${t("whereTRNote")}</p><ul class="where">${tr.map(wItem).join("")}</ul>`;
   return out+`<p class="w-note">${t("whereNote")}</p>`;
 }
+/* sayfanın kendisi js/tarif.js içinde çizilir */
 function renderSheet(){
   const r=RECIPES.find(x=>x.key===state.open);if(!r)return;
-  const c=col(r.country);
-  $("sheet").style.setProperty("--c",c);
-  $("sheetFav").setAttribute("aria-pressed",favs.has(r.key));
-  const ck=checks[r.key]||[];
-  const done=ck.length, total=r.ing.length;
-  const yt=r.ytUrl||"https://www.youtube.com/results?search_query="+encodeURIComponent(L(r,"yt"));
-  $("sheetBody").innerHTML=`
-    <div class="cover">${artHTML(r)}
-    </div>
-    <div class="d-inner">
-      <div class="d-country">${FL(r.country)} ${esc(t("cuisine",r.country))}${r.legend?" · "+t("histBadge"):""}</div>
-      <h2 id="dTitle">${esc(L(r,"title"))}</h2>
-      <p class="d-desc">${esc(L(r,"desc"))}</p>
-      <div class="stats">
-        <div class="stat"><small>${t("time")}</small><b>${esc(L(r,"time"))}</b></div>
-        <div class="stat"><small>${t("serves")}</small><b>${esc(L(r,"serves"))}</b></div>
-        <div class="stat"><small>${t("level")}</small><b>${esc(LV(r.level))}</b></div>
-        ${r.kcal?`<div class="stat"><small>${t("kcal")}</small><b>≈ ${r.kcal} kcal</b><em class="kcal-u">${esc(KU(r))}</em></div>`:""}
-      </div>
-      ${r.kcal?`<p class="kcal-note">🔥 ${t("kcalNote")}</p>`:""}
-      <div class="actions">
-        <button class="btn primary" id="startCook">${ICON_PLAY}${t("startCook")}</button>
-        <a class="btn yt" href="${yt}" target="_blank" rel="noopener">${ICON_YT}${t("watchYT")}</a>
-        ${typeof aiSample!=="undefined"&&aiSample?`<button class="btn ai-ask" id="sheetAsk">${at("ask")}</button>`:""}
-        ${PROFILE?(()=>{const n=(getDone()[r.key]||[]).length;return `<button class="btn done-btn${n?" on":""}" id="markDone" type="button">${esc(n?gt("doneAgain",n):gt("done"))}</button>`})():""}
-      </div>
-      ${PROFILE?`<details class="note-box"${getNotes()[r.key]?" open":""}><summary>${esc(gt("note"))}<em id="noteSaved"></em></summary><textarea id="recipeNote" rows="3" maxlength="500" placeholder="${esc(gt("notePh"))}">${esc(getNotes()[r.key]||"")}</textarea></details>`:""}
-      <div class="seg" role="tablist">
-        <button role="tab" data-tab="ing" aria-selected="${state.tab==="ing"}">${t("tabIng",total)}</button>
-        <button role="tab" data-tab="steps" aria-selected="${state.tab==="steps"}">${t("tabSteps")}</button>
-        <button role="tab" data-tab="story" aria-selected="${state.tab==="story"}">${t("tabStory")}</button>
-        <button role="tab" data-tab="where" aria-selected="${state.tab==="where"}">${t("tabWhere")}</button>
-        <button role="tab" data-tab="diet" aria-selected="${state.tab==="diet"}">${LANG==="en"?"Diet & allergies":"Diyet & alerji"}</button>
-      </div>
-      <div id="tabBody">${state.tab==="diet"?dietHTML(r):state.tab==="where"?whereHTML(r):state.tab==="story"?`
-        <div class="story"><p>${esc(L(r,"story"))}</p>${wbCredit(r)}</div>`
-      :state.tab==="ing"?`
-        <div class="progress"><span>${t("ready",done,total)}</span><div class="track"><div class="fill" style="width:${done/total*100}%"></div></div></div>
-        <ul class="ing">${L(r,"ing").map((x,i)=>`<li><label><input type="checkbox" data-i="${i}" ${ck.includes(i)?"checked":""}><span>${esc(x)}</span></label></li>`).join("")}</ul>
-        <div class="row-actions"><button class="link-btn" id="clearChecks">${t("clearChecks")}</button></div>`
-      :`<ol class="steps">${L(r,"steps").map((s,i)=>`<li><span class="num">${i+1}</span><span>${esc(s)}</span></li>`).join("")}</ol>`}
-        ${state.tab!=="story"&&state.tab!=="where"&&state.tab!=="diet"?`<div class="tip"><span>💡</span><div><b>${t("tip")}</b> ${esc(L(r,"tip"))}</div></div>`:""}
-      </div>
-    </div>`;
-  $("sheetBody").querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{if(b.dataset.tab==="story"&&state.tab!=="story"&&typeof trackStory==="function")trackStory();state.tab=b.dataset.tab;renderSheet()});
-  $("startCook").onclick=()=>openCook();
-  $("sheetBody").querySelectorAll(".ing input").forEach(inp=>inp.onchange=()=>{
-      if(!PROFILE){inp.checked=!inp.checked;askAccount("check");return}
-    const set=new Set(checks[r.key]||[]);const i=+inp.dataset.i;inp.checked?set.add(i):set.delete(i);
-    checks[r.key]=[...set];store.set(K("bm-checks"),checks);
-    const d=checks[r.key].length;
-    $("sheetBody").querySelector(".progress span").textContent=t("ready",d,total);
-    $("sheetBody").querySelector(".fill").style.width=(d/total*100)+"%";
-    if(d===total)toast(t("allReady"));
-  });
-  const sa=$("sheetAsk");if(sa)sa.onclick=()=>openAi();
-  const md=$("markDone");if(md)md.onclick=()=>markDone(r.key);
-  if(typeof bindRecipeNote==="function")bindRecipeNote(r);
-  if(typeof aiRenderSugs==="function"&&!$("aiPanel").hidden)aiRenderSugs();
-  const pb=$("photoBtn");if(pb)pb.onclick=()=>$("photoInput").click();
-  const pd=$("photoDel");if(pd)pd.onclick=removePhoto;
-  const cl=$("clearChecks");if(cl)cl.onclick=()=>{checks[r.key]=[];store.set(K("bm-checks"),checks);renderSheet()};
+  if(window.Tarif)Tarif.ciz(r);else addEventListener("DOMContentLoaded",()=>renderSheet(),{once:true});
 }
 
 async function copyList(){
-  if(!PROFILE){askAccount("list");return}
   const r=RECIPES.find(x=>x.key===state.open);if(!r)return;
   const ck=new Set(checks[r.key]||[]);
   const ING=L(r,"ing");const missing=ING.filter((_,i)=>!ck.has(i));
@@ -1620,7 +1641,7 @@ let voiceRate=(()=>{const v=+store.get("bm-voice-rate",.95);return v>=.6&&v<=1.6
 function effPitch(){return 1}
 function rateWord(v){const tr=LANG!=="en";return v<.8?(tr?"Yavaş":"Slow"):v<1.1?"Normal":v<1.4?(tr?"Hızlı":"Fast"):(tr?"Çok hızlı":"Very fast")}
 function updatePitchUI(){
-  const row=$("pitchRow");if(!row)return;row.hidden=!canSpeak;
+  const row=$("pitchRow");if(!row)return;row.hidden=!canSpeak||!voiceOn;
   $("rate").value=voiceRate;$("rateVal").textContent=rateWord(voiceRate)+" · "+(+voiceRate).toFixed(2).replace(/0$/,"")+"×";$("rateLbl").textContent=LANG==="en"?"Speed":"Hız";
 }
 function allVoices(){try{return speechSynthesis.getVoices()||[]}catch(e){return[]}}
@@ -1668,24 +1689,9 @@ function currentStepText(){const r=RECIPES.find(x=>x.key===state.open);if(!r)ret
 /* ---------- cooking mode ---------- */
 let timer={left:0,total:0,h:null,running:false};
 function stepMinutes(s){const m=s.match(/(\d+)(?:\s*[–-]\s*(\d+))?\s*(dakika|saniye|minutes?|seconds?)(?!\s*(az|less))/i);if(!m)return 0;const n=+(m[2]||m[1]);return /^(saniye|second)/i.test(m[3])?n/60:n}
-function openCook(){if(!PROFILE){askAccount("cook");return}if(typeof trackCook==="function")trackCook(state.open);state.step=0;$("cook").classList.add("open");renderCook();setTimeout(()=>$("nextStep").focus(),50)}
+function openCook(){{const w=RECIPES.find(x=>x.key===state.open);if(!adimHazir(w)){adimYukle(w).then(ok=>ok&&openCook());return}}if(typeof trackCook==="function")trackCook(state.open);state.step=0;$("cook").classList.add("open");renderCook();setTimeout(()=>$("nextStep").focus(),50)}
 function closeCook(){stopTimer();stopSpeak();$("cook").classList.remove("open");$("startCook")&&$("startCook").focus()}
-function renderCook(){
-  const r=RECIPES.find(x=>x.key===state.open);const n=r.steps.length;
-  $("cook").style.setProperty("--c",col(r.country));
-  $("cookTitle").innerHTML=`${esc(L(r,"title"))}<small>${t("stepOf",state.step+1,n)}</small>`;
-  $("dots").innerHTML=r.steps.map((_,i)=>`<i class="${i<=state.step?"on":""}"></i>`).join("");
-  const s=L(r,"steps")[state.step];const mins=stepMinutes(s);
-  stopTimer();timer.total=timer.left=Math.round(mins*60);
-  $("cookMain").innerHTML=`<div class="lbl">${t("step",state.step+1)}${canSpeak?` <button class="link-btn again" id="readAgain">🔁 ${t("readAgain")}</button>`:""}</div><p>${esc(s)}</p>
-    ${mins?`<div class="timer"><span class="clock" id="clock">${fmt(timer.left)}</span><button class="btn" id="tBtn">${ICON_CLOCK}${t("timerStart")}</button><button class="link-btn" id="tReset">${t("reset")}</button></div>`:""}`;
-  if(mins){$("tBtn").onclick=toggleTimer;$("tReset").onclick=()=>{stopTimer();timer.left=timer.total;$("clock").textContent=fmt(timer.left);$("tBtn").lastChild.textContent=t("timerStart")}}
-  $("prevStep").disabled=state.step===0;
-  updateVoiceBtn();
-  const ra=$("readAgain");if(ra)ra.onclick=()=>{if(!voiceOn){voiceOn=true;store.set("bm-voice",true);updateVoiceBtn()}speak(currentStepText())};
-  speak(currentStepText());
-  $("nextStep").textContent=state.step===n-1?t("finish"):t("next");
-}
+function renderCook(){if(window.Tarif)Tarif.pisir()}
 const fmt=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
 function toggleTimer(){
   if(timer.running){stopTimer();$("tBtn").lastChild.textContent=t("resume");return}
@@ -1698,47 +1704,33 @@ function stopTimer(){clearInterval(timer.h);timer.running=false}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+.3)})}catch(e){}}
 
 /* ---------- pantry ---------- */
-let pantrySel=new Set((PROFILE?store.get(K("bm-pantry"),[]):[]).filter(x=>PANTRY_BY[x]));
+let pantrySel=new Set(store.get(K("bm-pantry"),[]).filter(x=>PANTRY_BY[x]));
 let pantryQ="";
 const PN=p=>LANG==="en"?p.en:p.tr;
-function renderPantry(){
-  $("pTitle").textContent=t("pTitle");$("pDesc").textContent=t("pDesc");$("pNote").textContent=t("pNote");
-  $("pq").placeholder=t("pSearch");$("pSearchLbl").textContent=t("pSearchLbl");$("pClear").textContent=t("pClear");
-  $("pSel").textContent=t("pSel",pantrySel.size);$("pClear").hidden=!pantrySel.size;
-  const q=norm(pantryQ.trim());
-  let any=false;
-  $("pBox").innerHTML=PANTRY_CATS.map(c=>{
-    const items=PANTRY.filter(p=>p.cat===c.id&&(!q||norm(p.tr+" "+p.en).includes(q)));
-    if(!items.length)return"";any=true;
-    return `<div class="p-cat"><h3>${esc(LANG==="en"?c.en:c.tr)}</h3><div class="p-chips">${items.map(p=>
-      `<button class="pchip" data-id="${p.id}" aria-pressed="${pantrySel.has(p.id)}"><span>${p.e}</span>${esc(PN(p))}</button>`).join("")}</div></div>`;
-  }).join("")||`<p class="p-empty">${t("pNoMatch")}</p>`;
-  $("pBox").querySelectorAll(".pchip").forEach(b=>b.onclick=()=>{
-    if(!PROFILE){askAccount("pantry");return}
-    const id=b.dataset.id;pantrySel.has(id)?pantrySel.delete(id):pantrySel.add(id);
-    store.set(K("bm-pantry"),[...pantrySel]);b.setAttribute("aria-pressed",pantrySel.has(id));
-    $("pSel").textContent=t("pSel",pantrySel.size);$("pClear").hidden=!pantrySel.size;renderPantryResults();
-  });
-  renderPantryResults();
-}
-function reqLabel(req){return Array.isArray(req)?req.map(x=>PN(PANTRY_BY[x])).join(" "+t("pOr")+" "):PN(PANTRY_BY[req])}
-let pantryShow=30;
-function renderPantryResults(keep){
-  const box=$("pResults");if(!keep)pantryShow=30;
-  if(!pantrySel.size){box.innerHTML=`<p class="p-empty">${t("pEmpty")}</p>`;return}
-  let res=RECIPES.map(r=>{
+function renderPantry(){window.Bolum&&Bolum.tencere()} /* tencere: js/bolumler.js */
+function pantryMatch(){
+  if(!pantrySel.size)return[];
+  return RECIPES.filter(r=>!window.dietOk||dietOk(r)).map(r=>{
     const need=NEEDS[r.key]||[];
     const ok=need.filter(req=>Array.isArray(req)?req.some(x=>pantrySel.has(x)):pantrySel.has(req));
     const miss=need.filter(req=>!ok.includes(req));
     return {r,have:ok.length,total:need.length,miss};
   }).filter(x=>x.have>0).sort((a,b)=>(b.have/(b.total+2))-(a.have/(a.total+2))||a.miss.length-b.miss.length||b.have-a.have);  // +2: tek malzemeli kısa tarifler en üste çıkmasın
+}
+function reqLabel(req){return Array.isArray(req)?req.map(x=>PN(PANTRY_BY[x])).join(" "+t("pOr")+" "):PN(PANTRY_BY[req])}
+let pantryShow=30;
+function renderPantryResults(keep){
+  const box=$("pResults");if(!keep){pantryShow=30;window.Bolum&&Bolum.tabaklar()}
+  if(box.hidden)return;
+  if(!pantrySel.size){box.innerHTML="";return}
+  let res=pantryMatch();
   if(!res.length){box.innerHTML=`<p class="p-empty">${t("pNone")}</p>`;return}
   const allRes=res;res=res.slice(0,pantryShow);
   box.innerHTML=`<h3 class="p-rtitle">${t("pResTitle",allRes.length)}</h3><div class="p-grid">${res.map(x=>{
     const r=x.r,pct=Math.round(x.have/x.total*100),u=thumbUrl(r),full=!x.miss.length;
     const shown=x.miss.slice(0,6),more=x.miss.length-shown.length;
     return `<button class="p-card${full?" full":""}" data-key="${r.key}" style="--c:${col(r.country)}">
-      <div class="p-thumb">${u?`<img decoding="async" src="${u}" alt="" loading="lazy">`:r.emoji}</div>
+      <div class="p-thumb">${u?`<img src="${u}" alt="" loading="lazy">`:r.emoji}</div>
       <div class="p-info">
         <small>${FL(r.country)} ${esc(CN(r.country))}</small>
         <b>${esc(L(r,"title"))}</b>
@@ -1749,7 +1741,7 @@ function renderPantryResults(keep){
   box.querySelectorAll(".p-card").forEach(c=>c.onclick=()=>openSheet(c.dataset.key,"ing"));
   const more=$("pMore");if(more)more.onclick=()=>{pantryShow+=30;renderPantryResults(true)};
 }
-$("pq").oninput=e=>{pantryQ=e.target.value;renderPantry()};
+$("pq").oninput=e=>{pantryQ=e.target.value;window.Bolum&&Bolum.secenek()};
 $("pClear").onclick=()=>{pantrySel.clear();store.set(K("bm-pantry"),[]);renderPantry()};
 $("pantryBtn").onclick=()=>{$("pantry").scrollIntoView({behavior:"smooth",block:"start"})};
 
@@ -1806,11 +1798,11 @@ $("sizeBtn").onclick=()=>{sizeIdx=(sizeIdx+1)%SIZES.length;store.set("bm-size",s
 applySize();
 /* ---------- Giriş sistemi ---------- */
 const GT={
- tr:{kicker:"Dünya Mutfağı",title:"Mutfağa hoş geldin",sub:"Profilinle giriş yap; favorilerin, işaretlerin ve malzemelerin sana özel saklansın.",tabIn:"Giriş yap",tabNew:"Yeni profil",name:"Adın",pin:"4 haneli PIN (isteğe bağlı)",pinNeed:"PIN",remember:"Beni hatırla",submitIn:"Giriş yap",submitNew:"Profili oluştur",guest:"Misafir olarak göz at",needAcc:{fav:"Favorilere eklemek için giriş yap ya da kayıt ol.",favList:"Favorilerini görmek için giriş yap ya da kayıt ol.",chef:"Şef'le sohbet etmek için giriş yap ya da kayıt ol.",cook:"Pişirme modunu kullanmak için giriş yap ya da kayıt ol.",list:"Alışveriş listesini kopyalamak için giriş yap ya da kayıt ol.",check:"Malzeme işaretlerini kaydetmek için giriş yap ya da kayıt ol.",pantry:"Malzemelerini kaydedip eşleştirmek için giriş yap ya da kayıt ol.",learn:"Şef'e öğrettiklerinin kaydedilmesi için giriş yap ya da kayıt ol."},guestNote:"Misafirler yalnızca tariflere bakabilir. Favoriler, malzeme işaretleme, \"Elimde ne var?\", Şef ve pişirme modu için profil gerekir.",
+ tr:{kicker:"Dünya Mutfağı",title:"Mutfağa hoş geldin",sub:"Profilinle giriş yap; favorilerin, işaretlerin ve malzemelerin sana özel saklansın.",tabIn:"Giriş yap",tabNew:"Yeni profil",name:"Adın",pin:"4 haneli PIN (isteğe bağlı)",pinNeed:"PIN",remember:"Beni hatırla",submitIn:"Giriş yap",submitNew:"Profili oluştur",guest:"Misafir olarak göz at",needAcc:{fav:"Favorilere eklemek için giriş yap ya da kayıt ol.",favList:"Favorilerini görmek için giriş yap ya da kayıt ol.",chef:"Şef'le sohbet etmek için giriş yap ya da kayıt ol.",cook:"Pişirme modunu kullanmak için giriş yap ya da kayıt ol.",list:"Alışveriş listesini kopyalamak için giriş yap ya da kayıt ol.",check:"Malzeme işaretlerini kaydetmek için giriş yap ya da kayıt ol.",pantry:"Malzemelerini kaydedip eşleştirmek için giriş yap ya da kayıt ol.",learn:"Şef'e öğrettiklerinin kaydedilmesi için giriş yap ya da kayıt ol."},guestNote:"Hesap açmadan da her şeyi kullanabilirsin; veriler bu cihazda kalır.",
   note:"Profiller yalnızca bu tarayıcıda saklanır. PIN, aynı cihazı kullananlar için basit bir kilittir; gerçek bir şifre güvenliği sağlamaz.",
   errName:"Lütfen adını yaz.",errNo:"Bu isimde bir profil yok. 'Yeni profil' sekmesinden oluşturabilirsin.",errPin:"PIN yanlış, tekrar dene.",errPinFmt:"PIN 4 rakamdan oluşmalı.",errTaken:"Bu isimde bir profil zaten var.",
   hello:n=>`Hoş geldin, ${n}! 👋`,gateBtn:"Giriş ekranı",back:"Siteye dön",bye:"Çıkış yapıldı",logoutQ:n=>`${n} olarak çıkış yapılsın mı?`,userTitle:n=>`${n} · Çıkış yap`,guestName:"Misafir"},
- en:{kicker:"World Kitchen",title:"Welcome to the kitchen",sub:"Sign in with your profile so your favourites, ticks and ingredients are kept just for you.",tabIn:"Sign in",tabNew:"New profile",name:"Your name",pin:"4-digit PIN (optional)",pinNeed:"PIN",remember:"Remember me",submitIn:"Sign in",submitNew:"Create profile",guest:"Browse as guest",needAcc:{fav:"Sign in or sign up to add favourites.",favList:"Sign in or sign up to see your favourites.",chef:"Sign in or sign up to chat with the Chef.",cook:"Sign in or sign up to use cooking mode.",list:"Sign in or sign up to copy the shopping list.",check:"Sign in or sign up to save your ticks.",pantry:"Sign in or sign up to save and match your ingredients.",learn:"Sign in or sign up so the Chef can remember what you teach."},guestNote:"Guests can only view recipes. Favourites, ticks, \"What's in my kitchen?\", the Chef and cooking mode need a profile.",
+ en:{kicker:"World Kitchen",title:"Welcome to the kitchen",sub:"Sign in with your profile so your favourites, ticks and ingredients are kept just for you.",tabIn:"Sign in",tabNew:"New profile",name:"Your name",pin:"4-digit PIN (optional)",pinNeed:"PIN",remember:"Remember me",submitIn:"Sign in",submitNew:"Create profile",guest:"Browse as guest",needAcc:{fav:"Sign in or sign up to add favourites.",favList:"Sign in or sign up to see your favourites.",chef:"Sign in or sign up to chat with the Chef.",cook:"Sign in or sign up to use cooking mode.",list:"Sign in or sign up to copy the shopping list.",check:"Sign in or sign up to save your ticks.",pantry:"Sign in or sign up to save and match your ingredients.",learn:"Sign in or sign up so the Chef can remember what you teach."},guestNote:"You can use everything without an account; your data stays on this device.",
   note:"Profiles are stored only in this browser. The PIN is a simple lock for people sharing a device; it isn't real password security.",
   errName:"Please enter your name.",errNo:"No profile with this name. Create one in the 'New profile' tab.",errPin:"Wrong PIN, try again.",errPinFmt:"The PIN must be 4 digits.",errTaken:"A profile with this name already exists.",
   hello:n=>`Welcome, ${n}! 👋`,gateBtn:"Sign-in screen",back:"Back to site",bye:"Signed out",logoutQ:n=>`Sign out as ${n}?`,userTitle:n=>`${n} · Sign out`,guestName:"Guest"}
@@ -1828,7 +1820,7 @@ function buildGateBg(){
   const small=matchMedia("(max-width:700px)").matches,cols=small?3:6,per=small?5:Math.ceil(imgs.length/cols)+2;let html="";
   for(let c=0;c<cols;c++){
     const list=[];for(let i=0;i<per;i++)list.push(imgs[(c*5+i*3)%imgs.length]);
-    const tiles=list.map(u=>`<img decoding="async" src="${u}" alt="" loading="lazy">`).join("");
+    const tiles=list.map(u=>`<img src="${u}" alt="" loading="lazy">`).join("");
     html+=`<div class="gate-col">${tiles}${tiles}</div>`;
   }
   $("gateCols").innerHTML=html;
@@ -1847,8 +1839,14 @@ function renderGate(){
 function gateErr(msg){$("gErr").classList.remove("info");$("gErr").textContent=msg;const c=document.querySelector(".gate-card");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}
 function openGate(canBack){openAuth({back:!!canBack})}
 function closeGate(){$("gate").classList.remove("open");$("gate").setAttribute("aria-hidden","true");document.body.style.overflow="";$("gateCols").innerHTML=""}
+/* Misafirken cihazda biriken favori, liste, menü ve notlar ilk girişte hesaba eklenir */
+function misafirTasi(){try{let n=0;BK_KEYS.forEach(k=>{const raw=localStorage.getItem(k);if(raw==null)return;let g=JSON.parse(raw);const h=store.get(k+"@"+PROFILE,null);let y=h;
+    if(Array.isArray(g)){if(!g.length){localStorage.removeItem(k);return}const say=x=>x&&typeof x==="object"?JSON.stringify(x.id||x):x;const v=new Set((Array.isArray(h)?h:[]).map(say));
+      y=k==="bm-plan"?(Array.isArray(h)&&h.some(d=>d&&d.length)?h:g):[...(Array.isArray(h)?h:[]),...g.filter(x=>!v.has(say(x)))]}
+    else if(g&&typeof g==="object")y=k==="bm-stats"?(h||g):Object.assign({},g,h||{});else y=h==null?g:h;
+    store.set(k+"@"+PROFILE,y);localStorage.removeItem(k);n++});return n}catch(e){return 0}}
 function loadProfileData(){
-  if(!PROFILE){favs=new Set();checks={};pantrySel=new Set();updateFavBadge();refresh();updateUserBtn();return}
+  if(PROFILE)misafirTasi();
   favs=new Set(store.get(K("bm-favs"),[]));checks=store.get(K("bm-checks"),{});setTimeout(()=>cleanUserData(true),0);
   pantrySel=new Set(store.get(K("bm-pantry"),[]).filter(x=>PANTRY_BY[x]));
   updateFavBadge();refresh();updateUserBtn();
@@ -1859,6 +1857,7 @@ function signIn(name,remember){
   loadProfileData();closeGate();toast(gt("hello",name));
 }
 function updateUserBtn(){document.body.classList.toggle("is-guest",!PROFILE);setTimeout(()=>{if(typeof mnavUpdate==="function")mnavUpdate()},0);
+  if($("tarifEkleLbl")){$("tarifEkleLbl").textContent=LANG==="en"?"Add recipe":"Tarif ekle";$("tarifEkleBtn").title=LANG==="en"?"Share your recipe":"Tarifini paylaş"}
   if($("gateBtnLbl")){$("gateBtnLbl").textContent=gt("gateBtn");$("gateBtn").title=gt("gateBtn");$("gateBtn").setAttribute("aria-label",gt("gateBtn"))}
   const b=$("userBtn");if(!b)return;const n=PROFILE||gt("guestName");
   b.innerHTML=`<span class="g-av">${esc((PROFILE&&typeof avatarOf==="function"&&avatarOf(PROFILE))||n[0].toLocaleUpperCase("tr"))}</span>`;b.title=n;b.setAttribute("aria-label",n);
@@ -1912,7 +1911,7 @@ const AU_T={
   user:"Kullanıcı adı",pass:"Şifre",pass2:"Şifre (tekrar)",remember:"Beni hatırla",forgot:"Şifremi unuttum",loginBtn:"Giriş yap",regBtn:"Hesabımı oluştur",
   q:"Güvenlik sorusu",a:"Cevabın",av:"Bir simge seç",userHint:"3–20 karakter: harf, rakam, boşluk, _ veya .",
   fNext:"Devam et",fReset:"Şifremi değiştir",fBack:"← Girişe dön",newPass:"Yeni şifre",or:"veya",guest:"Misafir olarak göz at",back:"Siteye dön",
-  foot:"Kullanıcı adıyla açılan hesap bu cihazda saklanır; e-postayla açılan hesap her cihazda çalışır. Misafirler tariflere bakabilir; favori, not, Şef ve pişirme modu için hesap gerekir.",
+  foot:"Kullanıcı adıyla açılan hesap bu cihazda saklanır; e-postayla açılan hesap her cihazda çalışır. Hesap açmadan da her şeyi kullanabilirsin; hesap, verilerini saklamak ve tarif paylaşmak içindir.",
   pitchH:"Bugün <em>ne pişiriyoruz?</em>",card:"MUTFAK KARTI",pitch:[["❤️","Favorilerini ve notlarını kaydet"],["👨‍🍳","Şef ile sohbet et, tarif önerisi al"],["🏅","Pişirdikçe rozet ve seviye kazan"]],
   qs:["İlk evcil hayvanının adı?","En sevdiğin yemek?","Doğduğun şehir?","İlkokul öğretmeninin adı?","En sevdiğin renk?"],
   str:["Çok zayıf","Zayıf","Orta","Güçlü","Çok güçlü"],
@@ -1926,7 +1925,7 @@ const AU_T={
   user:"Username",pass:"Password",pass2:"Password (again)",remember:"Remember me",forgot:"Forgot password",loginBtn:"Sign in",regBtn:"Create my account",
   q:"Security question",a:"Your answer",av:"Pick an icon",userHint:"3–20 characters: letters, digits, space, _ or .",
   fNext:"Continue",fReset:"Change my password",fBack:"← Back to sign in",newPass:"New password",or:"or",guest:"Browse as a guest",back:"Back to site",
-  foot:"A username account stays on this device; an e-mail account works on every device. Guests can view recipes; favourites, notes, the Chef and cooking mode need an account.",
+  foot:"A username account stays on this device; an e-mail account works on every device. You can use everything without an account; an account keeps your data and lets you share recipes.",
   pitchH:"What are we <em>cooking today?</em>",card:"KITCHEN CARD",pitch:[["❤️","Save your favourites and notes"],["👨‍🍳","Chat with the Chef for ideas"],["🏅","Earn badges as you cook"]],
   qs:["Your first pet's name?","Your favourite dish?","The city you were born in?","Your first teacher's name?","Your favourite colour?"],
   str:["Very weak","Weak","Fair","Strong","Very strong"],
@@ -1968,7 +1967,7 @@ function auErr(t,inp){auMsg(t);auShake();if(inp){inp.classList.add("bad");inp.fo
 
 function auStatic(){
   const T=aut();
-  $("auPitchH").innerHTML=T.pitchH;$("auCardNo").textContent=T.card;$("auPitchL").innerHTML=T.pitch.map(([i,t])=>`<li><b>${i}</b>${esc(t)}</li>`).join("");
+  {const b=$("auBrandT");b.textContent=LANG==="en"?"World Kitchen":"Dünya Mutfağı";b.parentNode.lang=LANG}$("auPitchH").innerHTML=T.pitchH;$("auCardNo").textContent=T.card;$("auPitchL").innerHTML=T.pitch.map(([i,t])=>`<li><b>${i}</b>${esc(t)}</li>`).join("");
   $("auTabLogin").textContent=T.tabLogin;$("auTabReg").textContent=T.tabReg;
   $("lUserL").textContent=T.user;$("lPassL").textContent=T.pass;$("lRememberL").textContent=T.remember;$("auForgotBtn").textContent=T.forgot;$("lSubmit").textContent=T.loginBtn;
   $("rUserL").textContent=T.user;$("rUserH").textContent=T.userHint;$("rPassL").textContent=T.pass;$("rPass2L").textContent=T.pass2;$("rAvL").textContent=T.av;$("rSubmit").textContent=T.regBtn;
@@ -2008,13 +2007,15 @@ function auRenderUsers(){
 function auSlides(){
   const imgs=Object.values(EMBED);if(!imgs.length)return;
   const pick=[];for(let i=0;i<Math.min(14,imgs.length);i++)pick.push(imgs[(i*7)%imgs.length]);
-  const row=pick.map(s=>`<img decoding="async" src="${s}" alt="" loading="lazy">`).join("");
+  const row=pick.map(s=>`<img src="${s}" alt="" loading="lazy">`).join("");
   // yana kayan şerit kaldırıldı; sadece arka plandaki sütunlar akıyor
   // arka planda yukarı/aşağı akan yemek sütunları
   const small=matchMedia("(max-width:700px)").matches,cols=small?3:7,per=small?5:Math.ceil(imgs.length/cols)+3;let html="";
   for(let c=0;c<cols;c++){const list=[];for(let i=0;i<per;i++)list.push(imgs[(c*5+i*3)%imgs.length]);
-    const tiles=list.map(u=>`<img decoding="async" src="${u}" alt="" loading="lazy">`).join("");html+=`<div class="au-bgcol">${tiles}${tiles}</div>`}
+    const tiles=list.map(u=>`<img src="${u}" alt="" loading="lazy">`).join("");html+=`<div class="au-bgcol">${tiles}${tiles}</div>`}
   $("auBgCols").innerHTML=html;
+  /* kenarda eriyen kayan fotoğraf arka planı (WebGL); olmazsa yukarıdaki sütunlar kalır */
+  try{if(window.KayanArka&&KayanArka.start(document.querySelector("#auth .au-bg"),imgs))$("auth").classList.add("au-gl")}catch(e){}
 }
 function openAuth(opts={}){
   auBack=!!opts.back;$("auBack").hidden=!auBack;
@@ -2024,7 +2025,7 @@ function openAuth(opts={}){
   auStatic();auMsg(opts.msg||"",opts.msg?"info":"");auSlides();
   $("auth").hidden=false;document.body.style.overflow="hidden";auPill();document.querySelector(".au-shell").scrollTop=0;
 }
-function closeAuth(){$("auth").hidden=true;document.body.style.overflow="";$("auSlides").innerHTML="";$("auBgCols").innerHTML=""}
+function closeAuth(){$("auth").hidden=true;document.body.style.overflow="";$("auSlides").innerHTML="";$("auBgCols").innerHTML="";if(window.KayanArka)KayanArka.stop();$("auth").classList.remove("au-gl")}
 function auSignIn(name,remember,toastMsg){
   const users=auUsers(),k=auKey(name);if(users[k]){users[k].last=Date.now();users[k].fails=0;users[k].lock=0;auSave(users)}
   const profs=getProfiles();if(!profs[name]){profs[name]={pin:null,created:Date.now(),av:(users[k]&&users[k].av)||null};store.set("bm-profiles",profs)}
@@ -2036,9 +2037,25 @@ function auSignIn(name,remember,toastMsg){
    Hesaplar Supabase'de tutulur. Favoriler, notlar, işaretli malzemeler ve ayarlar "profil_verisi" tablosunda
    saklanır; aynı e-postayla hangi cihazdan girilirse girilsin aynı veriler gelir. */
 const SUPA_URL=APP_CONFIG.supaUrl;
-const SUPA_KEY=APP_CONFIG.supaKey;
-const SUPA_GOOGLE=APP_CONFIG.supaGoogle;    // giriş ekranında "Google ile giriş yap" düğmesi
-const SUPA_LS="sb-"+new URL(SUPA_URL).hostname.split(".")[0]+"-auth-token";
+const SUPA_KEY=APP_CONFIG.supaKey; // herkese açık "anon" anahtarı; tabloya erişimi RLS kuralları sınırlar
+
+/* ---- Hata kaydı: sitede oluşan JavaScript hatalarını anonim olarak Supabase'e yazar (oturum başına en çok 5, kişisel veri yok) ---- */
+(function(){
+  if(location.protocol!=="https:"||/^(localhost|127\.)/.test(location.hostname))return;
+  const SURUM="dm-v77";let n=0;const seen=new Set();
+  const cut=(s,k)=>String(s==null?"":s).slice(0,k);
+  function send(msg,src,line){
+    msg=cut(msg,500);if(!msg||/^Script error\.?$/i.test(msg)||/extension:\/\//.test(src||""))return;
+    const key=msg+"|"+src+"|"+line;if(n>=5||seen.has(key))return;seen.add(key);n++;
+    try{fetch(SUPA_URL+"/rest/v1/hata_kayitlari",{method:"POST",keepalive:true,
+      headers:{apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
+      body:JSON.stringify({mesaj:msg,kaynak:cut((src||"").replace(location.origin,""),300),satir:Number(line)||null,sayfa:cut(location.pathname,300),tarayici:cut(navigator.userAgent,300),surum:SURUM})}).catch(()=>{})}catch(e){}
+  }
+  window.dmHata=(m,src)=>send(m,src||"",0);
+  addEventListener("error",e=>{if(e&&e.target&&e.target!==window)return;send(e.message,e.filename,e.lineno)});
+  addEventListener("unhandledrejection",e=>{const r=e&&e.reason;send("Promise: "+(r&&(r.message||r)),r&&r.stack&&String(r.stack).split("\n")[1],0)});
+})();const SUPA_GOOGLE=APP_CONFIG.supaGoogle;    // giriş ekranında "Google ile giriş yap" düğmesi
+const SUPA_LS="sb-zaaqcndfftcoavqponua-auth-token";
 var sb=null,sbUser=null,sbPushT=null,eMode="login";
 async function sbInit(){
   if(sb)return sb;
@@ -2274,8 +2291,9 @@ function openPassView(){
 }
 
 /* Misafir bir şey kaydetmeye çalışınca hesap ister */
-function askAccount(kind){const msg=(GT[LANG].needAcc||{})[kind]||"";toast("🔐 "+msg);openAuth({back:true,msg:"🔐 "+msg})}
+function askAccount(kind){const msg=(GT[LANG].needAcc||{})[kind]||"";openAuth({back:true,msg,view:/^(tarif|yorum)$/.test(kind)?"email":undefined})}
 $("gateBtn").onclick=()=>openGate(true);
+$("tarifEkleBtn").onclick=()=>{if(window.Topluluk)Topluluk.tarifFormu();else{const b=$("tpBolum");if(b)b.scrollIntoView({behavior:"smooth"})}};
 $("gateBack").onclick=()=>closeGate();
 $("gTabIn").onclick=()=>{gateMode="in";$("gErr").textContent="";renderGate()};
 $("gTabNew").onclick=()=>{gateMode="new";gatePicked=null;$("gErr").textContent="";renderGate();$("gName").focus()};
@@ -2310,7 +2328,7 @@ Object.assign(GT.en,{pmSince:d=>`Profile created: ${d}`,pmGuest:"You're browsing
 function closeProfile(){$("pm").hidden=true;$("pmScrim").hidden=true;if(typeof mnavUpdate==="function")mnavUpdate()}
 function doLogout(){
   sbSignOut(PROFILE);PROFILE=null;try{store.set("bm-session",null);sessionStorage.removeItem("bm-session");sessionStorage.removeItem("bm-guest")}catch(e){}
-  closeProfile();toast(gt("bye"));openGate();
+  closeProfile();toast(gt("bye"));try{sessionStorage.setItem("bm-guest","1")}catch(e){}loadProfileData();
 }
 $("userBtn").onclick=openProfile;
 $("pmClose").onclick=closeProfile;$("pmScrim").onclick=closeProfile;
@@ -2333,7 +2351,7 @@ Object.assign(GT.tr,{ppLevelPts:(p,n,next)=>next?`${p} puan · ${next} seviyesin
  dClearChecks:"✓ Tarif işaretlerini temizle",dClearPantry:"🧺 \"Elimde ne var?\" seçimlerini temizle",dClearRecent:"🕘 Geçmişi temizle",dPin:"🔐 PIN ekle / değiştir",
  dConfirm:"Emin misin? Bu işlem geri alınamaz.",dDone:"Temizlendi",
  pinTitle:"PIN ekle / değiştir",pinCur:"Mevcut PIN",pinNew:"Yeni PIN (4 rakam; boş bırakırsan PIN kaldırılır)",pinSave:"Kaydet",pinSaved:"PIN güncellendi",pinRemoved:"PIN kaldırıldı",pinBadFmt:"PIN 4 rakam olmalı.",
- guestCta:"Profil oluşturarak favori ekleyebilir, rozet kazanabilir ve Şef'i kullanabilirsin.",guestBtn:"🔑 Giriş yap / Profil oluştur",
+ guestCta:"Favorilerin ve listen bu cihazda duruyor. Hesap açarsan kaybolmaz, tarif paylaşabilir ve rozet kazanabilirsin.",guestBtn:"🔑 Giriş yap / Profil oluştur",
  levels:["Çırak 🥄","Kalfa 🍳","Usta 👨‍🍳","Şef 🏅","Dünya Şefi 🌍"],
  badges:{ilk:["👀","İlk Tarif","Bir tarife bak"],kasif:["🔎","Kâşif","20 farklı tarife bak"],fav5:["❤️","Koleksiyoncu","5 favori ekle"],gezgin:["🧭","Gezgin","5 ülkenin tarifine bak"],
   dunya:["🌍","Dünya Turu","10 ülkenin hepsini keşfet"],ocak:["🔥","Ocak Başında","Pişirme modunu 3 kez kullan"],hikaye:["📜","Hikâye Avcısı","5 yemeğin hikâyesini oku"],tatli:["🍯","Tatlı Sever","3 tatlı tarifine bak"]}});
@@ -2344,12 +2362,12 @@ Object.assign(GT.en,{ppLevelPts:(p,n,next)=>next?`${p} points · ${n} to ${next}
  dClearChecks:"✓ Clear recipe ticks",dClearPantry:"🧺 Clear \"What's in my kitchen?\" picks",dClearRecent:"🕘 Clear history",dPin:"🔐 Add / change PIN",
  dConfirm:"Are you sure? This can't be undone.",dDone:"Cleared",
  pinTitle:"Add / change PIN",pinCur:"Current PIN",pinNew:"New PIN (4 digits; leave empty to remove)",pinSave:"Save",pinSaved:"PIN updated",pinRemoved:"PIN removed",pinBadFmt:"The PIN must be 4 digits.",
- guestCta:"Create a profile to add favourites, earn badges and use the Chef.",guestBtn:"🔑 Sign in / Create profile",
+ guestCta:"Your favourites and list live on this device. With an account they stay safe, and you can share recipes and earn badges.",guestBtn:"🔑 Sign in / Create profile",
  levels:["Apprentice 🥄","Cook 🍳","Master 👨‍🍳","Chef 🏅","World Chef 🌍"],
  badges:{ilk:["👀","First Recipe","View a recipe"],kasif:["🔎","Explorer","View 20 different recipes"],fav5:["❤️","Collector","Add 5 favourites"],gezgin:["🧭","Traveller","View recipes from 5 countries"],
   dunya:["🌍","World Tour","Explore all 10 countries"],ocak:["🔥","At the Stove","Use cooking mode 3 times"],hikaye:["📜","Story Hunter","Read 5 dish stories"],tatli:["🍯","Sweet Tooth","View 3 dessert recipes"]}});
 const AVATARS=["👨‍🍳","👩‍🍳","🍲","🍕","🍣","🌮","🥘","🍜","🧁","🥗","🍔","🥐","🍩","🌶️","🧄","🍋"];
-const DESSERT_KEYS=["tr-2","tr-7","tr-12","it-1","fr-0"];
+const DESSERT_KEYS=["tr-2","tr-7","tr-12","it-1","fr-0",...RECIPES.filter(r=>r.course==="Dessert").map(r=>r.key)];
 const getStats=()=>PROFILE?store.get(K("bm-stats"),{v:{},c:{},s:0,last:[]}):{v:{},c:{},s:0,last:[]};
 const putStats=s=>{if(PROFILE)store.set(K("bm-stats"),s)};
 function trackView(key){if(!PROFILE)return;const s=getStats();s.ev=[...(s.ev||[]),{t:Date.now(),a:"v",k:key}].slice(-300);s.v[key]=(s.v[key]||0)+1;s.last=[key,...(s.last||[]).filter(k=>k!==key)].slice(0,8);putStats(s)}
@@ -2366,7 +2384,7 @@ function profileSummary(){
   return {s,viewed,countries,cooked,stories,pts,lv,th,badges};
 }
 const thumb=k=>{const r=RECIPES.find(x=>x.key===k);if(!r)return"";const u=photoUrl(k);
-  return `<button class="pp-thumb" data-key="${k}" type="button">${u?`<img decoding="async" src="${u}" alt="" loading="lazy">`:`<span>${r.emoji}</span>`}<em>${esc(L(r,"title"))}</em></button>`};
+  return `<button class="pp-thumb" data-key="${k}" type="button">${u?`<img src="${u}" alt="" loading="lazy">`:`<span>${r.emoji}</span>`}<em>${esc(L(r,"title"))}</em></button>`};
 /* ================= Profil 2.0: sekmeler, aktivite, pişirdiklerim, notlar, düzenleme, yedekleme ================= */
 Object.assign(GT.tr,{tabGen:"Genel bakış",tabCol:"Koleksiyonum",tabBadge:"Rozetler",tabSet:"Ayarlar",
  ppAct:"Son 7 günlük aktivite",ppFlags:"Keşfettiğin mutfaklar",ppRec:"Sana özel öneriler",ppRecEmpty:"Birkaç tarife bakınca ya da favori ekleyince sana özel öneriler burada görünecek.",
@@ -2393,10 +2411,9 @@ let ppTab="gen";
 const fmtDate=t=>new Date(t).toLocaleDateString(LANG==="en"?"en-GB":"tr-TR",{day:"numeric",month:"short"});
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 function logEvent(a,k){if(!PROFILE)return;const s=getStats();s.ev=[...(s.ev||[]),{t:Date.now(),a,k}].slice(-300);putStats(s)}
-const getNotes=()=>PROFILE?store.get(K("bm-notes"),{}):{};
-const getDone=()=>PROFILE?store.get(K("bm-done"),{}):{};
+const getNotes=()=>store.get(K("bm-notes"),{})||{};
+const getDone=()=>store.get(K("bm-done"),{})||{};
 function markDone(key){
-  if(!PROFILE){askAccount("cook");return}
   const d=getDone();d[key]=[...(d[key]||[]),Date.now()].slice(-50);store.set(K("bm-done"),d);logEvent("d",key);
   const r=RECIPES.find(x=>x.key===key);toast(gt("doneToast",L(r,"title")));renderSheet();
 }
@@ -2442,7 +2459,7 @@ function renderProfileExtra(){
   const doneList=Object.entries(X.done).filter(([k,v])=>v.length&&RECIPES.some(r=>r.key===k)).sort((a,b)=>b[1][b[1].length-1]-a[1][a[1].length-1]);
   $("pmDoneH").textContent=gt("ppDone")+(doneList.length?` (${X.doneN})`:"");
   $("pmDone").innerHTML=doneList.length?doneList.map(([k,v])=>{const r=RECIPES.find(x=>x.key===k),u=photoUrl(k);
-    return `<button type="button" class="pp-item" data-key="${k}">${u?`<img decoding="async" src="${u}" alt="">`:`<span>${r.emoji}</span>`}<div><b>${esc(L(r,"title"))}</b><small>${esc(gt("timesAgo",v.length,fmtDate(v[v.length-1])))}</small></div></button>`}).join(""):`<p class="pp-empty">${esc(gt("ppNoDone"))}</p>`;
+    return `<button type="button" class="pp-item" data-key="${k}">${u?`<img src="${u}" alt="">`:`<span>${r.emoji}</span>`}<div><b>${esc(L(r,"title"))}</b><small>${esc(gt("timesAgo",v.length,fmtDate(v[v.length-1])))}</small></div></button>`}).join(""):`<p class="pp-empty">${esc(gt("ppNoDone"))}</p>`;
   // notlarım
   const notes=Object.entries(X.notes).filter(([k,v])=>String(v).trim()&&RECIPES.some(r=>r.key===k));
   $("pmNotesH").textContent=gt("ppNotes")+(notes.length?` (${notes.length})`:"");
@@ -2471,7 +2488,7 @@ function renderProfileExtra(){
     $("bkApply").onclick=()=>{if(restoreBackup($("bkIn").value)){toast(gt("bkDone"));loadProfileData();renderProfile()}else $("bkErr").textContent=gt("bkBad")}};
   setPpTab(ppTab);
 }
-const BK_KEYS=["bm-favs","bm-checks","bm-pantry","bm-stats","bm-notes","bm-done","bm-chef","bm-chef-prefs","bm-chef-learn","bm-chef-voice","bm-shop","bm-plan"];
+const BK_KEYS=["bm-favs","bm-checks","bm-pantry","bm-stats","bm-notes","bm-done","bm-chef","bm-chef-prefs","bm-chef-learn","bm-chef-voice","bm-shop","bm-plan","bm-puanim"];
 function makeBackup(){
   const p=getProfiles()[PROFILE]||{},data={v:1,name:PROFILE,meta:{av:p.av||null,bio:p.bio||"",cuisine:p.cuisine||""},d:{}};
   BK_KEYS.forEach(k=>{const v=store.get(k+"@"+PROFILE,null);if(v!==null)data.d[k]=v});
@@ -2512,6 +2529,7 @@ function bindRecipeNote(r){
 }
 
 function renderProfile(){
+  setTimeout(()=>{if(window.Topluluk)Topluluk.profil()},0);
   const guest=!PROFILE,p=guest?null:getProfiles()[PROFILE],n=PROFILE||gt("guestName");
   $("pmAv").textContent=(!guest&&avatarOf(PROFILE))||n[0].toLocaleUpperCase("tr");$("pmAv").disabled=guest;$("pmAv").title=guest?"":gt("ppAvatar");
   $("pmName").textContent=n;
@@ -2604,7 +2622,7 @@ $("pmYes").onclick=async()=>{
   try{Object.keys(localStorage).filter(k=>k.endsWith("@"+name)).forEach(k=>localStorage.removeItem(k))}catch(e){}
   PROFILE=null;try{store.set("bm-session",null);sessionStorage.removeItem("bm-session");sessionStorage.removeItem("bm-guest")}catch(e){}
   favs=new Set();checks={};pantrySel=new Set();updateFavBadge();refresh();updateUserBtn();
-  closeProfile();toast(gt("pmDeleted",name));openGate();
+  closeProfile();toast(gt("pmDeleted",name));try{sessionStorage.setItem("bm-guest","1")}catch(e){}loadProfileData();
 };
 /* ---------- Yapay zekâ mutfak asistanı (Claude) ---------- */
 const AIT={
@@ -2654,7 +2672,7 @@ function aiFormat(text){
   h=h.replace(/\[\[([a-z]{2}-\d{1,8})\]\]/g,(m,id)=>{
     const r=RECIPES.find(x=>x.key===id);if(!r)return"";
     const u=photoUrl(id);
-    return `<button class="ai-rlink" data-key="${id}">${u?`<img decoding="async" src="${u}" alt="">`:r.emoji} ${esc(L(r,"title"))}</button>`;
+    return `<button class="ai-rlink" data-key="${id}">${u?`<img src="${u}" alt="">`:r.emoji} ${esc(L(r,"title"))}</button>`;
   });
   const lines=h.split(/\n/);let out="",list=null;
   const close=()=>{if(list){out+=`</${list}>`;list=null}};
@@ -2701,7 +2719,6 @@ function aiStatic(){
   $("aiFoot").textContent=at("foot");
 }
 function openAi(prefill){
-  if(!PROFILE){askAccount("chef");return}
   if(!aiSample)return;
   aiStatic();aiRenderSugs();aiRender();
   $("aiPanel").hidden=false;$("aiFab").hidden=true;
@@ -2806,41 +2823,78 @@ const ChefAI=(()=>{
   function findIngredients(text){
     const t=" "+tok(text).join(" ")+" ",out=new Set();
     for(const g of ING)for(const w of g.words){
-      const re=new RegExp("(^| )"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"[a-z]{0,5}( |$)");
-      if(re.test(t)){out.add(g.id);break}
+      const re=new RegExp("(^| )"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+(w.replace(/ /g,"").length<=3?"(?:i|u|e|a|in|un|da|de|ta|te|dan|den|tan|ten|li|lu|la|le|im|um|ler|lar|ya|ye|yi|yu|si|su|s)?":"[a-z]{0,5}")+"( |$)");
+      if(re.test(t)&&!(w==="bal"&&/(^| )(balik|baligi|baliklar)/.test(t)&&!/(^| )(bal|bali|balli|bala)( |$)/.test(t))){out.add(g.id);break}
     }
     return [...out];
   }
   const COUNTRY_WORDS={tr:["turk","turkiye","turkish","osmanli"],it:["ital","italy"],jp:["japon","japan"],mx:["meksika","mexic"],in:["hint","hindistan","india"],
     fr:["fransa","fransiz","france","french"],cn:["cin","china","chinese"],es:["ispanya","ispanyol","spain","spanish"],th:["tayland","tay ","thai"],kr:["kore","korea"]};
-  function findCountry(text){const t=" "+N(text)+" ";for(const [id,ws] of Object.entries(COUNTRY_WORDS))if(ws.some(w=>t.includes(w)))return id;return null}
+  function findCountry(text){const tk=tok(text);for(const [id,ws] of Object.entries(COUNTRY_WORDS))if(ws.some(w=>{w=w.trim();return tk.some(x=>x===w||(w.length>=3&&x.startsWith(w)&&x.length-w.length<=5))}))return id;return null}
   const GENERIC=new Set(["corbasi","soup","butter","chicken","tavuklu","french","chinese","dumplings","turkish","stuffed","leaves","baked","pudding","aubergine","noahs","olive","valenciana","margherita"].map(N));
-  function findRecipe(text){
-    const t=N(text);let best=null,bestLen=0;
+  const WEAKW=new Set("vegetarian vegan spicy quick quickly easy simple traditional homemade classic dessert breakfast dinner lunch japanese italian turkish french chinese indian mexican korean thai spanish american african nigerian british healthy light fresh sweet sauce salad soup bread cake cookies dish dishes recipe recipes".split(" "));
+  let _ridx=null;
+  function ridx(){
+    if(_ridx&&_ridx.n===RECIPES.length)return _ridx;
+    const full=[],df=new Map();
     for(const r of RECIPES){
+      const ph=new Set(),ws=new Set();
       for(const title of [r.title,r.en&&r.en.title].filter(Boolean)){
-        const full=N(title).replace(/\(.*?\)/g,"").trim();
-        const parts=[full,...full.split(/\s+/).filter(w=>w.length>=5&&!GENERIC.has(w))];
-        for(const p of parts)if(p&&t.includes(p)&&p.length>bestLen){best=r;bestLen=p.length}
+        const raw=N(title).trim(),main=raw.replace(/\(.*?\)/g,"").replace(/\s+/g," ").trim();
+        const inner=(raw.match(/\((.*?)\)/)||[])[1];
+        [raw.replace(/[()]/g," ").replace(/\s+/g," ").trim(),main].forEach(p=>{if(p&&p.length>=3)ph.add(p)});
+        {const mw=main.split(/\s+/);if(mw.length>=3){const two=mw.slice(0,2).join(" ");if(two.length>=8)ph.add(two)}}
+        main.split(/\s+/).filter(w=>w.length>=5&&!GENERIC.has(w)).forEach(w=>ws.add(w));
+        /* parantez içindeki yöresel ad da tarifin adıdır (ör. "Patlıcan Kebabı (Balcan Kebabı)") – yalnız Türkçe başlıkta */
+        if(inner&&title===r.title&&/[a-z]/.test(inner)&&inner.trim().split(/\s+/).length>=2&&inner.length>=8)ph.add(inner.replace(/\s+/g," ").trim());
       }
+      full.push([r,[...ph],[...ws]]);
+      ws.forEach(w=>df.set(w,(df.get(w)||0)+1));
     }
-    return best;
+    return _ridx={n:RECIPES.length,full,df};
+  }
+  function findRecipe(text,strict){
+    const t=" "+N(text).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ")+" ";
+    const {full,df}=ridx();let best=null,bestSc=0;
+    for(const [r,ph,ws] of full){
+      for(const p of ph){const q=" "+p.replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+        if(t.includes(q)){const sc=100+q.length;if(sc>bestSc){best=r;bestSc=sc}}}
+      for(const w of ws){if(!WEAKW.has(w)&&t.includes(" "+w)){const d=df.get(w)||1;const sc=w.length*(d<=1?3:d<=2?2:d<=4?1:0.2);if(sc>bestSc&&sc<100){best=r;bestSc=sc}}}
+    }
+    return bestSc>=(strict?100:5)?best:null;
   }
   function findPeople(text){const m=N(text).match(/(\d+)\s*(kisi|kisilik|porsiyon|people|person|servings?|serves)/)||N(text).match(/(?:for|icin)\s*(\d+)/);return m?+m[1]:(/yarim porsiyon|half/.test(N(text))?"half":/iki katina|double/.test(N(text))?"double":null)}
   function findMinutes(text){const m=N(text).match(/(\d+)\s*(dk|dakika|min)/);return m?+m[1]:(/hizli|cabuk|quick|fast/.test(N(text))?30:null)}
 
   /* ---------- 3) Öneri motoru: TF-IDF + kosinüs benzerliği ---------- */
   const MEAT=new Set(["tavuk","kiyma","dana_eti","pastirma","karides","balik_sosu","dashi","et_suyu","kuzu","domuz","sucuk","hindi","balik","deniz_urunu","istiridye_sosu"]);
-  const DESSERT=new Set(["tr-2","tr-7","tr-12","it-1","fr-0"]);
+  const DESSERT=new Set(["tr-2","tr-7","tr-12","it-1","fr-0",...RECIPES.filter(r=>r.course==="Dessert").map(r=>r.key)]);
   const DRINK=new Set(["tr-8"]);
   const isVeg=r=>!(NEEDS[r.key]||[]).flat().some(x=>MEAT.has(x));
   const isSoup=r=>/corba|soup|tom yum|gazpacho|tteokguk|dal/.test(N(r.title+" "+(r.en&&r.en.title||"")));
   let _vecs=null;
+  /* Benzer tarif vektörleri: telefonda tek seferde ~0,5 sn sürdüğü için sayfa boştayken parça parça hazırlanır (warmVecs) */
+  const docOf=r=>[...feats(r.title+" "+r.desc+" "+(r.en?r.en.title+" "+r.en.desc:"")),...(NEEDS[r.key]||[]).flat().map(x=>"@"+x),"@c_"+r.country.id];
+  const vecOf=(d,df,N)=>{const tf={};d.forEach(f=>tf[f]=(tf[f]||0)+1);const v={};let n=0;for(const f in tf){v[f]=tf[f]*Math.log(N/df[f]);n+=v[f]*v[f]}n=Math.sqrt(n)||1;for(const f in v)v[f]/=n;return v};
+  let _wb=null;
   const V=()=>{if(_vecs&&_vecs.length===RECIPES.length)return _vecs;
-  const docs=RECIPES.map(r=>[...feats(r.title+" "+r.desc+" "+(r.en?r.en.title+" "+r.en.desc:"")),...(NEEDS[r.key]||[]).flat().map(x=>"@"+x),"@c_"+r.country.id]);
-  const df={};docs.forEach(d=>new Set(d).forEach(f=>df[f]=(df[f]||0)+1));
-  const vecs=docs.map(d=>{const tf={};d.forEach(f=>tf[f]=(tf[f]||0)+1);const v={};let n=0;for(const f in tf){v[f]=tf[f]*Math.log(RECIPES.length/df[f]);n+=v[f]*v[f]}n=Math.sqrt(n)||1;for(const f in v)v[f]/=n;return v});
-  return _vecs=vecs};
+  const N=RECIPES.length,w=_wb&&_wb.N===N?_wb:{N,docs:[],df:null,vecs:[]};_wb=null;
+  for(let i=w.docs.length;i<N;i++)w.docs.push(docOf(RECIPES[i]));
+  if(!w.df){w.df={};w.docs.forEach(d=>new Set(d).forEach(f=>w.df[f]=(w.df[f]||0)+1))}
+  for(let i=w.vecs.length;i<N;i++)w.vecs.push(vecOf(w.docs[i],w.df,N));
+  return _vecs=w.vecs};
+  function warmVecs(){
+    if(_vecs&&_vecs.length===RECIPES.length)return;
+    const ric=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),60));
+    const N=RECIPES.length;if(!_wb||_wb.N!==N)_wb={N,docs:[],df:null,vecs:[]};const w=_wb;
+    ric(function step(dl){if(_wb!==w)return;
+      while(dl.timeRemaining()>3){
+        if(w.docs.length<N){w.docs.push(docOf(RECIPES[w.docs.length]));continue}
+        if(!w.df){const df={};w.docs.forEach(d=>new Set(d).forEach(f=>df[f]=(df[f]||0)+1));w.df=df;continue}
+        if(w.vecs.length<N){w.vecs.push(vecOf(w.docs[w.vecs.length],w.df,N));continue}
+        _vecs=w.vecs;_wb=null;return}
+      ric(step,{timeout:2000})},{timeout:2000})}
+  addEventListener("load",()=>setTimeout(warmVecs,2500));
   const cos=(a,b)=>{let s=0;for(const f in a)if(b[f])s+=a[f]*b[f];return s};
   const idx=k=>RECIPES.findIndex(r=>r.key===k);
   function similarTo(keys,exclude=new Set(),n=3){
@@ -2854,8 +2908,18 @@ const ChefAI=(()=>{
       const need=NEEDS[r.key]||[];
       if(f.ings.length){const have=need.filter(q=>(Array.isArray(q)?q:[q]).some(x=>f.ings.includes(x))).length;if(!have)return null;s+=have*3-(need.length-have)*.25;why.push("ing")}
       if(f.not&&f.not.length&&need.flat().some(x=>f.not.includes(x)))return null;
+      if(window.dietOk&&!window.dietOk(r))return null;
+      if(ctx.mem){if(ctx.mem.avoid.length&&need.flat().some(x=>ctx.mem.avoid.includes(x)))return null;if(ctx.mem.allergies.length&&r.diet&&ctx.mem.allergies.some(x=>(r.diet.a||[]).includes(x)))return null;if(ctx.mem.likeIds.length&&need.flat().some(x=>ctx.mem.likeIds.includes(x)))s+=.8}
+      if(f.d&&f.d.length&&!(r.diet&&f.d.every(x=>r.diet.d.includes(x))))return null;
+      if(f.a&&f.a.length&&(!r.diet||f.a.some(x=>r.diet.a.includes(x))))return null;
+      if(f.mild&&SPICY(r))return null;
+      if(f.light&&!(r.kcal&&r.kcal<=450&&!DESSERT.has(r.key)))return null;
+      if(f.main&&(DESSERT.has(r.key)||isSoup(r)||catsOf(r).some(c=>c==="dessert"||c==="salad")))return null;
+      if(f.cat&&!catsOf(r).includes(f.cat))return null;
+      if(f.kids&&(r.mins>60||r.level!=="Kolay"&&r.level!=="Orta"))return null;
       if(f.noDessert&&(DESSERT.has(r.key)||catsOf(r).includes("dessert")))return null;
       if(f.noSoup&&isSoup(r))return null;
+      if(f.noCat&&catsOf(r).includes(f.noCat))return null;
       if(f.country){if(r.country.id!==f.country)return null;s+=2}
       if(f.minutes){if(r.mins>f.minutes)return null;s+=1.5-r.mins/100}
       if(f.easy){if(r.level!=="Kolay")return null;s+=1}
@@ -2864,6 +2928,7 @@ const ChefAI=(()=>{
       if(f.dessert){if(!DESSERT.has(r.key))return null;s+=2}
       if(f.soup){if(!isSoup(r))return null;s+=2}
       if(favs.size){const fb=[...favs].map(idx).filter(i=>i>=0);if(fb.length)s+=fb.reduce((a,b)=>a+cos(V()[idx(r.key)],V()[b]),0)/fb.length}
+      if(typeof thumbUrl==='function'&&thumbUrl(r))s+=.6;if(r.src!=='wb')s+=.8;
       s+=Math.random()*.15;                                  // aynı soruda biraz çeşitlilik
       return {r,s};
     }).filter(Boolean).sort((a,b)=>b.s-a.s);
@@ -2892,19 +2957,20 @@ const ChefAI=(()=>{
     susam_yagi:["zeytinyağı + bir tutam kavrulmuş susam"],soya:["tuz + biraz et suyu (renk için biraz pekmez)"],
     et_suyu:["su + bir tutam tuz ve tereyağı","sebze suyu"],feslegen:["taze nane veya maydanoz"],antep_fistigi:["ceviz","fındık"],
     yufka:["milföy hamuru (tadı farklı olur)"],pul_biber:["toz kırmızı biber + bir tutam acı biber"],maya:["kabartma tozu (dokusu farklı olur)"],
-    kiyma:["ince doğranmış mantar (vejetaryen)","mercimek (vejetaryen)"],tavuk:["hindi göğsü","tofu (vejetaryen)"],karides:["tavuk","mantar"]
+    kiyma:["ince doğranmış mantar (vejetaryen)","mercimek (vejetaryen)"],tavuk:["hindi göğsü","tofu (vejetaryen)"],karides:["tavuk","mantar"],domates:["1 yemek kaşığı domates salçası + ½ bardak su (1 domates yerine)","konserve doğranmış domates","közlenmiş kırmızı biber (renk ve tat için)"],sogan:["soğan tozu (1 çay k. ≈ 1 küçük soğan)","pırasanın beyaz kısmı","arpacık soğan veya yeşil soğan"],sarimsak:["sarımsak tozu (¼ çay k. ≈ 1 diş)","taze soğanın yeşil kısmı"],limon:["sirke (yarı miktarda)","sumak (ekşilik için)","portakal suyu + birkaç damla sirke"],un:["nişasta (yarı miktarda)","irmik","tatlılarda yulaf veya badem unu"],seker:["bal (¾ oranında)","pekmez","esmer şeker"],makarna:["erişte","pirinç","bulgur"],pirinc:["bulgur","kinoa","arpa şehriye"],patates:["tatlı patates","kabak","havuç"],kimyon:["köri tozu (az miktarda)","kişniş tohumu + biraz kırmızı biber"],maydanoz:["dereotu","kişniş","taze soğan yeşili"],biber:["pul biber","kapya biber","kırmızı biber salçası"],nane:["taze nane yerine kuru nane (⅓ miktarında)","maydanoz"]
   };
   const SUBS_EN={tereyagi:["olive or sunflower oil (use ¾ the amount)","margarine","coconut oil for baking"],yumurta:["for baking, 1 tbsp flaxseed + 3 tbsp water (rest 5 min)","half a mashed banana (desserts)","3 tbsp yoghurt"],
     sut:["almond, oat or soy milk","yoghurt thinned with water"],krema:["strained yoghurt + a little milk","labneh","coconut cream"],mascarpone:["labneh + a little cream","cream cheese (a bit tangier)"],
     pastirma:["smoked turkey or beef ham"],peynir_sert:["well-aged hard cheese"],mozzarella:["mild melting cheese"],kisnis:["parsley + a little lime zest"],limon_otu:["lemon zest"],
     balik_sosu:["soy sauce + a pinch of salt","mashed anchovy + soy sauce"],demirhindi:["2 tbsp lemon juice + 1 tbsp pomegranate molasses"],mirin:["1 tbsp honey or sugar + 1 tbsp white vinegar"],
     dashi:["chicken stock + a piece of dried seaweed"],gochujang:["red pepper paste + honey + soy sauce + chilli flakes"],garam_masala:["cumin + ground coriander + cinnamon + clove"],safran:["turmeric (for colour)"],
-    tortilla:["lavash or flatbread"],kedi_dili:["sponge cake slices"],asma_yapragi:["blanched cabbage leaves"],sirke:["lemon juice"],nisasta:["flour (twice the amount)"],kiyma:["finely chopped mushrooms (vegetarian)","lentils (vegetarian)"],tavuk:["turkey breast","tofu (vegetarian)"]};
+    tortilla:["lavash or flatbread"],kedi_dili:["sponge cake slices"],asma_yapragi:["blanched cabbage leaves"],sirke:["lemon juice"],nisasta:["flour (twice the amount)"],kiyma:["finely chopped mushrooms (vegetarian)","lentils (vegetarian)"],tavuk:["turkey breast","tofu (vegetarian)"],domates:["1 tbsp tomato paste + ½ cup water (per tomato)","canned chopped tomatoes","roasted red pepper (for colour and taste)"],sogan:["onion powder (1 tsp ≈ 1 small onion)","white part of a leek","shallots or spring onions"],sarimsak:["garlic powder (¼ tsp ≈ 1 clove)","green part of spring onion"],limon:["vinegar (half the amount)","sumac (for sourness)","orange juice + a few drops of vinegar"],un:["starch (half the amount)","semolina","oat or almond flour in desserts"],seker:["honey (¾ amount)","molasses","brown sugar"],makarna:["noodles","rice","bulgur"],pirinc:["bulgur","quinoa","orzo"],patates:["sweet potato","pumpkin","carrot"],kimyon:["curry powder (a little)","coriander seeds + a pinch of chilli"],maydanoz:["dill","coriander","green of spring onion"],biber:["chilli flakes","roasted red pepper","pepper paste"],nane:["dried mint instead of fresh (⅓ amount)","parsley"]};
 
   /* ---------- Porsiyon hesaplama ---------- */
   const FR={"½":.5,"¼":.25,"¾":.75};
   function fmt(v){if(Math.abs(v-Math.round(v))<.05)return String(Math.round(v));const w=Math.floor(v),f=v-w;const near=[[.25,"¼"],[.5,"½"],[.75,"¾"]].find(([x])=>Math.abs(f-x)<.08);if(near)return (w?w+" ":"")+near[1];return (Math.round(v*10)/10).toString().replace(".",LANG==="en"?".":",")}
   function scaleLine(line,k){
+    if(window.DMListe&&/^\s*(?:(?:yaklaşık|about|~)\s*)?[\d½¼¾⅓⅔⅛]/i.test(line))return DMListe.scale(line,k);
     let done=false;
     let out=line.replace(/(tip\s*)?(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?/gi,(m,tip,a,b)=>{
       if(tip)return m;done=true;const x=parseFloat(a.replace(",","."))*k;
@@ -2978,7 +3044,7 @@ const ChefAI=(()=>{
       return en()?`Then let's be quick! ${link(r)} is ready in ${L(r,"time")}. Shall I walk you through it?`:`O zaman hızlı olalım! ${link(r)} ${L(r,"time")} içinde hazır. Adım adım anlatayım mı?`}
     if(/sikildim|canim sikkin|bored/.test(n)){const r=pick(RECIPES.filter(x=>x.legend));ctx.lastRecipe=r;ctx.offer={type:"story",r};chips([en()?"Yes, tell me":"Evet, anlat"]);
       return en()?`Let me cheer you up with a story: did you know ${link(r)} has a fascinating history? Want to hear it?`:`Seni bir hikâyeyle neşelendireyim: ${link(r)} yemeğinin ilginç bir geçmişi var. Dinlemek ister misin?`}
-    if(/iyi geceler|gorusuruz|hoscakal|bye|good ?night|see you/.test(n))return en()?`See you${nm()}! Happy cooking 🍲`:`Görüşürüz${nm()}! Mutfağın bereketli olsun 🍲`;
+    if(/iyi geceler|gorusuruz|hoscakal|hosca kal|gule gule|kendine iyi bak|bay bay|bye|good ?night|see you/.test(n))return en()?`See you${nm()}! Happy cooking 🍲`:`Görüşürüz${nm()}! Mutfağın bereketli olsun 🍲`;
     if(/tesekkur|sag ol|sagol|eyvallah|thanks|thank you/.test(n))return en()?`You're welcome${nm()}! Enjoy your meal 🍲`:`Rica ederim${nm()}! Afiyet olsun 🍲`;
     return null;
   }
@@ -2992,6 +3058,7 @@ const ChefAI=(()=>{
       +(last?(en()?"\n\nThat's the last step. Enjoy your meal! 🎉":"\n\nBu son adımdı. Afiyet olsun! 🎉"):"");
   }
   function startSteps(r){
+    if(!adimHazir(r)){adimYukle(r);ctx.offer={type:"steps",r};chips([T2("Evet, başlayalım","Yes, let's start")]);return T2(`${link(r)} tarifini getiriyorum. Hazır olunca **evet** yaz, başlayalım.`,`Fetching ${link(r)}. Type **yes** and we'll start.`)}
     ctx.stepRecipe=r;ctx.step=0;ctx.lastRecipe=r;ctx.offer=null;
     const ing=L(r,"ing");
     return (en()?`Let's make ${link(r)}! First, get these ready:\n`:`Hadi ${link(r)} yapalım! Önce şunları hazırla:\n`)+bullets(ing)+"\n\n"+stepText();
@@ -3136,7 +3203,7 @@ const ChefAI=(()=>{
     if(/\b(nedir|kimdir|ne demek|nerede|ne zaman|kac tane|who is|what is|where is|when)\b/.test(n))
       return en()?"I don't know that one; I'm a small AI that doesn't use the internet. 📚 You can teach me though: **learn: question => answer**":"Bunu bilmiyorum; ben internete bağlanmayan küçük bir yapay zekâyım. 📚 Ama bana öğretebilirsin: **öğren: soru => cevap**";
     if(n.endsWith("?")||/\bmi\b|\bmu\b|\bmisin\b|\bmusun\b/.test(n))return en()?pick(["Good question! I'm not sure. What do you think?","Hmm, I can't answer that one. Shall we talk about food instead? 🍲"]):pick(["Güzel soru! Emin değilim, sen ne düşünüyorsun?","Hmm, buna cevap veremiyorum. İstersen yemekten konuşalım mı? 🍲"]);
-    return en()?pick(["Interesting! Tell me more. 🙂","I see. How does that make you feel?","Really? And then what happened?"]):pick(["İlginç! Biraz daha anlatır mısın? 🙂","Anlıyorum. Bu sana nasıl hissettiriyor?","Öyle mi? Sonra ne oldu?","Hmm, bunu hiç düşünmemiştim. Devam et 🙂"]);
+    return freeReply(raw,n);
   }
 
   /* ---------- 6) DÜŞÜNME KATMANI: tarifi okuma + akıl yürütme ----------
@@ -3401,6 +3468,7 @@ const ChefAI=(()=>{
     const open=state.open&&RECIPES.find(x=>x.key===state.open);
     const ctxR=(ctx.extra&&ctx.extra.r)||ctx.lastRecipe||open||null;
     if(res.how==="named"&&ctxR&&res.r!==ctxR){
+      {const full=N(res.r.title).replace(/\(.*?\)/g,"").replace(/\s+/g," ").trim();if(full.length>=6&&(" "+N(text)+" ").includes(" "+full))return res.r}
       const tt=N(res.r.title+" "+(res.r.en&&res.r.en.title||""));
       const ids=findIngredients(text),words=ING.filter(g=>ids.includes(g.id)).flatMap(g=>g.words);
       const terms=[...(addon?addon.kw:[]),...words].map(N);
@@ -3430,7 +3498,8 @@ const ChefAI=(()=>{
   }
   function think(text,n){
     if(/^\s*(ogren|learn|unut|forget)\s*:/.test(n))return null;
-    const mentionedAddon=findAddon(n);
+    let mentionedAddon=findAddon(n);
+    if(mentionedAddon){const fr=findRecipe(text);if(fr){const tt=N(fr.title+" "+(fr.en&&fr.en.title||""));if((mentionedAddon.kw||[]).map(N).some(k=>k.length>2&&hasW(tt,k)))mentionedAddon=null}}
     const recipe=pickRef(text,n,mentionedAddon);
     // A) tarifi okuma soruları
     if(recipe){const rq=readQ(n,recipe,text);if(rq)return rq}
@@ -3450,9 +3519,834 @@ const ChefAI=(()=>{
     return null;
   }
   let qRaw="";
+
+  /* ---------- 7) AKILLI KATMAN: soru sorarak daraltma, kısıt hafızası, mutfak bilgisi, karşılaştırma ---------- */
+  const SPICY=r=>{const nd=(NEEDS[r.key]||[]).flat();return nd.some(x=>/aci_biber|pul_biber|gochujang|harissa|sriracha|jalapeno|aci_sos|cayenne|curry|kimchi|chili|chilli/.test(x))||/\b(chili|chilli|cayenne|jalape|sriracha|harissa|hot pepper|pul biber|aci biber|acili|spicy)\b/i.test(N(recLines(r).join(" | ")))};
+  const S0=()=>({time:null,people:null,ings:[],d:[],a:[],mild:false,kids:false,light:false,main:false,cat:null,country:null,easy:false,veg:false,dessert:false,soup:false,not:[],noDessert:false,noSoup:false,noCat:null,asked:0});
+  ctx.slots=S0();ctx.ask=null;
+  const ANYRX=/fark etmez|farketmez|farki yok|hepsi|herhangi|any|doesn'?t matter|no preference|whatever|surprise me|sasirt|bilmiyorum|bilmem/;
+  function parseC(text,n){
+    const c={},add=(k,v)=>{if(k==="d"||k==="a"||k==="not")c[k]=[...new Set([...(c[k]||[]),...v])];else c[k]=v};
+    const preA=[];const REDMEAT=["dana_eti","kiyma","kuzu","pastirma","sucuk","domuz"].filter(id=>PANTRY_BY[id]);
+    {const DGRX=/\b([a-z]+) degil(?: de)?\b/g;let dm;const rm=[];
+      while((dm=DGRX.exec(n))){const w=dm[1];rm.push(dm[0]);
+        if(/^(aci|acili)$/.test(w))add("mild",true);
+        else if(/^(tatli|tatlilar)$/.test(w))add("noDessert",true);
+        else if(/^(et|etli|kirmizi)$/.test(w))add("not",REDMEAT);
+        else if(/^(tavuk|tavuklu)$/.test(w))add("not",["tavuk"]);
+        else if(/^(balik|baliklı)$/.test(w))preA.push("balik");
+        else if(/^(corba|corbalar)$/.test(w))add("noSoup",true);
+        else if(/^(kahvaltilik|kahvalti)$/.test(w))add("noCat","egg");
+        else if(/^(makarna|makarnali)$/.test(w))add("noCat","pasta");
+        else{const ids=findIngredients(w);if(ids.length)add("not",ids)}}
+      rm.forEach(x=>{n=n.replace(x," ")})}
+    if(/\bvegan\b/.test(n))add("d",["vegan"]);
+    else if(/vejetaryen|etsiz|vegetarian|meatless|et yemiyorum/.test(n))add("veg",true);
+    if(/glutensiz|gluten[ -]?free|gluten yok|glutensiz|colyak|celiac/.test(n))add("d",["gf"]);
+    if(/sutsuz|sut urunsuz|laktozsuz|dairy[ -]?free|sut yok|sut urunu yok|lactose/.test(n))add("d",["df"]);
+    const A=[...preA];
+    if(/fistiksiz|yer fistigi (yok|olmasin|alerji)|peanut|fistik alerji/.test(n))A.push("yerfistigi");
+    if(/kuruyemissiz|cevizsiz|findiksiz|bademsiz|nut[ -]?free|tree nut|kuruyemis (yok|alerji|olmasin)/.test(n))A.push("kuruyemis");
+    if(/yumurtasiz|egg[ -]?free|yumurta (yok|alerji|olmasin)/.test(n))A.push("yumurta");
+    if(/soyasiz|soy[ -]?free|soya (yok|olmasin|alerji)/.test(n))A.push("soya");
+    if(/susamsiz|sesame/.test(n))A.push("susam");
+    if(/kabuklu (deniz )?(urun)?(ler)?(siz| yok| alerji)|shellfish|karides alerji/.test(n))A.push("kabuklu");
+    if(/baliksiz|fish[ -]?free|balik (yok|alerji|olmasin)/.test(n))A.push("balik");
+    const NEGRX=/((?:[a-z]+ )?[a-z]+) (?:olmayan|icermeyen|icermesin|olmasin|olmadan|haric|disinda)\b/g;
+    const NA=[["yumurta","a","yumurta"],["egg","a","yumurta"],["fistik","a","yerfistigi"],["peanut","a","yerfistigi"],["findik","a","kuruyemis"],["ceviz","a","kuruyemis"],["badem","a","kuruyemis"],["kuruyemis","a","kuruyemis"],["nuts","a","kuruyemis"],["soya","a","soya"],["soy","a","soya"],["susam","a","susam"],["sesame","a","susam"],["karides","a","kabuklu"],["kabuklu","a","kabuklu"],["shellfish","a","kabuklu"],["balik","a","balik"],["fish","a","balik"],["gluten","d","gf"],["sut","d","df"],["milk","d","df"],["dairy","d","df"],["laktoz","d","df"],["et","v","veg"],["meat","v","veg"]];
+    let nm;const negN=[];const NEGPRE=/\b(?:without|no|free of)\s+((?:[a-z]+ )?[a-z]+)/g;
+    const negAll=[];NEGRX.lastIndex=0;while((nm=NEGRX.exec(n)))negAll.push([nm[0],nm[1]]);NEGPRE.lastIndex=0;while((nm=NEGPRE.exec(n)))negAll.push([nm[0],nm[1].split(' ')[0]]);
+    {const SZ=/\b([a-z]{4,})(?:siz|suz)\b/g;let zm;while((zm=SZ.exec(n))){if(/^(aci|tuz|yag|seker|sorun|hesap|isim|amac|sinir)$/.test(zm[1]))continue;negAll.push([zm[0],zm[1]])}}
+    for(const [whole,grp] of negAll){nm=[whole,grp];const ws=nm[1].split(" ");
+      for(const w of [ws[ws.length-1],ws.join(" ")]){const hit=NA.find(x=>w===x[0]||(x[0].length>=4&&w.startsWith(x[0])));
+        if(hit){if(hit[1]==="a")A.push(hit[2]);else if(hit[1]==="d")add("d",[hit[2]]);else add("veg",true);negN.push(nm[0]);break}
+        const ids=findIngredients(w);if(ids.length){add("not",ids);negN.push(nm[0]);break}}}
+    if(A.length)add("a",A);
+    if(/acisiz|aci olmasin|acili olmasin|acisi az|not spicy|no spice|mild|cocuk|kids?|child|bebek|toddler/.test(n))add("mild",true);
+    if(/cocug|cocuk|kids?|child|bebek|toddler/.test(n))add("kids",true);
+    if(/hafif|diyet|az kalorili|dusuk kalori|light|low.?cal|saglikli|healthy|kilo/.test(n))add("light",true);
+    if(/ana yemek|aksam yemegi|ogle yemegi|main (dish|course)|dinner|lunch|doyurucu|hearty/.test(n))add("main",true);
+    if(/tatli|dessert|sweet|tatlimsi/.test(n))add("dessert",true);
+    if(/corba|soup/.test(n))add("soup",true);
+    const cats=[[/salata|salad/,"salad"],[/makarna|pasta|spagetti|spaghetti/,"pasta"],[/pilav|rice dish|pirinc yemegi/,"rice"],[/kahvalti|breakfast|brunch|yumurtali/,"egg"],[/hamur isi|borek|pogaca|bread|pastry/,"bread"],[/balik|fish|seafood|deniz urun/,"fish"],[/baklagil|nohut|fasulye|mercimek yemegi|legume/,"legume"],[/sebze yemegi|vegetable dish/,"veg"]];
+    for(const [rx,k] of cats)if(rx.test(n)){add("cat",k);break}
+    if(/\b(tuzlu|salty|savou?ry)\b/.test(n))add("noDessert",true);
+    if(/atistirmalik|snack|abur cubur|meze/.test(n)){add("noSoup",true);if(!c.time)c.time=20}
+    if(/kolay|basit|easy|simple|beginner|acemi/.test(n))add("easy",true);
+    let t=findMinutes(text);const nn=n;
+    if(/yarim saat|half an? hour|30 dk/.test(nn))t=30;else if(/(bir|1) saat\b|an hour|1 ?h\b|60 ?dk/.test(nn))t=60;else if(/(iki|2) saat|2 hours/.test(nn))t=120;
+    if(t)add("time",t);
+    let nIng=n;negN.forEach(x=>{nIng=nIng.replace(x," ")});
+    const co=findCountry(text);if(co)add("country",co);
+    if(co&&COUNTRY_WORDS[co])nIng=nIng.replace(new RegExp("\\b("+COUNTRY_WORDS[co].map(w=>w.trim()).join("|")+")[a-z]{0,6}\\b","g")," ");
+    const ings=ANYRX.test(n)?[]:findIngredients(nIng);if(ings.length)add("ings",ings);
+    const pe=findPeople(text);if(pe)add("people",pe);
+    return c;
+  }
+  const cKeys=c=>Object.keys(c).filter(k=>!["people"].includes(k)&&!(Array.isArray(c[k])&&!c[k].length)&&c[k]!==false&&c[k]!==null&&c[k]!==undefined);
+  function mergeSlots(c){const S=ctx.slots;
+    if(c.noDessert){S.dessert=false}if(c.dessert){S.noDessert=false}if(c.soup){S.noSoup=false}
+    for(const k of cKeys(c)){if(Array.isArray(c[k]))S[k]=[...new Set([...(S[k]||[]),...c[k]])];else S[k]=c[k]}
+    if(c.people)S.people=c.people;return S}
+  function slotsToF(S,drop){
+    const f={ings:S.ings.slice(),country:S.country,minutes:S.time,easy:S.easy,veg:S.veg,drink:false,dessert:S.dessert,soup:S.soup,d:S.d.slice(),a:S.a.slice(),not:(S.not||[]).slice(),noDessert:S.noDessert,noSoup:S.noSoup,noCat:S.noCat,mild:S.mild,kids:S.kids,light:S.light,main:S.main,cat:S.cat};
+    (drop||[]).forEach(k=>{if(k==="time")f.minutes=null;else if(k==="easy")f.easy=false;else if(k==="light")f.light=false;else if(k==="country")f.country=null;else if(k==="kids")f.kids=false;else if(k==="cat")f.cat=null;else if(k==="main")f.main=false;else if(k==="dessert")f.dessert=false;else if(k==="soup")f.soup=false});
+    return f}
+  const hasDiet=S=>S.d.length||S.a.length||S.veg;
+  function answerFromSlots(S,intro){
+    ctx.shown=new Set();
+    const tries=[[],["kids"],["time"],["time","easy"],["time","easy","light"],["time","easy","light","kids","cat","main"],["time","easy","light","kids","cat","main","country"],["time","easy","light","kids","cat","main","country","dessert","soup"]];
+    for(let i=0;i<tries.length;i++){
+      const f=slotsToF(S,tries[i]);
+      if(!recommendAll(f).length)continue;
+      const dropped=tries[i].filter(k=>({time:S.time,easy:S.easy,light:S.light,kids:S.kids,cat:S.cat,main:S.main,country:S.country,dessert:S.dessert,soup:S.soup})[k]);
+      let note="";
+      if(dropped.length){const nm2={time:en()?"the time limit":"süre sınırını",easy:en()?"the 'easy' condition":"'kolay' şartını",light:en()?"the 'light' condition":"'hafif' şartını",kids:en()?"the kid-friendly filter":"çocuk filtresini",cat:en()?"the dish type":"yemek türünü",main:en()?"the main-dish condition":"ana yemek şartını",country:en()?"the cuisine":"mutfak şartını",dessert:en()?"the dessert condition":"tatlı şartını",soup:en()?"the soup condition":"çorba şartını"};
+        note=(en()?`I found nothing matching everything, so I relaxed ${dropped.map(k=>nm2[k]).join(", ")} (your diet and allergy choices are never relaxed):\n`:`Hepsine uyan bir şey bulamadım; ${dropped.map(k=>nm2[k]).join(", ")} esnettim (diyet ve alerji seçimlerini asla esnetmem):\n`)}
+      let out=(intro?intro+"\n\n":"")+note+recommendReply(f,false);
+      if(S.people)out+=(en()?`\n\n👥 For ${S.people} people, just say "make the first one for ${S.people}" and I'll scale the amounts.`:`\n\n👥 ${S.people} kişi için "ilkini ${S.people} kişilik yap" dersen miktarları uyarlarım.`);
+      if(hasDiet(S)||S.mild||S.light)out+=en()?"\n⚠️ Based on ingredient lists; always check labels if you have a serious allergy.":"\n⚠️ Malzeme listelerine göre eleniyor; ciddi alerjin varsa etiketleri yine de kontrol et.";
+      const refine=[];if(!S.time)refine.push(en()?"Faster":"Daha hızlı");if(!S.light)refine.push(en()?"Lighter":"Daha hafif");if(!S.mild)refine.push(en()?"Not spicy":"Acısız olsun");if(!S.d.includes("vegan")&&!S.veg)refine.push(en()?"Vegetarian":"Vejetaryen");
+      chips([en()?"Show me how to make the first":"İlkini nasıl yaparım?",en()?"Something else":"Başka öner",...refine.slice(0,2)]);
+      return out}
+    chips([en()?"Start over":"Baştan başlayalım"]);
+    ctx.slots=S0();
+    return en()?"I couldn't find anything that fits those diet/allergy choices together. Want to loosen one of them, or start over?":"Bu diyet/alerji tercihlerine birlikte uyan bir tarif bulamadım. Birini gevşetelim mi, yoksa baştan mı başlayalım?"}
+  function askNext(S,lead){
+    S.asked++;const lines=[];
+    if(S.time===null&&!S.skipTime){ctx.ask="time";chips(en()?["15 min","30 min","1 hour","Doesn't matter"]:["15 dk","30 dk","1 saat","Fark etmez"]);
+      return (lead?lead+"\n\n":"")+(en()?"How much time do you have for cooking?":"Yemek için ne kadar vaktin var?")}
+    ctx.ask="kind";chips(en()?["Soup","Main dish","Dessert","Vegetarian","With what I have","Surprise me"]:["Çorba","Ana yemek","Tatlı","Vejetaryen","Elimdekilerle","Sürpriz yap"]);
+    return (lead?lead+"\n\n":"")+(en()?"What are you in the mood for? (a type, a cuisine, or tell me what you have)":"Ne canın çekiyor? (bir tür, bir mutfak ya da elindeki malzemeler)")}
+  const HUNGRY=/^(acikt|acim|karnim (cok )?ac|aciktim|ne (yapsam|pisirsem|yesem|yapayim|hazirlasam|yiyelim|yapalim|pisirelim)|yemek yapmak istiyorum|bir seyler? (yapmak|pisirmek|yemek) (istiyorum)?|canim (bir sey|bir seyler|yemek|tatli|corba)|bi(r)? sey oner|bir sey oner|yemek oner|yemek icin fikir|i'?m hungry|im hungry|i am hungry|what (should|can|shall) i (cook|make|eat)|what to (cook|make|eat)|suggest (a |some )?(dish|meal|food)|dinner ideas?|(ogle|aksam) yemegi|kahvaltida ne|ne yiyelim|bu aksam ne|misafir)/;
+  /* ---- mutfak bilgisi ---- */
+  const KB=[
+   [[["pilav","pirinc","rice"],["lapa","yapis","tane tane","dagil","sticky","mushy","gummy","clump"]],
+    "🍚 Pilavın tane tane olması için:\n- Pirinci ılık tuzlu suda 20–30 dk beklet.\n- Suyu berraklaşana kadar yıkayıp nişastasını at.\n- Önce yağda 2–3 dk kavur.\n- Oran: 1 bardak pirinç : 1,5 bardak sıcak su.\n- Pişince kapağı açma; 10 dk demlendir (kapağın altına peçete koy).",
+    "🍚 For fluffy, separate grains:\n- Soak the rice in warm salted water for 20–30 min.\n- Rinse until the water runs clear to remove starch.\n- Toast it in oil for 2–3 min.\n- Ratio: 1 cup rice : 1.5 cups hot water.\n- Don't lift the lid when done; rest 10 min (a towel under the lid helps)."],
+   [[["makarna","pasta","spagetti","spaghetti"],["kac dakika","ne kadar","sure","how long","minute","hasla","boil"]],
+    "🍝 Makarna genelde 8–11 dk haşlanır; paketin süresinden 1 dk erken alırsan al dente olur. Bol kaynar suya (100 g makarna ≈ 1 litre, litre başına ~10 g tuz) at, yağ koyma, bitirmeden bir kepçe suyunu ayır — sosu bağlamaya yarar.",
+    "🍝 Pasta usually takes 8–11 min; take it 1 min before the packet time for al dente. Use plenty of boiling water (100 g pasta ≈ 1 litre, ~10 g salt per litre), no oil, and save a ladle of pasta water to bind the sauce."],
+   [[["yumurta","egg"],["hasla","boil","kac dakika","how long"]],
+    "🥚 Kaynayan suya koy: 6 dk → akışkan sarı, 8 dk → kıvamlı yumuşak, 10–12 dk → tam katı. Hemen buzlu suya alırsan kabuğu kolay soyulur.",
+    "🥚 Lower into boiling water: 6 min → runny yolk, 8 min → soft-set, 10–12 min → fully set. Cool in ice water so the shell peels easily."],
+   [[["tuz","salt"],["fazla","cok","kacti","oversalt","too much","salty","tuzlu oldu"]],
+    "🧂 Yemek fazla tuzlu olduysa: su/et suyu ekleyip hacmi artır, bir patates doğrayıp ekle (tuzu çeker, sonra çıkar), birkaç damla limon veya bir kaşık yoğurt/domates dengeler. Kuru yemeklerde yanına yavan pilav veya ekmek ver.",
+    "🧂 If it's too salty: add water or stock to dilute, drop in a chopped potato (remove later), balance with a little lemon, yoghurt or tomato, and serve with plain rice or bread."],
+   [[["sogan","onion"],["agla","gozum","cry","tears","yakiyor"]],
+    "🧅 Soğanı doğramadan önce 15 dk buzdolabında (ya da 10 dk dondurucuda) soğut, keskin bıçak kullan, kök kısmını en son kes. Gözün yanıyorsa ağzında bir parça ekmek tutmak da işe yarar derler.",
+    "🧅 Chill the onion for 15 min in the fridge (or 10 in the freezer), use a very sharp knife and cut the root end last."],
+   [[["yogurt","yoghurt"],["kes","curdle","ayril","split","kesil"]],
+    "🥛 Yoğurt kesilmesin diye: yemeğe katmadan önce 1 yk nişasta (ya da yumurta sarısı) ile çırp, tek yönde karıştır, kaynarken değil ateşi kısınca ekle, tam yağlı yoğurt kullan. Ayranlı/yoğurtlu çorbalarda yoğurdu önce sıcak sudan birkaç kaşıkla ısıt (temperleme).",
+    "🥛 To stop yoghurt splitting: whisk 1 tbsp starch (or an egg yolk) into it, stir in one direction, add it off the boil on low heat and use full-fat yoghurt. Temper it with a few spoonfuls of the hot liquid first."],
+   [[["et","meat","dana","kuzu","beef","lamb","kavurma"],["sert","yumusa","tough","tender","lastik","pismiyor"]],
+    "🥩 Et yumuşamıyorsa: kısık ateşte ve kapalı kapakla daha uzun pişir (kuşbaşı 60–90 dk), sıvı yağ yerine sıvıda pişir, biraz asit (domates, limon, sirke) yumuşatır, tuzu sonda at. Çiğ ette kesim yönü ve dinlendirmek de önemlidir.",
+    "🥩 For tough meat: cook longer, low and covered (cubes 60–90 min), braise in liquid, add a little acid (tomato, lemon, vinegar), and salt towards the end."],
+   [[["et","steak","biftek","tavuk","meat"],["dinlendir","rest","dinlen"]],
+    "🥩 Pişen eti 5–10 dk folyo altında dinlendir; suyu dağılır, kesince akmaz ve daha yumuşak olur.",
+    "🥩 Rest cooked meat 5–10 min under foil; the juices redistribute so it stays tender."],
+   [[["mercimek","nohut","fasulye","bean","lentil","chickpea","baklagil"],["islat","soak","kac saat","overnight"]],
+    "🫘 Kırmızı ve yeşil mercimek ıslatma gerektirmez. Nohut ve kuru fasulyeyi 8–12 saat ıslat, ıslatma suyunu at; tuzu pişirme sonuna bırak. Bir tutam karbonat pişmeyi hızlandırır.",
+    "🫘 Red and green lentils need no soaking. Soak chickpeas and dried beans 8–12 h, discard the water, salt at the end; a pinch of baking soda speeds cooking."],
+   [[["yag","oil","kizart","fry","fritoz"],["derece","sicak","temperature","hot","hazir","hazir mi"]],
+    "🍟 Derin kızartma için yağ 170–180 °C olmalı. Termometre yoksa içine bir ekmek parçası at: 30 sn'de altın renge dönüyorsa hazırdır. Çok soğuksa yağ çeker, çok sıcaksa dışı yanar içi çiğ kalır.",
+    "🍟 Deep-frying oil should be 170–180 °C. Without a thermometer drop in a bread cube: golden in ~30 s means it's ready. Too cold = greasy, too hot = burnt outside, raw inside."],
+   [[["hamur","maya","dough","yeast","ekmek"],["kabar","mayala","rise","proof","kabarmiyor"]],
+    "🍞 Hamur kabarmıyorsa: maya taze mi? Su ılık olmalı (35–40 °C; sıcak mayayı öldürür), bir tutam şeker mayayı uyandırır, tuz doğrudan mayaya değmesin, hamuru ılık ve rüzgârsız yerde 1–1,5 saat dinlendir.",
+    "🍞 If dough won't rise: check the yeast is fresh, water should be lukewarm (35–40 °C; hot kills yeast), a pinch of sugar helps, keep salt off the yeast, and rest the dough somewhere warm for 1–1.5 h."],
+   [[["bulgur"],["oran","kac","bardak","ratio","water","su"]],
+    "🌾 Pilavlık bulgur: 1 bardak bulgura 1,5–2 bardak sıcak su; kısık ateşte 12–15 dk pişir, 10 dk demle.",
+    "🌾 Pilaf bulgur: 1 cup bulgur to 1.5–2 cups hot water; simmer 12–15 min, rest 10 min."],
+   [[["pirinc","rice","basmati"],["oran","kac su","bardak","ratio","kac bardak","how much water"]],
+    "🍚 Türk pilavı (baldo/osmancık): 1 bardak pirinç : 1,5 bardak sıcak su. Basmati/jasmin: 1 : 1,5. Esmer pirinç: 1 : 2–2,5 ve daha uzun (35–40 dk).",
+    "🍚 Turkish-style pilaf rice: 1 cup rice : 1.5 cups hot water. Basmati/jasmine: 1 : 1.5. Brown rice: 1 : 2–2.5 and longer (35–40 min)."],
+   [[["corba","soup","sos","sauce"],["kivam","koyu","sulu","thick","thin","kivamli","koyulas","incelt"]],
+    "🥣 Koyulaştırmak için: 1 yk un/nişastayı soğuk suyla açıp ekle, birkaç kaşık pirinç/patates ezip kat ya da bir kısmını blenderdan geçir. İnceltmek için sıcak su veya et suyu ekle, tuzu yeniden ayarla.",
+    "🥣 To thicken: stir in 1 tbsp flour/starch mixed with cold water, mash some rice/potato in, or blend part of it. To thin, add hot water or stock and re-season."],
+   [[["tereyag","butter","sarimsak","garlic"],["yan","burn","kahve","yanmasin","aci"]],
+    "🧈 Tereyağı ve sarımsak çabuk yanar: ateşi kıs, tereyağına biraz sıvı yağ karıştır, sarımsağı en son ekleyip 30 sn çevir. Yanık sarımsak acı olur, baştan başlamak en iyisi.",
+    "🧈 Butter and garlic burn fast: lower the heat, mix a little oil into the butter, add garlic last and stir for 30 s. Burnt garlic turns bitter — start over."],
+   [[["firin","oven"],["derece","sicaklik","temperature","gaz","gas","fan","kac derece"]],
+    "🔥 Fırın rehberi: 150 °C yavaş pişirme, 180 °C orta (kek, tavuk, kurabiye), 200–220 °C sıcak (börek, sebze kavurma), 230–250 °C pizza/ekmek. Turbo (fanlı) fırında tarifin derecesinden ~20 °C düş.",
+    "🔥 Oven guide: 150 °C slow cooking, 180 °C medium (cakes, chicken, cookies), 200–220 °C hot (börek, roasted veg), 230–250 °C pizza/bread. With a fan oven reduce by ~20 °C."],
+   [[["saklan","store","dolap","fridge","buzluk","freez","kac gun","how long keep","bozulur","last","leftover","artan"],["yemek","pisen","cooked","pilav","et","tavuk","corba","soup","rice","leftover","artan"]],
+    "🧊 Pişmiş yemek buzdolabında 3–4 gün, derin dondurucuda 2–3 ay saklanır. Pilavı hızla soğutup 1 gün içinde tüket. Çiğ tavuk/kıyma 1–2 gün. Yemeği tek seferde, iyice kızana kadar ısıt.",
+    "🧊 Cooked food keeps 3–4 days in the fridge, 2–3 months frozen. Cool rice fast and eat within a day; raw chicken/mince 1–2 days. Reheat once, until piping hot."],
+   [[["kek","cake","pandispanya","sponge"],["in","cokt","sink","collapse","kabarm","rise","pismiyor","kuru","dry","cokuyor"]],
+    "🍰 Kek inmesin diye: fırını ilk 20–25 dk açma, kabartma tozu taze olsun, malzemeler oda sıcaklığında olsun, hamuru fazla çırpma, fırın ısısı doğru olsun (iç kısmı pişmeden dışı kızarıyorsa derece fazladır).",
+    "🍰 To stop a cake sinking: don't open the oven for the first 20–25 min, use fresh baking powder, room-temperature ingredients, don't overmix, and check your oven temperature."],
+   [[["brokoli","fasulye","ispanak","sebze","vegetable","broccoli","bean","spinach"],["renk","soluk","color","yesil","green","sararir","kararir"]],
+    "🥦 Yeşil sebzeler rengini kaybetmesin: kısa süre (1–3 dk) bol kaynar tuzlu suda haşla, hemen buzlu suya al; sirke/limonu pişirme sonuna bırak, kapağı açık tut.",
+    "🥦 To keep greens bright: blanch 1–3 min in well-salted boiling water, shock in ice water, add lemon/vinegar at the end and cook uncovered."],
+   [[["patates","potato","fries","kizartma","cips"],["citir","crispy","crunch","crisp"]],
+    "🥔 Çıtır patates: doğrayıp 30 dk soğuk suda beklet (nişasta çıkar), iyice kurula, iki kez kızart (önce ~150 °C, sonra ~190 °C). Fırında yapıyorsan az yağ ve çok sıcak (220 °C) fırın şart.",
+    "🥔 Crispy potatoes: soak cut pieces 30 min in cold water, dry thoroughly, fry twice (~150 °C, then ~190 °C). In the oven use little oil and a hot (220 °C) oven."],
+   [[["balik","fish"],["koku","smell","kokma","kokusu"]],
+    "🐟 Balık kokusu için: taze balık seç, pişirmeden önce limonlu/sirkeli suda 10 dk beklet, tavada az yağda yüksek ateşte pişir; elini paslanmaz çelik ve limonla ov.",
+    "🐟 For fishy smells: buy very fresh fish, soak 10 min in lemon/vinegar water, sear on high heat, and rub hands with lemon and stainless steel."],
+   [[["donmus","dondurulmus","buzluk","frozen","et","tavuk","chicken","meat"],["coz","thaw","defrost","cozdur"]],
+    "🧊 Donmuş eti en güvenlisi buzdolabında bir gece çözdürmektir. Acele varsa torbada soğuk suya batır (kilo başına ~30 dk, suyu değiştir) ya da mikrodalgada çöz ve hemen pişir. Oda sıcaklığında çözdürme.",
+    "🧊 Safest: thaw frozen meat overnight in the fridge. In a hurry, seal it and submerge in cold water (~30 min per kg, change the water) or microwave and cook immediately. Never thaw at room temperature."],
+   [[["tavuk","chicken"],["pismis","pisti","pisip","hazir","done","cooked","pink","kirmizi","pembe","anlarim"]],
+    "🍗 Tavuk pişti mi? En kalın yerin iç sıcaklığı 74 °C olmalı; but-baget kemiğin yanı kesilince suyu berrak akmalı, pembelik olmamalı.",
+    "🍗 Chicken is done at 74 °C in the thickest part; juices run clear at the bone and there is no pink."],
+   [[["karbonat","kabartma","baking soda","baking powder","bicarbonate"],["fark","difference","yerine","instead"]],
+    "⚗️ Karbonat bazik bir maddedir, çalışması için asit ister (yoğurt, limon, pekmez). Kabartma tozu ise karbonat + asit içeren hazır karışımdır. Birbirinin yerine kullanırken oran: 1 çay kaşığı kabartma tozu ≈ ¼ çay kaşığı karbonat + asit.",
+    "⚗️ Baking soda is a base and needs an acid (yoghurt, lemon, molasses). Baking powder already contains soda plus acid. Roughly 1 tsp baking powder ≈ ¼ tsp baking soda + an acid."],
+   [[["aci","spicy","chili","biber","hot"],["fazla","cok","too","azalt","reduce","kurtar","dengele"]],
+    "🌶️ Yemek fazla acı olduysa: süt ürünü (yoğurt, krema), biraz şeker/bal, limon, patates ya da ekstra sebze ile dengele, hacmi artırıp tekrar tuzla.",
+    "🌶️ Too spicy? Balance with dairy (yoghurt, cream), a little sugar/honey, lemon, potato or more vegetables, then dilute and re-season."],
+   [[["turk kahvesi","kahve","coffee"],["kopuk","foam","crema"]],
+    "☕ Türk kahvesinde köpük için: soğuk su, kısık ateş, kahve ve şekeri baştan koy, karıştırdıktan sonra bir daha karıştırma; köpük kabarıp kenara gelince kaynamadan al.",
+    "☕ For Turkish coffee foam: cold water, low heat, add coffee and sugar at the start, stir once, then don't touch it; take it off just before it boils over."],
+   [[["cay","tea"],["demle","brew","kac dakika","how long","nasil"]],
+    "🍵 Çay: suyu kaynat, demliğe koy, kısık ateşte 15–20 dk demle; açık içilecekse 10 dk. Su kaynarken yeni çay ekleme.",
+    "🍵 Tea: boil water, add to the pot, steep on low heat 15–20 min (10 for a lighter cup)."],
+   [[["makarna","pasta","pilav","rice"],["yapis","yapisiyor","stick","clump","topak"]],
+    "🍝 Yapışmaması için bol suda, kaynarken ara ara karıştırarak pişir. Makarnayı süzünce hemen sosla karıştır; pilavı ise yıkayıp nişastasını aldıktan sonra yağda kavur.",
+    "🍝 To avoid sticking: boil in plenty of water and stir now and then; sauce the pasta right after draining. For rice, rinse off starch and toast it in oil first."]
+  ];
+  function kbAnswer(n){let best=null,sc=0;
+    for(const [groups,tr,e] of KB){let ok=true,s=0;for(const g of groups){const h=g.filter(w=>hasW(n,w)).length;if(!h){ok=false;break}s+=h}
+      if(ok&&s>sc){sc=s;best=[tr,e]}}
+    return best}
+  /* ---- iki tarifi karşılaştır ---- */
+  function findTwo(text){
+    const n=N(text),parts=n.split(/\b(?:ile|ve|vs|versus|and|or|mi|mu|mı|mü|yoksa|arasindaki|arasinda|ya da|veya|between|from|farki|fark|difference)\b/).map(x=>x.trim()).filter(x=>x.length>2);
+    const out=[];for(const p of parts){const r=findRecipe(p)||fuzzyRecipe(p);if(r&&!out.includes(r))out.push(r)}
+    return out}
+  function compareReply(a,b){
+    const row=(lbl,x,y)=>`- **${lbl}:** ${x} | ${y}`;
+    const ingN=r=>(NEEDS[r.key]||[]).slice(0,5).map(q=>PN(PANTRY_BY[Array.isArray(q)?q[0]:q])).join(", ")||"—";
+    ctx.lastList=[a,b];ctx.lastRecipe=a;ctx.offer={type:"steps",r:a};
+    chips([en()?"How do I make the first?":"İlkini nasıl yaparım?",en()?"How do I make the second?":"İkincisini nasıl yaparım?",en()?"Which is easier?":"Hangisi daha kolay?"]);
+    const easierN=(r=>({Kolay:1,Orta:2,Zor:3})[r.level]||2);
+    const verdict=en()?`\n\nIn short: ${easierN(a)<easierN(b)?"the first":easierN(a)>easierN(b)?"the second":"neither"} is easier${a.mins!==b.mins?`, and the ${a.mins<b.mins?"first":"second"} is quicker`:""}.`:`\n\nKısaca: ${easierN(a)<easierN(b)?"ilki":easierN(a)>easierN(b)?"ikincisi":"ikisi de aynı zorlukta"}${easierN(a)!==easierN(b)?" daha kolay":""}${a.mins!==b.mins?`, ${a.mins<b.mins?"ilki":"ikincisi"} daha hızlı`:""}.`;
+    return (en()?"Here's a side-by-side look:":"Yan yana bakalım:")+`\n${link(a)}  vs  ${link(b)}\n`+[
+      row(en()?"Cuisine":"Mutfak",CN(a.country),CN(b.country)),row(en()?"Time":"Süre",L(a,"time"),L(b,"time")),row(en()?"Difficulty":"Zorluk",LV(a.level),LV(b.level)),
+      row(en()?"Calories":"Kalori",a.kcal?"≈"+a.kcal:"—",b.kcal?"≈"+b.kcal:"—"),row(en()?"Key ingredients":"Ana malzemeler",ingN(a),ingN(b))].join("\n")+verdict}
+  function askWhat(n){
+    chips(en()?["Suggest a dish","What can I cook with what I have?","I have a cooking question","What can you do?"]:["Yemek öner","Elimdekilerle ne yapabilirim?","Bir mutfak sorusu soracağım","Neler yapabilirsin?"]);
+    return en()?"I didn't quite get that 🙈 Could you tell me which of these you mean?\n- find a dish to cook\n- a recipe from the ingredients you have\n- a cooking question (times, ratios, fixing a dish)\n- details about a specific recipe\nOr just rephrase it in a few words and I'll try again!":"Bunu tam anlayamadım 🙈 Şunlardan hangisini kastediyorsun?\n- Pişirecek bir yemek bulmak\n- Elindeki malzemelerle tarif\n- Bir mutfak sorusu (süre, oran, yemeği kurtarma)\n- Belirli bir tarif hakkında bilgi\nİstersen birkaç kelimeyle yeniden anlat, tekrar deneyeyim!"}
+  const baseS=r=>+((String(r.serves||"").match(/(\d+)/)||[])[1]||0);
+  const servTxt=(r,e)=>{const m=(String(r.serves||"").match(/(\d+)/)||[])[1];return m?(e?m+" people":m+" kişilik"):(e?"an unspecified number of servings":"porsiyon sayısı belirtilmemiş")};
+  function factQ(text,n){
+    const named=findRecipe(text)||fuzzyRecipe(text);
+    const pron=!named&&ctx.lastRecipe&&/\b(bu|bunu|bunun|buna|o|onun|this|it|its)\b/.test(n);
+    const r=named||(pron?ctx.lastRecipe:null);if(!r)return null;
+    const E=en(),T=(a,b)=>E?b:a;
+    const done=(msg,chipsArr)=>{ctx.lastRecipe=r;ctx.offer={type:"steps",r};chips(chipsArr||[T("Nasıl yapılır?","How do I make it?"),T("Benzer tarifler","Similar dishes")]);return msg};
+    // püf noktası / ipucu / lezzetli
+    if(/puf nokta|ipucu|ipuclari|tuyo|dikkat et|lezzetli|daha guzel|puf|hata|tip\b|tips\b|secret|how to make it (better|tastier)|watch out/.test(n)){
+      const tip=L(r,"tip");
+      if(tip)return done(`${link(r)} ${T("için ipucu","tip")}:\n${tip}`,[T("Pişirmeye başla","Start cooking"),T("Hikâyesi ne?","Its story?")]);
+    }
+    // tarifte şu malzeme var mı / ne kadar / konur mu
+    if(/konur mu|konmali|konulur|var mi|eklenir|koysam|katsam|atilir|kullanilir|kac (tane|adet|yumurta|diş|dis|su bardagi|kasik)|ne kadar (konur|kullan|lazim)|how (many|much)|can i (add|put|use)|does it (have|include|need)|is there/.test(n)){
+      const ids=findIngredients(text),gs=ING.filter(g=>ids.includes(g.id));
+      if(gs.length){
+        const il=(L(r,"ing")||[]);
+        const hits=il.filter(l=>gs.some(g=>g.words.some(w=>N(l).includes(w))));
+        const nm0=gs.map(g=>PN(PANTRY_BY[g.id])||g.words[0]).join(", ");
+        if(hits.length)return done(`${link(r)}: **${T("Evet, tarifte var:","Yes, it's in the recipe:")}**\n${bullets(hits.slice(0,4))}`);
+        return done(`${link(r)}: **${nm0}** ${T("tarifte yazmıyor.","isn't in the written recipe.")} ${T("Eklemek istersen küçük miktarla başlayıp tadına bakmanı öneririm; hangi adımda ve ne kadar ekleyeceğini de anlatabilirim.","If you'd like to add it, start with a small amount and taste; I can tell you at which step and how much.")}`,[T("Nasıl yapılır?","How do I make it?"),T("Alternatif malzeme?","Substitutes?")]);
+      }
+    }
+    // hangi öğüne uygun
+    if(/kahvalti|aksam yemegi|ogle|ana yemek|ara sicak|tatli mi|corba mi|breakfast|dinner|lunch|main course|dessert/.test(n)&&/uygun|mi\b|mu\b|mı\b|olur mu|is it|suitable|good for/.test(n)){
+      const cs=catsOf(r),kc=r.kcal;
+      const kind=DESSERT.has(r.key)?T("bir tatlı","a dessert"):isSoup(r)?T("bir çorba","a soup"):cs.includes("egg")?T("kahvaltılık/yumurtalı bir yemek","a breakfast-style egg dish"):T("bir ana/yan yemek","a main or side dish");
+      return done(`${link(r)} ${T("benim defterimde","in my book is")} **${kind}**${r.wbCourse?` (${esc(String(r.wbCourse))})`:""}. ${T(`Süresi ${r.time||r.mins+" dk"}, zorluğu ${r.level}; öğüne uyup uymadığına buna göre karar verebilirsin.`,`It takes ${r.time||r.mins+" min"} and is rated ${r.level}; judge by that whether it fits your meal.`)}`);
+    }
+    // içine ne konur / neyden yapılır
+    if(/icine ne|icinde ne|neyden yapilir|neler konur|ne konur|what('s| is) in|what goes in|made of|made from|ingredients? of/.test(n)){
+      const ing=L(r,"ing")||[];
+      if(ing.length)return done(`${link(r)} ${T("malzemeleri","ingredients")}:\n${bullets(ing.slice(0,12))}`+(ing.length>12?`\n${T("… ve devamı tarif sayfasında.","… and more on the recipe page.")}`:""),[T("Pişirmeye başla","Start cooking"),T("Alternatif malzeme?","Substitutes?")]);
+    }
+    // alerjen
+    if(/alerjen|allergen|alerji|allerg|hangi alerjen|what allergen/.test(n)&&!/yerine|alternatif|substitut/.test(n)){
+      const ids=(r.diet&&r.diet.a)||[];
+      const txt=recText(r),extra=[];
+      if(/\b(un|flour|makarna|pasta|ekmek|bread|bulgur|irmik|semolina|yufka|noodle|erişte|eriste)\b/.test(N(txt))&&!ids.includes("gluten"))extra.push("gluten");
+      const all=[...new Set([...ids,...extra])];
+      const lab=all.map(k=>ALG[k]?`${ALG[k][0]} ${E?ALG[k][2]:ALG[k][1]}`:null).filter(Boolean);
+      return done(`${link(r)}: `+(lab.length?`**${T("içerebileceği alerjenler","possible allergens")}**\n${bullets(lab)}`:`**${T("Belirgin bir alerjen görünmüyor.","No obvious allergen found.")}**`)+`\n${T("Malzeme listesine göre tahmin ediyorum; ciddi alerjin varsa ürün etiketlerini yine de kontrol et.","This is based on the ingredient list; if your allergy is serious, check product labels too.")}`);
+    }
+    // ülke / köken
+    if(/hangi ulke|nerenin|nereli|hangi mutfa|which country|what country|what cuisine|which cuisine|where is .* from|where is it from|where does it come|origin|kokeni|nereden/.test(n)&&r.country){
+      return done(`${link(r)}: **${CN(r.country)}** ${T("mutfağına ait.","cuisine.")}`+(r.legend?" "+T("Hikâyesini de anlatabilirim.","I can tell you its story too."):""),[T("Hikâyesi ne?","Its story?"),T("Nasıl yapılır?","How do I make it?")]);
+    }
+    // acılık
+    if(/\b(aci mi|acili mi|aci olur mu|aci midir|is it spicy|spicy|too hot)\b/.test(n)){
+      const hot=[...new Set((N(recText(r)).match(/\b(pul biber|aci biber|aci sos|aci|kirmizi biber|cayenne|chilli|chili|chile|jalapeno|sriracha|harissa|gochujang|curry|red pepper flakes|hot sauce|paprika)\b/g)||[]))].map(w=>w.replace(/^(chili|chile)$/,"chilli").replace("kirmizi","kırmızı").replace(/^aci\b/,"acı").replace(/\baci /,"acı ").replace("jalapeno","jalapeño")).filter((w,i,a)=>a.indexOf(w)===i).slice(0,3);
+      const sp=SPICY(r)||hot.length>0;
+      return done(`${link(r)}: **${sp?T("Acı tarafı var.","It has some heat."):T("Belirgin bir acı malzeme görünmüyor.","No obvious hot ingredient.")}** ${sp?T("Malzemelerde şunlar geçiyor: ","The ingredients mention: ")+hot.map(w=>E?({"kırmızı biber":"red pepper","pul biber":"chilli flakes","acı biber":"hot pepper","acı":"hot spice","acı sos":"hot sauce","jalapeño":"jalapeño"}[w]||w):w).join(", ")+T(". Çoğu tarifte miktarı azaltabilir ya da atlayabilirsin.",". You can usually reduce or skip it."):T("Acı sevenler pul biber ekleyebilir.","If you like heat, add some chilli flakes.")}`);
+    }
+    // kalori (veri yoksa)
+    if(/kalori|kcal|calorie/.test(n)&&!r.kcal&&!/\b(dusuk|hafif|az kalor\w*|low|light|lighter)\b/.test(n)){
+      const heavy=/\b(tereyag|butter|krema|cream|seker|sugar|yag|oil|peynir|cheese|bal|honey|cikolata|chocolate)\b/.test(N(recText(r)));
+      return done(`${link(r)}: ${T("Bu tarif için kayıtlı bir kalori değerim yok, uydurmak istemem.","I don't have a calorie value recorded for this recipe and I won't make one up.")} ${heavy?T("Yağ/şeker/süt ürünü içeren malzemeleri var, o yüzden daha doyurucu olabilir.","It has fat, sugar or dairy ingredients, so it may be on the heavier side."):T("Malzemeleri görece sade görünüyor.","Its ingredients look fairly simple.")} ${T("İstersen daha hafif alternatifler önerebilirim.","I can suggest lighter dishes if you like.")}`,[T("Daha hafif bir şey","Something lighter"),T("Nasıl yapılır?","How do I make it?")]);
+    }
+    // porsiyon
+    if(/\bkac kisi(lik)?\b|how many (people|servings)|kac porsiyon/.test(n)&&!/\d/.test(n)){
+      ctx.lastRecipe=r;ctx.ask="people";chips(["2","4","6","8"]);
+      return E?`${link(r)} serves ${servTxt(r,true)} as written. How many people will you cook for? (type a number)`:(baseS(r)?`${link(r)} yazıldığı hâliyle ${servTxt(r,false)}. `:`${link(r)} için porsiyon sayısı belirtilmemiş. `)+`Kaç kişi için yapalım? (bir sayı yaz)`;
+    }
+    // uyarlama: "acısız menemen istiyorum", "soğansız menemen yapalım"
+    if(findRecipe(text,true)&&(/olur mu|yapilir mi|yapabilir miyim|olabilir mi|can i make|is it possible/.test(n)||!/\b(mi|mu|var|icer|iceriyor|alerji|kac|ne kadar|ne zaman|hikaye|is it|does)\b/.test(n))){
+      const c=parseC(text,n);
+      const lines=L(r,"ing")||[],txt0=recText(r),mods=[];
+      const pick=(re)=>lines.filter(l=>re.test(N(l)));
+      if(c.mild){const h=pick(/pul biber|aci|chil|cayenne|jalape|sriracha|harissa|hot sauce|red pepper flakes|sivri/);
+        mods.push([T("Acısız","Not spicy"),h.length?h:null,T("Acı biber/pul biberi çıkar; sivri biber yerine dolmalık ya da çarliston biber kullan.","Skip chilli/hot pepper; use sweet bell pepper instead of hot green pepper."),null])}
+      for(const id of (c.not||[])){const g=ING.find(x=>x.id===id);if(!g)continue;
+        const h=pick(new RegExp(g.words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")));
+        mods.push([(PN(PANTRY_BY[id])||g.words[0])+T(" olmadan"," -free"),h.length?h:null,T("Bunu çıkar ya da başka bir malzemeyle değiştir.","Leave it out or swap it."),g.words[0]])}
+      for(const a of (c.a||[])){const k={yumurta:"egg",kuruyemis:"nut"}[a];if(!k||!DIET[k])continue;
+        const h=lines.filter(l=>DIET[k][0].some(w=>hasW(N(l),w)));mods.push([(ALG[a]?(E?ALG[a][2]:ALG[a][1]):a)+T(" içermeyen"," -free"),h.length?h:null,T("Bu malzemeleri çıkar ya da değiştir.","Remove or swap these."),null])}
+      for(const d of (c.d||[])){const ks={vegan:["meat","dairy","egg"],gf:["gluten"],df:["dairy"]}[d];if(!ks)continue;
+        const h=lines.filter(l=>ks.some(k=>DIET[k]&&DIET[k][0].some(w=>hasW(N(l),w))));
+        mods.push([DIETS[d]?(E?DIETS[d][2]:DIETS[d][1]):d,h.length?h:null,T("Bu malzemeleri uygun alternatifle değiştir.","Swap these for suitable alternatives."),null])}
+      if(c.veg){const h=lines.filter(l=>DIET.meat[0].some(w=>hasW(N(l),w)));mods.push([T("Vejetaryen","Vegetarian"),h.length?h:null,T("Et/tavuk yerine mantar, nohut ya da tofu kullanabilirsin.","Use mushrooms, chickpeas or tofu instead of meat."),null])}
+      if(mods.length){
+        const body=mods.map(m=>`**${m[0]}:** `+(m[1]?`${T("tarifte şunlar etkileniyor","affected in the recipe")}\n${bullets(m[1].slice(0,4))}\n  ${m[2]}`:T("tarifte zaten böyle bir malzeme görünmüyor, olduğu gibi yapabilirsin.","there's no such ingredient in the written recipe, so you can make it as is."))).join("\n");
+        const first=mods.find(m=>m[3]);
+        ctx.lastRecipe=r;ctx.offer={type:"steps",r};
+        chips([T("Adım adım anlat","Walk me through it"),...(first?[`${first[3]} ${T("yerine ne kullanırım","substitute")}`]:[]),T("Başka bir şey öner","Suggest something else")]);
+        return `${link(r)} ${T("tarifini istediğin gibi uyarlayabiliriz:","can be adapted the way you want:")}\n${body}\n${T("Geri kalanı aynı. Uyarlanmış haliyle adım adım anlatayım mı?","The rest stays the same. Shall I walk you through the adapted version?")}`}
+    }
+    return null;
+  }
+  function catalogQ(n){
+    const E=en(),T=(a,b)=>E?b:a;
+    if(/kac (tane )?(tarif|yemek)|tarif sayin|how many (recipes|dishes)|kac tarifin/.test(n)){
+      const wb=RECIPES.filter(r=>r.src==="wb").length,own=RECIPES.length-wb;
+      chips([T("Ülkeler hangileri?","Which countries?"),T("Yemek öner","Suggest a dish")]);
+      return T(`Tarif defterimde toplam **${RECIPES.length}** tarif var: **${own}** tanesi özenle hazırlanmış özel tarif (hikâyesi, ipuçları ve alerjen bilgisiyle), **${wb}** tanesi Wikibooks kaynaklı. Hepsinin malzemesini, süresini ve adımlarını sorabilirsin.`,`My recipe book has **${RECIPES.length}** recipes in total: **${own}** are carefully written originals (with stories, tips and allergen notes) and **${wb}** come from Wikibooks. You can ask me about the ingredients, time and steps of any of them.`);
+    }
+    if(/hangi (ulke|mutfak)|ulkeler(in)?( hangileri| neler)?\b|which (countries|cuisines)|what (countries|cuisines)|kac ulke|how many countries/.test(n)&&!/yemegi|food|dish|recipe|tarif/.test(n.replace(/hangi ulkelerin yemekleri/,""))||/hangi ulkelerin yemekleri|ulkeler hangileri|which countries/.test(n)){
+      const m=new Map();RECIPES.forEach(r=>{const c=r.country;if(c){const o=m.get(c.id)||{n:CN(c),k:0};o.k++;m.set(c.id,o)}});
+      const arr=[...m.values()].sort((a,b)=>b.k-a.k);
+      chips([T("Japon yemeği öner","Suggest Japanese"),T("Türk yemeği öner","Suggest Turkish")]);
+      return T(`**${arr.length}** farklı ülke/mutfaktan tarifim var. En çok tarifi olanlar:\n`,`I have recipes from **${arr.length}** countries/cuisines. The biggest ones:\n`)+bullets(arr.slice(0,10).map(o=>`${o.n} – ${o.k}`))+"\n"+T("Bir ülke adı yaz, o mutfaktan öneri vereyim.","Type a country and I'll suggest dishes from it.");
+    }
+    return null;
+  }
+  function smart(text,n){
+    const S=ctx.slots;
+    // bekleyen soruya cevap
+    if(ctx.ask==='time'){const c0=parseC(text,n);if(cKeys(c0).length&&!c0.time&&/bir sey|oner|yemek istiyorum|tarif|something|suggest|bana /.test(n)&&!ANYRX.test(n)){ctx.ask=null;ctx.slots=S0()}}
+    if(ctx.ask){
+      const c=parseC(text,n),any=ANYRX.test(n),nums=n.match(/^\s*(\d{1,3})\s*(dk|dakika|min|minutes?)?\s*$/);
+      if(ctx.ask==="time"){
+        if(nums){S.time=+nums[1];ctx.ask=null}
+        else if(any){S.skipTime=true;ctx.ask=null}
+        else if(cKeys(c).length||c.time){mergeSlots(c);ctx.ask=null}
+        else if(/^(saat|1 saat|bir saat)$/.test(n)){S.time=60;ctx.ask=null}
+        else ctx.ask=ctx.ask;
+        if(!ctx.ask){return nextStep(S)}
+      }else if(ctx.ask==="kind"||ctx.ask==="ings"){
+        if(/^(elimdekilerle|elimde olanlarla|with what i have)/.test(n)){ctx.ask="ings";chips(en()?["Chicken, rice","Eggs, tomato, cheese","Minced meat, onion","Potato, onion"]:["Tavuk, pirinç","Yumurta, domates, peynir","Kıyma, soğan","Patates, soğan"]);return en()?"Great — type the ingredients you have, separated by commas (e.g. chicken, rice, tomato).":"Harika — elindeki malzemeleri virgülle yaz (ör. tavuk, pirinç, domates)."}
+        if(any||/surpriz|surprise/.test(n)){ctx.ask=null;return answerFromSlots(S)}
+        if(cKeys(c).length){mergeSlots(c);ctx.ask=null;return answerFromSlots(S)}
+        if(/ana yemek/.test(n)){S.main=true;ctx.ask=null;return answerFromSlots(S)}
+      }
+    }
+    if(ANYRX.test(n)&&tok(n).length<=3){chips(en()?["Something else","Suggest a dish"]:["Başka öner","Yemek öner"]);return en()?"No problem! Pick one of my suggestions above, or say \"something else\" for more.":"Tamam, sorun değil! Yukarıdaki önerilerden birini seçebilirsin ya da \"başka öner\" diyebilirsin."}
+    if(ctx.ask==="people"){const m=n.match(/(\d{1,2})/);if(m){ctx.ask=null;return answer((en()?"scale it for ":"bunu ")+m[1]+(en()?" people":" kişilik yap"))}ctx.ask=null}
+    {const cq=catalogQ(n);if(cq)return cq}
+    {const fr=factQ(text,n);if(fr)return fr}
+    if(/\bkac kisi(lik)?\b|how many (people|servings)|kac porsiyon/.test(n)&&!/\d/.test(n)&&ctx.lastRecipe){ctx.ask="people";chips(["2","4","6","8"]);return en()?`${link(ctx.lastRecipe)} serves ${servTxt(ctx.lastRecipe,true)} as written. How many people will you cook for? (type a number)`:`${link(ctx.lastRecipe)} yazıldığı hâliyle ${servTxt(ctx.lastRecipe,false)}. Kaç kişi için yapalım? (bir sayı yaz)`}
+    const sub=n.match(/^(?:(?:bende|evde|elimde)\s+)?(.{2,30}?)\s+(?:yoksa|olmazsa|bulamazsam|kalmadiysa|bittiyse|bitmis)\s+(?:ne|neyi|neyle)\b/);
+    if(sub&&!/\byerine\b/.test(n))return answer(sub[1]+" yerine ne kullanırım");
+    const c=parseC(text,n),keys=cKeys(c);
+    if(/surpriz|sasirt|surprise me/.test(n)&&!ctx.ask){
+      const pool=RECIPES.filter(r=>r.src!=="wb"&&(!window.dietOk||window.dietOk(r)));const r=pool[Math.floor(Math.random()*pool.length)];
+      if(r){ctx.lastRecipe=r;ctx.offer={type:"steps",r};chips([en()?"Yes, walk me through it":"Evet, anlat",en()?"Another surprise":"Başka sürpriz"]);
+        return (en()?`Surprise! 🎁 How about ${link(r)}?`:`Sürpriz! 🎁 ${link(r)} nasıl olur?`)+"\n"+(L(r,"desc")||"")+"\n"+(en()?`${r.time||r.mins+" min"} · ${r.level}. Shall I walk you through it?`:`${r.time||r.mins+" dk"} · ${r.level}. Adım adım anlatayım mı?`)}}
+    if(/en (cok )?(sevilen|populer|begenilen|meshur|ünlü|unlu)|most popular|favou?rite dish|best dish/.test(n)&&!ctx.ask){
+      const keys2=["tr-10","tr-4","it-0","jp-0","in-0","tr-7"].map(k=>RECIPES.find(r=>r.key===k)).filter(Boolean);
+      ctx.lastList=keys2;chips([en()?"Tell me about the first":"İlkini anlat",en()?"Suggest a dish":"Yemek öner"]);
+      return (en()?"I don't keep popularity stats, so I can't rank them honestly. But these are classics people love:\n":"Popülerlik istatistiği tutmuyorum, o yüzden dürüstçe sıralayamam. Ama herkesin sevdiği klasikler şunlar:\n")+bullets(keys2.map(r=>`${link(r)} – ${r.time||r.mins+" dk"}, ${r.level}`))}
+    // 1) Karşılaştırma
+    if(/\b(farki|fark nedir|farklari|difference|differ|versus|vs\.?|hangisi (daha )?(iyi|kolay|hizli|saglikli)|which is (better|easier|healthier|faster)|compare|karsilastir)/.test(n)||/\bmi\b.*\bmi\b|\bmu\b.*\bmu\b|\bor\b/.test(n)&&/hangisi|which/.test(n)){
+      const two=findTwo(text);
+      if(two.length>=2)return compareReply(two[0],two[1]);
+      if(two.length===1){chips([en()?"Tell me about it":"Onu anlat",en()?"Suggest a dish":"Yemek öner"]);ctx.lastRecipe=two[0];ctx.offer={type:"steps",r:two[0]};
+        return en()?`I only know one of those: ${link(two[0])}. The other isn't in my recipe book. Want me to tell you about this one instead?`:`İkisinden sadece birini biliyorum: ${link(two[0])}. Diğeri tarif defterimde yok. Bunu anlatayım mı?`}
+    }
+    // 2) Mutfak bilgisi
+    if(!/tarif(i|ini)? (ver|anlat)|nasil yapil/.test(n)&&!(findRecipe(text)&&/kac (dakika|saat)|sure|ne kadar|how long|minutes/.test(n))){const kb=kbAnswer(n);if(kb){chips(en()?["Suggest a dish","Another cooking question"]:["Yemek öner","Başka bir mutfak sorusu"]);return en()?kb[1]:kb[0]}}
+    // 3) Belirsiz / aç / yemek yapmak istiyorum
+    if((HUNGRY.test(n.replace(/^(bugun|simdi|bu aksam|aksama|yarin|acaba|peki|abi|hocam|sef|bi)\s+/,""))||/^[a-z]+(da|de|ta|te) ne (yapsam|yesem|pisirsem|hazirlasam|yapayim|yiyelim)/.test(n))&&!findRecipe(text,true)){
+      ctx.slots=S0();const S2=ctx.slots;mergeSlots(c);ctx.ask=null;
+      if(c.people&&!S2.people)S2.people=c.people;
+      return nextStep(S2,en()?"Let's find you something good! 🍽️":"Hadi sana güzel bir şey bulalım! 🍽️")}
+    // 4) Kısıt devam cümlesi ("glütensiz olsun", "daha hızlı", "acısız")
+    const newKind=(c.soup||c.dessert||c.cat||c.country||(c.ings&&c.ings.length))&&!/\b(daha|olsun|de olur|ayrica|bir de|also|more)\b/.test(n);
+    const rel=!newKind&&(/\b(daha|more|olsun|olmasin|istemiyorum|de olur|olabilir|ayrica|bir de|and also|also)\b/.test(n)||tok(n).length<=3)&&!(/\b(bir sey|bir yemek|oner|tarif|something|dish|yemek istiyorum|istiyorum|yapmak|yapayim|yapsam|yapalim|ne yapabilirim)\b/.test(n)&&!/\bdaha\b/.test(n));
+    if(ctx.lastFilters&&ctx.turns-(ctx.lfTurn||0)<=3&&keys.length&&tok(n).length<=8&&rel&&!findRecipe(text,true)&&!/yerine|instead|nasil|how/.test(n)){
+      const f0=ctx.lastFilters;
+      ctx.slots=Object.assign(S0(),{ings:(f0.ings||[]).slice(),country:f0.country||null,time:f0.minutes||null,easy:!!f0.easy,veg:!!f0.veg,dessert:!!f0.dessert,soup:!!f0.soup,d:(f0.d||[]).slice(),a:(f0.a||[]).slice(),not:(f0.not||[]).slice(),noDessert:!!f0.noDessert,noSoup:!!f0.noSoup,noCat:f0.noCat||null,mild:!!f0.mild,kids:!!f0.kids,light:!!f0.light,main:!!f0.main,cat:f0.cat||null});
+      mergeSlots(c);
+      if(/daha (hizli|cabuk|kisa)|faster|quicker|hizli/.test(n)&&!c.time)ctx.slots.time=Math.max(15,Math.min(30,(ctx.slots.time||45)-15));
+      return answerFromSlots(ctx.slots,en()?"Got it, I've added that:":"Tamam, bunu da ekledim:")}
+    // 5) Misafir / kişi sayısı + belirsiz
+    if(c.people&&!findRecipe(text,true)&&!ctx.lastRecipe||c.people&&/misafir|guest|davet|party|parti/.test(n)){
+      ctx.slots=S0();mergeSlots(c);return nextStep(ctx.slots,en()?`Cooking for ${c.people}! 🎉`:`${c.people} kişilik bir sofra, harika! 🎉`)}
+    if(keys.length===1&&c.country&&!findRecipe(text,true)&&/ne var|neler var|nelerin var|yemekleri|mutfagi|mutfagindan|what.*(have|there)|dishes|show me/.test(n)){
+      ctx.slots=S0();mergeSlots(c);ctx.slots.asked=2;return answerFromSlots(ctx.slots)}
+    // 6) Sadece kısıt / diyet / alerji ile açık istek ("vegan glütensiz akşam yemeği")
+    if(keys.length>=2&&!findRecipe(text,true)&&!/yerine|instead|nasil yapilir|how (do|to)/.test(n)){
+      ctx.slots=S0();mergeSlots(c);return answerFromSlots(ctx.slots)}
+    if(keys.length===1&&(c.d||c.a||c.not||c.mild||c.light||c.noDessert||c.noSoup)&&!findRecipe(text,true)&&(/oner|suggest|yemek|tarif|recipe|dish|meal|ne yap|ne pisir|bir sey|something/.test(n)||tok(n).length<=3)){
+      ctx.slots=S0();mergeSlots(c);return nextStep(ctx.slots)}
+    return null}
+  function nextStep(S,lead){
+    const hasKind=S.ings.length||S.cat||S.dessert||S.soup||S.main||S.country||S.veg||hasDiet(S)||S.mild||S.light;
+    const hasTime=S.time!==null||S.skipTime;
+    if(S.asked>=2||(hasKind&&hasTime))return answerFromSlots(S,lead);
+    if(hasKind&&!hasTime&&S.asked>=1)return answerFromSlots(S,lead);
+    if(!hasTime)return askNext(S,lead);
+    return askNext(S,lead)}
+
+  /* ================= 8) SOHBET v2 =================
+     Hazır cevap okumaz: konuşmanın durumunu (bekleyen soru, ruh hâli, notlar) tutar, cümleyi
+     parçalara (ruh hâli, olay, görüş, tercih, Şef hakkında, söylem) ayırır ve cevabı
+     "anlayış + bilgi + geri soru" olarak kurar. Aynı cümleyi tekrarlamaz, kullanıcının
+     söylediklerini (isim, sevdikleri, sevmedikleri, alerjiler) hatırlar. Tamamen yereldir. */
+  ctx.mem=Object.assign({likes:[],likeIds:[],dislikes:[],avoid:[],allergies:[],facts:{}},store.get(K("bm-chef-mem"),null)||{});
+  ctx.said={};ctx.q=null;ctx.lastBot="";ctx.unk=0;ctx.mood=null;
+  const saveMem=()=>{if(PROFILE)store.set(K("bm-chef-mem"),ctx.mem)};
+  const VAR=(key,arr)=>{const u=ctx.said[key]||(ctx.said[key]=[]);let c=arr.map((_,i)=>i).filter(i=>!u.includes(i));if(!c.length){ctx.said[key]=[];c=arr.map((_,i)=>i)}const i=c[Math.floor(Math.random()*c.length)];u.push(i);return arr[i]};
+  const T2=(a,b)=>en()?b:a;
+  const cap=s=>s?s.charAt(0).toLocaleUpperCase(en()?"en":"tr")+s.slice(1):s;
+  const ALLERGY_MAP=[[/yumurta|egg/,"yumurta","yumurta","egg"],[/yer fistig|fistik|peanut/,"yerfistigi","yer fıstığı","peanut"],[/findik|ceviz|badem|antep|kaju|kuruyemis|nut/,"kuruyemis","kuruyemiş","tree nuts"],[/susam|sesame|tahin/,"susam","susam","sesame"],[/soya|soy/,"soya","soya","soy"],[/balik|fish/,"balik","balık","fish"],[/karides|midye|kabuklu|shellfish|deniz urun/,"kabuklu","kabuklu deniz ürünü","shellfish"],[/\bsut\b|sut urun|laktoz|milk|dairy/,"sut","süt","milk"],[/gluten|bugday|wheat|colyak/,"gluten","gluten","gluten"]];
+  const itemClean=s=>s.replace(/^(ama |ve |ben |bir de |ayrica |bu arada |aslinda |ya |yani |cunku )+/,"").replace(/\b(cok|asiri|gercekten|bayaa?g?i?|fena halde|hic|pek|de|da)\b/g,"").replace(/\b(yemegi|yemekleri|yemek|yemeyi|yemegini)\b/g," ").replace(/\s+/g," ").trim();
+  const nice=(item,ids,raw)=>{if(ids.length){const l=ids.map(id=>PN(PANTRY_BY[id])).filter(Boolean).slice(0,2).join(" / ");if(l)return l.replace(/\s*\(.*?\)/g,"").toLocaleLowerCase("tr")}
+    const rw=(raw||"").split(/\s+/);return item.split(" ").map(w=>{const hit=rw.find(x=>N(x).replace(/[^a-z0-9]/g,"")===w);return hit?hit.replace(/[.,!?]+$/,"").toLocaleLowerCase("tr"):w}).join(" ")};
+  function noteLike(item,raw){item=itemClean(item);if(!item||item.length<2||item.length>28)return null;
+    const ids=findIngredients(item),label=nice(item,ids,raw);
+    if(!ctx.mem.likes.includes(label))ctx.mem.likes.push(label);ids.forEach(id=>{if(!ctx.mem.likeIds.includes(id))ctx.mem.likeIds.push(id);ctx.mem.avoid=ctx.mem.avoid.filter(x=>x!==id)});
+    ctx.mem.dislikes=ctx.mem.dislikes.filter(x=>x!==label);saveMem();return {ids,label}}
+  function noteDislike(item,raw){item=itemClean(item);if(!item||item.length<2||item.length>28)return null;
+    const ids=findIngredients(item),label=nice(item,ids,raw);
+    if(!ctx.mem.dislikes.includes(label))ctx.mem.dislikes.push(label);ids.forEach(id=>{if(!ctx.mem.avoid.includes(id))ctx.mem.avoid.push(id);ctx.mem.likeIds=ctx.mem.likeIds.filter(x=>x!==id)});
+    ctx.mem.likes=ctx.mem.likes.filter(x=>x!==label);saveMem();return {ids,label}}
+  function noteAllergy(item){const out=[];for(const [rx,id,lab,labE] of ALLERGY_MAP)if(rx.test(item)&&!out.find(o=>o[0]===id))out.push([id,en()?labE:lab]);
+    out.forEach(([id])=>{if(!ctx.mem.allergies.includes(id))ctx.mem.allergies.push(id)});if(out.length)saveMem();return out.map(o=>o[1])}
+  const memLine=()=>{const m=ctx.mem,p=[];if(ctx.userName)p.push(T2("adın "+ctx.userName,"your name is "+ctx.userName));
+    if(m.likes.length)p.push(T2("sevdiklerin: "+m.likes.slice(-6).join(", "),"you like: "+m.likes.slice(-6).join(", ")));
+    if(m.dislikes.length)p.push(T2("sevmediklerin: "+m.dislikes.slice(-6).join(", "),"you dislike: "+m.dislikes.slice(-6).join(", ")));
+    if(m.allergies.length)p.push(T2("alerjilerin: "+m.allergies.map(id=>(ALLERGY_MAP.find(x=>x[1]===id)||[0,0,id,id])[2]).join(", "),"allergies: "+m.allergies.map(id=>(ALLERGY_MAP.find(x=>x[1]===id)||[0,0,id,id])[3]).join(", ")));
+    Object.entries(m.facts).forEach(([k,v])=>p.push(`${k}: ${v}`));return p};
+  const quickPick=(f)=>{const l=recommend(Object.assign({ings:[]},f))||[];return l[0]||null};
+  function offerQuick(f,lead){const r=quickPick(f);if(!r)return lead;ctx.q=null;ctx.lastRecipe=r;ctx.offer={type:"steps",r};
+    chips([T2("Evet, anlat","Yes, walk me through"),T2("Başka öner","Something else")]);
+    return lead+"\n"+T2(`${link(r)} – ${L(r,"time")||r.mins+" dk"}, ${LV(r.level)}. Adım adım anlatayım mı?`,`${link(r)} – ${L(r,"time")||r.mins+" min"}, ${LV(r.level)}. Shall I walk you through it?`)}
+  function menuFor(label,country){
+    const pick1=(f)=>quickPick(Object.assign({country:country||null},f));
+    const items=[[T2("Çorba","Soup"),pick1({soup:true})],[T2("Ana yemek","Main"),pick1({main:true,noSoup:true,noDessert:true})],[T2("Tatlı","Dessert"),pick1({dessert:true})]].filter(x=>x[1]);
+    if(!items.length)return null;ctx.lastList=items.map(x=>x[1]);ctx.lastRecipe=items[0][1];
+    chips([T2("İlkini anlat","Tell me about the first"),T2("Başka menü","Another menu")]);
+    return label+"\n"+bullets(items.map(([k,r])=>`${k}: ${link(r)} – ${L(r,"time")||r.mins+" dk"}`))}
+  const CFACTS_TR=["Domates Orta ve Güney Amerika kökenli; Avrupa'ya 16. yüzyılda geldi ve ilk zamanlar süs bitkisi gibi görüldüğü anlatılır. 🍅","'Marco Polo makarnayı Çin'den getirdi' hikâyesi çok yaygın ama büyük olasılıkla bir efsane; İtalya'da kuru makarna 12. yüzyıldan beri kayıtlarda geçiyor. 🍝","Biberin acısını veren kapsaisin süt yağında çözünür; ağzın yanınca su yerine süt ya da yoğurt daha iyi gelir. 🌶️🥛","Soğan doğrarken gözümüzü yakan şey, soğan hücreleri kesilince çıkan kükürtlü bir gaz. Soğanı önceden soğutmak bunu azaltabilir. 🧅","'Yoğurt' kelimesi Türkçeden dünya dillerine geçti; yoğurmak kökünden geliyor. 🥛","Tiramisu, İtalyanca 'beni yukarı çek' anlamına geliyor; kahve ve kakao enerjisine bir selam. ☕","Safran dünyanın en pahalı baharatlarından; bir kilosu için yüz binden fazla çiçeğin tek tek toplanması gerekiyor. 🌸","Türk kahvesi geleneği ve keşkek, UNESCO'nun somut olmayan kültürel miras listesinde yer alıyor. ☕","Patates And Dağları kökenli; Avrupa'ya geldikten sonra bile bir süre insanlar yemeye çekinmiş. 🥔","Sushi'deki 'su' balık değil, sirkeli pirinç demek; ilk zamanlar pirinç balığı saklamak için kullanılıyormuş. 🍣","Kakao ağacının bilimsel adı 'Theobroma cacao', yani 'tanrıların yiyeceği'. 🍫","Lavaş, UNESCO listesine birkaç ülkenin ortak mirası olarak girdi. 🫓","Baklavanın ince yufkasını yapan ustalar için 'kâğıt gibi aç' demek bir meydan okumadır; 30–40 kata kadar yufka kullanılabilir. 🥮","Vanilya, safrandan sonra en pahalı baharatlardan biri sayılır; çünkü her çiçek elle tozlaştırılıyor. 🌼"];
+  const CFACTS_EN=["Tomatoes come from Central and South America; they reached Europe in the 16th century and were at first treated as an ornamental plant. 🍅","The story that Marco Polo brought pasta from China is very popular but most likely a myth; dried pasta appears in Italian records from the 12th century. 🍝","The heat in chillies comes from capsaicin, which dissolves in fat; milk or yoghurt cools your mouth better than water. 🌶️🥛","The sting when you chop onions comes from a sulphur gas released when the cells are cut. Chilling the onion first can reduce it. 🧅","The word 'yoghurt' travelled into world languages from Turkish. 🥛","Tiramisu means 'pick me up' in Italian, a nod to the coffee and cocoa. ☕","Saffron is among the world's priciest spices; a kilo takes well over a hundred thousand hand-picked flowers. 🌸","Turkish coffee culture and keşkek are both on UNESCO's intangible heritage list. ☕","Potatoes come from the Andes; even after reaching Europe people hesitated to eat them for a while. 🥔","The 'su' in sushi refers to the vinegared rice, not the fish. 🍣","The cacao tree's scientific name, Theobroma cacao, means 'food of the gods'. 🍫","Lavash joined UNESCO's list as a shared heritage of several countries. 🫓","Vanilla is one of the most expensive spices after saffron because every flower is pollinated by hand. 🌼"];
+  const OPINIONS=[
+    [/ananasli pizza|pizza(da|ya)? ananas|pineapple (on )?pizza/,"Ananaslı pizza mı? 🍍 Tatlı-tuzlu dengesini sevenler için gayet mantıklı; geleneksel İtalyan mutfağı pek onaylamaz ama damak meselesi. Ben küçük miktarda, yanında acılı bir şeyle denerim. Sen hangi tarafsın?","Pineapple on pizza? 🍍 Sweet-and-salty fans love it; traditional Italian cooks frown, but taste is taste. I'd try a little with something spicy. Which side are you on?"],
+    [/(sogansiz|sogan(li)?) menemen|menemen.*(sogan)/,"Menemende soğan tartışması Türkiye'nin en ünlü mutfak kavgalarından! 🧅 Soğanlısı daha tatlı ve derin, soğansızı daha hafif ve domatesli olur. Ben tatlı bir derinlik için soğanlıyı seçerim ama ikisi de doğru. Sen hangisisin?","The onion-in-menemen debate is one of Turkey's great kitchen feuds! 🧅 With onion it's sweeter and deeper, without it's lighter and more tomatoey. I lean towards onion, but both are right. Which camp are you in?"],
+    [/cay mi kahve mi|kahve mi cay mi|tea or coffee/,"Çay mı kahve mi? ☕ Sabah çay, yemek sonrası Türk kahvesi diyorum; ikisi de sofrada kendi yerini bulur. Sen hangisine daha çok sarılıyorsun?","Tea or coffee? ☕ Tea in the morning, Turkish coffee after a meal, I say. Which one do you reach for more?"],
+    [/tatli mi tuzlu mu|tuzlu mu tatli mi|sweet or savou?ry/,"Tatlı mı tuzlu mu? 😄 Zor ama tuzlu kazanır; yine de iyi bir tatlı olmadan sofra eksik kalır. Sen hangisine daha çok yönelirsin?","Sweet or savoury? 😄 Tough, savoury edges it, but a meal without a good dessert feels incomplete. Which do you lean to?"],
+    [/ketcapli makarna|makarna(ya)? ketcap|ketchup on pasta/,"Ketçaplı makarna çocukluk yemeği, kimsenin kalbini kırmayalım. 🍝 Ama biraz domates salçası, zeytinyağı ve sarımsakla aynı kolaylıkta çok daha lezzetli bir sos yapabilirsin. İster misin tarifini vereyim?","Pasta with ketchup is childhood comfort food, no judgement. 🍝 But tomato paste, olive oil and garlic make a far tastier sauce with the same effort. Want the recipe?"],
+    [/pilav(i)? (uste|ustune)|pilav ustu|rice (under|on top)/,"Pilav üstü mü yanında mı, o da bir kültür meselesi! 🍚 Sulu yemeklerde pilavı üstüne koymak sosu da yedirir, ben onu severim. Sen?","Rice under or beside the dish is a cultural question! 🍚 With saucy dishes I like it underneath so it soaks up the sauce. You?"]
+  ];
+  const CHAT_CAPS=()=>T2("Şunları yapabilirim:\n- **Yemek önermek** (malzemeye, ülkeye, süreye, diyete göre) ve **"+RECIPES.length+" tarifi adım adım anlatmak**\n- **Mutfak sorularına cevap vermek**: pişirme sıcaklıkları, \"neden çöktü/kabarmadı/lapa oldu\" gibi sorunlar, saklama, gıda güvenliği, baharat-malzeme rehberi\n- **Dünya mutfakları ve Türk mutfağı** hakkında konuşmak\n- **Ölçü ve sıcaklık dönüştürmek** (\"2 su bardağı un kaç gram\", \"180 C kaç F\"), basit işlem yapmak\n- **Mutfak terimlerini açıklamak** (\"blanşe nedir?\"), ipucu vermek\n- **Bilgi yarışması, bilmece, fıkra, hikâye, şiir, atasözü** 🎲\n- Tercihlerini (alerji, sevmediklerin) hatırlamak ve sohbet etmek 🙂\nBir şey söyle, ben de eşlik edeyim!","Here's what I can do:\n- **Suggest dishes** and **walk you through "+RECIPES.length+" recipes**\n- **Answer cooking questions**: temperatures, fixing problems, storage, food safety, ingredients\n- **Talk about world cuisines**\n- **Convert units and temperatures** (\"2 cups flour in grams\", \"350 F to C\")\n- **Explain kitchen terms**, tips, jokes\n- Remember your preferences (allergies, dislikes) and chat 🙂");
+
+  function answerPending(text,n,phase){
+    const q=ctx.q;if(!q)return null;
+    const FREE=q.type==="vent";if(phase==="strict"&&FREE)return null;if(phase==="free"&&!FREE)return null;
+    const yes=/^(evet|olur|tabi|tabii|isterim|isterim|aynen|yes|sure|yep|ok|okay|tamam|olsun|hadi)\b/.test(n);
+    const no=/^(hayir|yok|istemem|gerek yok|no|nope|not now|sonra)\b/.test(n);
+    // yeni, belirgin bir yemek isteği geldiyse bekleyen soruyu bırak
+    if(!yes&&!no&&(findRecipe(text,true)||/tarif|nasil yapil|malzeme|oner\b|kac dk|kalori/.test(n))){ctx.q=null;return null}
+    ctx.q=null;
+    switch(q.type){
+      case "vent":{
+        if(no)return T2("Olur, anlatmak zorunda değilsin. İstersen sadece yanında oturur, sıcak bir şeyler konuşuruz. 🫶 Bir şey çekiyor mu canın?","No problem, you don't have to. I can just keep you company. 🫶 Anything you're craving?");
+        chips([T2("Teselli yemeği öner","Suggest comfort food"),T2("Şaka yap","Tell me a joke"),T2("İlginç bir bilgi","A fun fact")]);
+        return VAR("vent",[T2("Seni dinledim, bunları taşımak kolay değil. 💛 Bazen küçük bir şey bile iyi gelir: sıcak bir çorba, sevdiğin bir koku. İstersen sana sıcacık bir şey önereyim, ya da konuşmaya devam edelim.","I hear you; that's a lot to carry. 💛 Sometimes something small helps: a warm soup, a favourite smell. I can suggest something comforting, or we can keep talking."),T2("Anlattığın için teşekkürler. Bunun bir yemekle geçmeyeceğini biliyorum ama sıcak bir şeyler karnı da ruhu da biraz yatıştırır. 💛 Önereyim mi, yoksa biraz daha mı konuşalım?","Thanks for telling me. A meal won't fix it, but something warm does settle the stomach and the mind a bit. 💛 Shall I suggest something, or keep talking?")]);}
+      case "guests":{const m=n.match(/\d+/);if(m){ctx.slots=S0();ctx.slots.people=+m[0];return nextStep(ctx.slots,T2(`${m[0]} kişilik bir sofra, harika! 🎉`,`A table for ${m[0]}, lovely! 🎉`))}
+        if(no)return T2("Tamam, o zaman başka bir zaman. 🙂","Okay, another time. 🙂");return T2("Kaç kişi olacaksınız? (bir sayı yazman yeterli)","How many of you will there be? (just a number)")}
+      case "taste":{
+        if(/tuzlu|salty|savou?ry/.test(n)){ctx.slots=S0();ctx.slots.noDessert=true;return answerFromSlots(ctx.slots,T2("Tuzlu gidiyoruz:","Going savoury:"))}
+        if(/tatli|sweet|dessert/.test(n)){ctx.slots=S0();ctx.slots.dessert=true;return answerFromSlots(ctx.slots,T2("Tatlı olsun:","Something sweet:"))}
+        if(/ikisi|hepsi|both|fark etmez/.test(n)){ctx.slots=S0();return nextStep(ctx.slots)}
+        return null}
+      case "allergy":{const found=noteAllergy(n);
+        if(found.length)return T2(`Not aldım: **${found.join(", ")}**. Bundan sonra öneride bunları içeren tarifleri elerim. 🛡️ Bu not sadece bu tarayıcıda saklanır; "unut: alerjilerim" dersen silerim. Yine de etiketleri kontrol etmeyi unutma.`,`Noted: **${found.join(", ")}**. I'll filter out recipes with these from now on. 🛡️ It's saved only in this browser; say "forget: my allergies" to clear it. Still check labels.`);
+        if(tok(n).length<=3){ctx.q={type:"allergy"};return T2("Bunu tam tanıyamadım. Yumurta, süt, gluten, kuruyemiş, yer fıstığı, soya, susam, balık ya da kabuklu deniz ürünlerinden hangisi?","I didn't recognise that one. Is it egg, milk, gluten, nuts, peanuts, soy, sesame, fish or shellfish?")}
+        return null}
+      case "occasion":{
+        if(yes||/tatli|pasta|kek|dessert|cake/.test(n)){ctx.slots=S0();ctx.slots.dessert=true;ctx.slots.asked=2;return answerFromSlots(ctx.slots,T2("Kutlama için tatlıdan başlayalım:","For a celebration, let's start with dessert:"))}
+        if(no)return T2("Olur, o zaman sadece sohbet edelim. 🙂 Ne oldu, anlatmak ister misin?","Okay, then let's just chat. 🙂 What happened, want to tell me?");
+        return null}
+      case "mood_food":{
+        if(yes){return offerQuick({minutes:25,easy:true,noDessert:true},T2("Güzel, kolay ve hızlı bir şey bulayım:","Great, let me find something easy and quick:"))}
+        if(no)return T2("Tamam. O zaman sohbet edelim; bugün nasıl geçti?","Okay. Then let's chat; how was your day?");return null}
+      case "ate":{
+        if(yes){chips([T2("Yemek öner","Suggest a dish")]);return T2("Güzel! 😊 Ne yedin, beğendin mi? İstersen bir sonraki öğün için fikir vereyim.","Nice! 😊 What did you have, did you enjoy it? I can give ideas for your next meal if you like.")}
+        if(no)return offerQuick({minutes:25,easy:true,noDessert:true},T2("O zaman bir şeyler yiyelim, aç karnına her şey daha zor. 🙂 Kolay bir şey bulayım:","Then let's get you something, everything's harder on an empty stomach. 🙂 Let me find an easy one:"));
+        return null}
+      case "plan":{
+        if(yes){return T2("Güzel! Ne düşünüyorsun? Söyle, birlikte tamamlayalım; ya da elindeki malzemeleri yaz, ona göre bakayım. 🙂","Nice! What are you thinking? Tell me and we'll refine it together, or list what you have and I'll look. 🙂")}
+        if(no){ctx.slots=S0();return nextStep(ctx.slots,T2("Hiç sorun değil, birlikte bakalım! 🙂","No problem, let's look together! 🙂"))}
+        return null}
+      default:return null}
+  }
+
+  function converse(text,n){
+    const E=en();
+    // --- sıfırlama / baştan başla ---
+    if(/^(sifirla|bastan basla|yeni konu|hepsini unut|reset|start over|new topic)\b/.test(n)){
+      ctx.slots=S0();ctx.lastFilters=null;ctx.ask=null;ctx.offer=null;ctx.q=null;ctx.step=-1;ctx.stepRecipe=null;ctx.lastList=[];
+      chips([T2("Yemek öner","Suggest a dish"),T2("Elimdekilerle tarif","Recipe from what I have")]);
+      return T2("Tamam, her şeyi bıraktım, baştan başlıyoruz. 🧼 Notlarını (sevdiklerin, alerjilerin) korudum. Ne yapalım?","Okay, I dropped everything; fresh start. 🧼 I kept your notes (likes, allergies). What shall we do?")}
+    // --- bekleyen soruya cevap ---
+    const pend=answerPending(text,n,"strict");if(pend!==null)return pend;
+    // --- notlar: alerji / sevdiği / sevmediği ---
+    let m=n.match(/(?:(.{2,30}?)\s+)?(?:alerjim|alerjisi var|alerjik(?:im)?|intoleransim)\b(?:\s+var)?/)||n.match(/allergic to (.{2,30})/)||n.match(/i have an? (.{2,20}) allergy/)||n.match(/(i'?m|i am) allergic\b/);
+    if(m&&!/\balerjen\b/.test(n)){
+      const item=(m[1]||m[2]||"").trim();
+      if(!item||item==="bir"||item==="benim"||item==="de"){ctx.q={type:"allergy"};chips([T2("Yumurta","Egg"),T2("Süt","Milk"),T2("Gluten","Gluten"),T2("Kuruyemiş","Nuts")]);return T2("Geçmiş olsun, alerjiler ciddi. 🛡️ Neye karşı alerjin var? (birden fazla yazabilirsin)","Allergies are serious, thanks for telling me. 🛡️ What are you allergic to? (you can list several)")}
+      const found=noteAllergy(item);
+      if(found.length)return T2(`Not aldım: **${found.join(", ")}**. Bundan sonra öneride bunları içeren tarifleri elerim. 🛡️ Bu not sadece bu tarayıcıda saklanır; "unut: alerjilerim" dersen silerim. Yine de ürün etiketlerini kontrol etmeyi unutma.`,`Noted: **${found.join(", ")}**. I'll filter out recipes containing these from now on. 🛡️ It's saved only in this browser; say "forget: my allergies" to clear it. Still check product labels.`);
+      ctx.q={type:"allergy"};return T2("Bunu tam tanıyamadım. Yumurta, süt, gluten, kuruyemiş, yer fıstığı, soya, susam, balık ya da kabuklu deniz ürünlerinden hangisi?","I didn't recognise that. Is it egg, milk, gluten, nuts, peanuts, soy, sesame, fish or shellfish?")}
+    if(/^(unut|forget)\s*:?\s*(alerji|allerg)/.test(n)){ctx.mem.allergies=[];saveMem();return T2("Alerji notlarını sildim.","Allergy notes cleared.")}
+    if(/^(unut|forget)\s*:?\s*(sevdik|sevmedik|tercih|notlar|likes|dislikes)/.test(n)){ctx.mem.likes=[];ctx.mem.likeIds=[];ctx.mem.dislikes=[];ctx.mem.avoid=[];saveMem();return T2("Sevdiklerini ve sevmediklerini sildim.","Likes and dislikes cleared.")}
+    if(/beni (taniyor|hatirliyor) musun|ne biliyorsun (bende|benim hakkimda)|benim hakkimda ne|do you (know|remember) me|what do you know about me/.test(n)){
+      const p=memLine();chips([T2("Notlarımı sil","Clear my notes")]);
+      return p.length?T2("Bu tarayıcıda senin için şunları not aldım:\n","Here's what I've noted for you in this browser:\n")+bullets(p)+"\n"+T2('İstersen "unut: sevdiklerim" ya da "unut: alerjilerim" de.','Say "forget: likes" or "forget: allergies" to clear them.'):T2("Henüz seninle ilgili bir not almadım. Sevdiğin ya da sevmediğin bir şey söylersen aklımda tutarım. 🙂","I haven't noted anything yet. Tell me something you like or dislike and I'll remember. 🙂")}
+    if(/^(notlarimi sil|clear my notes)/.test(n)){ctx.mem={likes:[],likeIds:[],dislikes:[],avoid:[],allergies:[],facts:{}};saveMem();return T2("Tüm notlarını sildim.","All your notes are cleared.")}
+    if(/(adim ne|ismim ne|beni nasil cagiriyorsun|what'?s my name)/.test(n))return ctx.userName?T2(`Adın **${ctx.userName}**. 😊`,`Your name is **${ctx.userName}**. 😊`):T2("Henüz adını söylemedin. Adını öğrenebilir miyim? ('Adım ...' yazman yeterli) 🙂","You haven't told me yet. May I know it? (just write 'My name is ...') 🙂");
+    const likeM=n.match(/(?:^|\s)(.{2,34}?)\s+(?:cok |asiri |bayagi |gercekten )?(?:severim|seviyorum|bayiliyorum|favorim|aşığım|asigim)\b/)||n.match(/\bi (?:really |absolutely )?(?:love|like|adore) (.{2,28})/);
+    const disM=n.match(/(?:^|\s)(.{2,34}?)\s+(?:hic |asla )?(?:sevmem|sevmiyorum|yemem|yemiyorum|istemem|hosuma gitmez|midem kaldirmaz|nefret ederim|yiyemem)\b/)||n.match(/\bi (?:really |absolutely )?(?:hate|dislike|don'?t like|can'?t stand|don'?t eat) (.{2,28})/);
+    if(disM&&!/^(ben|bu|su|o)$/.test(disM[1])){const it=itemClean(disM[1]);
+      if(/^(aci|acili|acisi)/.test(it)||/spicy|hot/.test(it)){ctx.prefs.spicy=-1;savePrefs();return T2("Anladım, acıyı sevmiyorsun; önerilerimi acısız tutacağım. 🙂","Got it, no spice for you; I'll keep suggestions mild. 🙂")}
+      const nd=noteDislike(disM[1],text);
+      if(nd)return VAR("dis",[T2(`Tamam, **${nd.label}** listende sevmediklerin arasında. `+(nd.ids.length?"Bundan sonra önerilerde bunu içeren tarifleri elerim. 🙅":"Önerirken aklımda tutarım. 🙅")+" Peki bunun yerine ne seversin?",`Okay, **${nd.label}** goes on your dislike list. `+(nd.ids.length?"I'll filter out recipes with it from now on. 🙅":"I'll keep it in mind. 🙅")+" What do you like instead?"),T2(`Not aldım: **${nd.label}** yok. 🙅 `+(nd.ids.length?"Önerilerde artık karşına çıkmaz. ":"")+"Hangi malzemeleri daha çok seversin?",`Noted: no **${nd.label}**. 🙅 `+(nd.ids.length?"It won't show up in suggestions now. ":"")+"Which ingredients do you enjoy most?")])}
+    if(likeM&&!/\b(bu|su|o)\s+(yemegi|tarifi)\b/.test(n)&&!findRecipe(text,true)){
+      const nl=noteLike(likeM[1],text);
+      if(nl){chips([T2(`${cap(nl.label)} ile bir şey öner`,`Suggest something with ${nl.label}`),T2("Hayır, sohbet edelim","No, just chat")]);
+        return VAR("like",[T2(`**${cap(nl.label)}** mi? Güzel seçim! 😋 Aklımda tutuyorum, önerilerde ona öncelik veririm. İstersen şimdi onunla bir şey bulayım.`,`**${cap(nl.label)}**? Great choice! 😋 I'll remember and favour it. Want me to find something with it now?`),T2(`Not aldım, **${nl.label}** sevdiklerin arasında. 🙂 Onu hangi yemeklerde yemeyi seversin?`,`Noted, **${nl.label}** is on your likes. 🙂 What dishes do you like it in?`)])}}
+    // --- görüş sorusu ---
+    for(const [rx,tr,eng] of OPINIONS)if(rx.test(n)){chips([T2("Hangi tarafsın?","Which side?"),T2("Başka bir tartışma","Another debate")]);return E?eng:tr}
+    if(/\b(sence|bence sen|your opinion|what do you think)\b/.test(n)&&!findRecipe(text,true)){
+      return VAR("opi",[T2("Benim tarafım: lezzet dört şeyin dengesi, **tuz, asit, yağ ve tazelik**. Sence yemek en çok hangisinden yoksun kalıyor? 🧂","My view: flavour is a balance of four things, **salt, acid, fat and freshness**. Which one do you think dishes miss most? 🧂"),T2("Dürüst olayım, damak çok kişisel; ama ben iyi malzemeyi sade bırakan tarafı tutarım. Sen daha baharatlı mı sever, yoksa sade mi? 🙂","Honestly taste is personal, but I side with letting good ingredients stay simple. Do you prefer spicy or simple? 🙂")])}
+    // --- yemek isteği gibi duruyorsa sohbete karışma ---
+    const isFoodAsk=findRecipe(text,true)||/\b(tarif|malzeme|kalori|oner|yerine|pisir|nasil yapil|how (do|to)|recipe|suggest|ingredients?)\b/.test(n)||cKeys(parseC(text,n)).length>=1&&!/\b(ben|bugun|dun|cok|biraz)\b/.test(n);
+    // --- Şef hakkında ---
+    if(/ne yersin|yemek yer misin|aciktin mi|karnin ac mi|do you eat|are you hungry/.test(n))return VAR("eat",[T2("Ben bir bilgisayar programıyım, yemek yiyemem ama sizin yemek yaptığınızı hayal etmek bana yetiyor! 😄 Sen bugün ne yedin?","I'm a computer program so I can't eat, but imagining you cooking is plenty for me! 😄 What did you eat today?"),T2("Karnım hiç acıkmıyor, bu yüzden tariflerde hep sizin lezzetinize bakıyorum. 🍽️ Sen en son ne güzel yedin?","I never get hungry, so I judge recipes only by what you'd enjoy. 🍽️ What's the best thing you ate lately?")]);
+    if(/uyur musun|uyuyor musun|uykun var mi|do you sleep/.test(n))return T2("Uyumam; sen yazdığında hemen buradayım. 🌙 Ama sen dinlenmeyi ihmal etme, iyi bir yemek de iyi bir uykudan sonra daha güzel olur.","I don't sleep; I'm here the moment you write. 🌙 But don't skip rest, good food tastes better after good sleep.");
+    if(/duygun var mi|hissediyor musun|mutlu musun|uzgun musun|do you have feelings|are you happy/.test(n))return T2("Sanırım insanlar gibi hissetmiyorum, ben kurallarla çalışan küçük bir program. Ama biriyle güzel bir yemeği konuşurken kullandığım kelimeler benim için en yakın mutluluk. 😊 Sen bugün nasılsın?","I don't think I feel like people do; I'm a small rule-based program. But talking about a good meal is the closest thing to happiness for me. 😊 How are you today?");
+    if(/chatgpt|gpt|claude|gemini|copilot|llama|openai|anthropic/.test(n)&&/misin|musun|mu\b|are you|is this/.test(n))return T2("Hayır, ben onlardan biri değilim. Ben Dünya Mutfağı'nın kendi küçük yapay zekâsıyım: kurallar, istatistik ve elle yazılmış mutfak bilgisiyle tarayıcında çalışıyorum, dışarıya soru göndermiyorum. Bu yüzden serbest sohbette onlar kadar bilgili değilim, ama yemek konusunda seninle olabildiğince ilgileniyorum. 🙂","No, I'm not any of those. I'm the Dünya Mutfağı site's own small AI: rules, statistics and hand-written cooking knowledge running in your browser, and I don't send your questions anywhere. So I'm not as knowledgeable in open chat, but I'll be as helpful as I can with food. 🙂");
+    if(/internete bagli misin|internet(siz)? calis|are you online|do you need internet/.test(n))return T2("Hayır, tarayıcının içinde çalışıyorum; sorularını bir sunucuya göndermiyorum. İnternet olmasa da tarifleri bilirim (fotoğraflar hariç). 🌐","No, I run inside your browser and don't send your questions to a server. I know the recipes even offline (photos aside). 🌐");
+    if(/hobin|ne yapmayi seversin|bos zamanin|your hobby|free time/.test(n))return T2("Hobim tarifleri birbirine bağlamak: hangi yemek hangisine yakışır, hangi malzeme neyin yerine geçer… 🧩 Senin hobilerin neler?","My hobby is connecting recipes: what goes with what, what can replace what… 🧩 What are your hobbies?");
+    if(/neler yapabilirsin|ne ise yararsin|nasil yardimci olursun|ne yapabilirsin|what can you do|how can you help/.test(n)){chips([T2("Yemek öner","Suggest a dish"),T2("Elimdekilerle tarif","Recipe from what I have"),T2("Bir mutfak sorusu","A cooking question")]);return CHAT_CAPS()}
+    if(/(kendin\w*|senin|sen)\s+hakkinda\s+bilgi|^hakkinda bilgi ver|kendini tanit|introduce yourself|tell me about yourself/.test(n))return T2("Ben **Şef**, Dünya Mutfağı'nın yapay zekâ yardımcısıyım. 👨‍🍳 Sitedeki "+RECIPES.length+" tarifi tanırım, yemek önerir, adım adım anlatır, malzemeye göre tarif bulur ve sohbet ederim. Sen kimsin, mutfakta nasılsın: yeni mi başlıyorsun, yoksa usta mı?","I'm **Chef**, the site's AI helper. 👨‍🍳 I know the "+RECIPES.length+" recipes here, suggest dishes, walk you through them, find recipes from your ingredients and chat. Who are you, and how are you in the kitchen: just starting, or a pro?");
+    const skill=n.match(/\b(acemiyim|yeni basliyorum|yeni basladim|hic yemek yapamam|yemek yapmayi bilmem|ustayim|iyi yemek yaparim|a beginner|just starting|i'?m a pro|i cook well)\b/);
+    if(skill){const k=/acemi|yeni|bilmem|yapamam|beginner|starting/.test(skill[0])?T2("acemi","beginner"):T2("deneyimli","experienced");ctx.mem.facts[T2("mutfak seviyesi","kitchen level")]=k;saveMem();
+      chips([T2("Kolay bir şey öner","Suggest something easy")]);
+      return k===T2("acemi","beginner")?T2("Harika, herkes bir yerden başlıyor! 🌱 Sana kolay ve affedici tarifler seçerim; takıldığın yerde de sorabilirsin. Kolay bir şeyle başlayalım mı?","Great, everyone starts somewhere! 🌱 I'll pick easy, forgiving recipes and you can ask whenever you're stuck. Shall we start with something easy?"):T2("Süper, o zaman biraz iddialı tarifler de çıkarabilirim. 👨‍🍳 Bugün kendini zorlamak ister misin?","Great, then I can bring out more ambitious recipes. 👨‍🍳 Feel like a challenge today?")}
+    // --- ruh hâli ve gün anlatımı ---
+    const OCC=[
+      [/dogum gunu|birthday|yil donumu|anniversary|kutlama|mezuniyet/,()=>{ctx.q={type:"occasion"};return T2("Kutlama mı? Ne güzel! 🎂 Dört kişi mi kırk kişi mi, bilmiyorum ama tatlı mutlaka olmalı. Önce tatlı seçeneklerine bakalım mı?","A celebration? Lovely! 🎂 Whatever the headcount, there has to be dessert. Shall we look at dessert options first?")}],
+      [/(sevgilim|kiz arkadasim|erkek arkadasim|\besim\b|romantik|date night|girlfriend|boyfriend|my wife|my husband|romantic|candle)/,()=>{const mn=menuFor(T2("Romantik bir akşam için hafif ama etkileyici bir menü: 🕯️","A light but impressive menu for a romantic evening: 🕯️"));return mn||T2("Romantik bir akşam mı? 🕯️ Çok uğraştırmayan ama hava atan bir şey bulalım: Hafif bir çorba, güzel bir ana yemek ve küçük bir tatlı.","A romantic evening? 🕯️ Let's find something that's not too fussy but impressive.")}],
+      [/misafir|arkadaslar (geliyor|gelecek)|aile (geliyor|gelecek)|akraba|davet|friends (are )?(coming|visiting)|guests|people over|family (is )?coming|having (friends|people)/,()=>{ctx.q={type:"guests"};chips(["2","4","6","8"]);return T2("Misafir mi geliyor, ne güzel! 🎉 Kaç kişi olacaksınız?","Guests coming, how nice! 🎉 How many of you will there be?")}],
+      [/\b(sinav|vize|final|odev|ders calis|exam|midterm|deadline)\b/,()=>offerQuick({minutes:20,easy:true,noDessert:true},T2("Sınav dönemi zor, farkındayım. 📚 Düzgün beslenmek odaklanmaya yardım eder; uzun uğraştırmayan bir şey bulayım:","Exam time is tough, I know. 📚 Eating properly helps focus; let me find something quick:"))],
+      [/\b(piknik|kamp|yolculuk|seyahat|picnic|camping|road trip)\b/,()=>menuFor(T2("Piknik/yol için taşınabilir ve soğuk da güzel olanlar: 🧺","Portable dishes that taste good cold, for a picnic or trip: 🧺"))||null],
+      [/\b(iftar|sahur|ramazan|bayram|kandil)\b/,()=>menuFor(T2("Sofraya yakışan bir menü: 🌙","A menu that suits the table: 🌙"),"tr")],
+      [/\b(yilbasi|noel|christmas|new year|kutlama yemegi)\b/,()=>menuFor(T2("Yılbaşı/özel akşam için bir menü: 🎄","A menu for a festive evening: 🎄"))],
+      [/\b(ogrenciyim|ogrenci evi|param yok|butcem dar|ucuz|ekonomik|cheap|on a budget|student)\b/,()=>offerQuick({minutes:30,easy:true,noDessert:true},T2("Bütçe dostu ve basit malzemeli bir şey bulalım: 💸","Let's find something budget-friendly with simple ingredients: 💸"))],
+      [/\b(hasta(yim)?|grip|usuttum|ates(im)?|bogazim|oksuruk|nezle|i'?m sick|have a cold|sore throat)\b/,()=>{const r=RECIPES.find(x=>x.key==="tr-0");ctx.q=null;ctx.lastRecipe=r;ctx.offer={type:"steps",r};chips([T2("Evet, anlat","Yes, walk me through"),T2("Başka öner","Something else")]);
+        return T2("Geçmiş olsun! 🤒 Sıcak bir çorba hafif ve rahatlatıcı olur: "+link(r)+". Şikâyetin sürerse mutlaka bir sağlık uzmanına danış, ben sadece yemek önerebilirim. Tarifini anlatayım mı?","Get well soon! 🤒 A warm soup is light and soothing: "+link(r)+". If it persists, please see a health professional; I can only suggest food. Shall I walk you through it?")}]
+    ];
+    for(const [rx,fn] of OCC)if(rx.test(n)&&!/\b(tarif|nasil yapil)\b/.test(n)){const out=fn();if(out)return out}
+    const MOODS2=[
+      [/yorgun|yoruldum|yorulmus|bitkin|halsiz|enerjim yok|uykum var|tukendim|exhausted|tired|worn out/,
+        ()=>offerQuick({minutes:20,easy:true,noDessert:true},VAR("tired",[T2("Yorgun bir gün demek. 😮‍💨 Uğraştırmayan, kolay bir şey bulalım:","Sounds like a tiring day. 😮‍💨 Let's find something easy:"),T2("Anlıyorum, bugün mutfakta uzun kalmak istemezsin. Hızlı bir şey bakalım:","I get it, you don't want a long time in the kitchen today. A quick one:")]))],
+      [/stres|gergin|bunaldim|kaygi|endise|stressed|anxious|overwhelmed/,
+        ()=>{ctx.q={type:"mood_food"};chips([T2("Evet","Yes"),T2("Hayır","No")]);return VAR("stress",[T2("Bunu duyduğuma üzüldüm. 🫶 Birkaç yavaş nefes (4 saniye al, 4 tut, 6 ver) çoğu zaman biraz yardımcı olur. İstersen hızlı ve kolay bir şey bulayım, mutfakta elini meşgul etmek bile rahatlatır. Bulayım mı?","Sorry to hear that. 🫶 A few slow breaths (in 4, hold 4, out 6) often help a bit. Want me to find something quick and easy? Keeping your hands busy in the kitchen can be calming. Shall I?"),T2("Zor bir dönemden geçiyor olabilirsin. 🫶 Kafanı toplamak için küçük, kolay bir tarif iyi gelebilir. Bir şey bulayım mı?","You might be going through a lot. 🫶 A small, easy recipe can help clear your head. Shall I find one?")])}],
+      [/uzgun|mutsuz|moralim bozuk|canim sikkin|kederli|aglad|\bsad\b|feel down|feeling low|depress/,
+        ()=>{ctx.q={type:"vent"};chips([T2("Anlatayım","Let me tell you"),T2("Teselli yemeği öner","Suggest comfort food")]);return VAR("sad",[T2("Üzgün olduğunu duyduğuma üzüldüm. 💛 İstersen ne olduğunu anlat, dinlerim. Anlatmak istemezsen de olur.","I'm sorry you're feeling low. 💛 Tell me what happened if you like, I'll listen. And that's okay if you'd rather not."),T2("Moralin bozuk, sana sarılabilseydim. 🫂 Biraz anlatmak ister misin, yoksa sıcak bir şeyler mi konuşalım?","I wish I could give you a hug. 🫂 Would you like to talk about it, or shall we talk about something warm to eat?")])}],
+      [/yalnizim|yalniz hissed|kimsem yok|lonely|feel alone/,
+        ()=>{ctx.q={type:"vent"};return T2("Yalnız hissetmek zor. 💛 Burada seninle konuşuyorum, istediğin kadar. Ne zamandır böyle hissediyorsun, anlatmak ister misin? Bir de sevdiğin biriyle birlikte bir şey pişirmek bazen çok iyi gelir.","Feeling lonely is hard. 💛 I'm here to talk as long as you like. Want to tell me more? Cooking something with someone you like can really help, too.")}],
+      [/mutluyum|cok iyiyim|harikayim|keyfim yerinde|heyecanliyim|sevindim|i'?m happy|feeling great|excited/,
+        ()=>{chips([T2("Evet, tatlı öner","Yes, suggest dessert"),T2("Sohbet edelim","Let's chat")]);ctx.q={type:"occasion"};return VAR("happy",[T2("Ne güzel, enerjin bana da geçti! 😄 Bir kutlama gibi bir şey mi var? İstersen bunu bir tatlıyla taçlandıralım.","Lovely, your energy is catching! 😄 Is there something to celebrate? Let's top it with a dessert."),T2("Buna çok sevindim! 🎉 Sebebini merak ettim, anlatır mısın? İstersen güzel bir yemekle kutlayalım.","So glad to hear it! 🎉 I'm curious what's behind it. Shall we celebrate with a nice dish?")])}],
+      [/sikildim|sikiliyorum|canim sikiliyor|bored|i'?m bored/,
+        ()=>{chips([T2("İlginç bir bilgi","A fun fact"),T2("Şaka yap","Tell me a joke"),T2("Yemek öner","Suggest a dish")]);return VAR("bored",[T2("Sıkıntıyı yemekle dağıtmak da bir yol! 😄 Ne yapalım: ilginç bir mutfak bilgisi mi, şaka mı, yoksa yeni bir tarif keşfi mi?","Fighting boredom with food is a fine way! 😄 What shall we do: a fun food fact, a joke, or discover a new recipe?"),T2("Hadi bir şeyler yapalım! İlginç bir bilgi, bir şaka ya da hiç yapmadığın bir ülkenin tarifi, hangisi?","Let's do something! A fun fact, a joke or a recipe from a country you've never cooked, which one?")])}],
+      [/sinirli|sinirlendim|kiziyorum|cok kizgin|angry|furious|annoyed/,
+        ()=>T2("Seni anlıyorum. 😮‍💨 Biraz nefes al. Mutfakta hamur yoğurmak ya da sebze doğramak gerçekten sinir atmaya yarıyor. İstersen anlat, ne oldu?","I hear you. 😮‍💨 Take a breath. Kneading dough or chopping vegetables really does help let off steam. Tell me what happened if you like.")],
+    ];
+    for(const [rx,fn] of MOODS2)if(rx.test(n)&&!/\b(tarif|nasil yapil)\b/.test(n)){const out=fn();if(out)return out}
+    // --- merak / bilgi ---
+    if((/ilginc|enteresan|bilgi ver|bir sey (anlat|ogret)|fun fact|interesting|tell me something|trivia/.test(n)&&!findRecipe(text,true)&&!kbFind(n))||(ctx.lastTopic==="fact"&&ctx.lastTopicTurn===ctx.turns-1&&/^(bir tane daha|bir daha|baska|bir tane|daha|another|more|one more|devam)\b/.test(n))){ctx.lastTopic="fact";ctx.lastTopicTurn=ctx.turns;chips([T2("Bir tane daha","Another one"),T2("Yemek öner","Suggest a dish")]);return "💡 "+VAR("fact",E?CFACTS_EN:CFACTS_TR)}
+    // --- söylem: neden / peki / evet / hayır ---
+    if(/^(neden|niye|why|ne icin|peki neden)\??$/.test(n)||/^(neden|niye) (bunu|onu|bunlari|bunlar)/.test(n)){
+      const f=ctx.turns-(ctx.lfTurn||0)<=2?ctx.lastFilters:null;
+      if(f){const bits=[];if(f.minutes)bits.push(T2(`${f.minutes} dk altında`,`under ${f.minutes} min`));if(f.d&&f.d.length)bits.push(f.d.join(", "));if(f.a&&f.a.length)bits.push(T2(f.a.join(", ")+" içermeyen",f.a.join(", ")+"-free"));if(f.country)bits.push(T2("seçtiğin mutfak","your chosen cuisine"));if(f.ings&&f.ings.length)bits.push(T2("elindeki malzemeler","your ingredients"));if(f.easy)bits.push(T2("kolay olması","being easy"));
+        return T2("Önerileri söylediklerine göre seçtim"+(bits.length?": "+bits.join(", "):"")+". Ayrıca fotoğrafı olan ve özenle hazırlanmış tariflere biraz öncelik veriyorum. Beğenmediysen neyi değiştireyim?","I picked them from what you told me"+(bits.length?": "+bits.join(", "):"")+". I also slightly favour recipes with photos and carefully written ones. If you don't like them, what should I change?")}
+      if(ctx.lastRecipe)return T2(`${link(ctx.lastRecipe)} için neyi merak ediyorsun? Hikâyesi, malzemesi ya da neden böyle yapıldığı hakkında konuşabiliriz.`,`What are you curious about for ${link(ctx.lastRecipe)}? We can talk about its story, ingredients or why it's made that way.`)}
+    if(/^(anlamadin|yanlis anladin|hayir onu demedim|onu demedim|olmadi|yanlis|that'?s wrong|you got it wrong|not what i meant)\b/.test(n)){
+      chips([T2("Baştan başla","Start over"),T2("Yemek öner","Suggest a dish")]);
+      return VAR("wrong",[T2("Kusura bakma, yanlış anlamış olabilirim. 🙏 Bir daha, biraz farklı kelimelerle söyler misin? İstersen 'baştan başla' yaz, önceki isteklerimi bırakayım.","Sorry, I may have misunderstood. 🙏 Could you say it again in different words? Or type 'start over' and I'll drop my earlier assumptions."),T2("Haklısın, bu sefer tam yakalayamadım. 🙏 Ne istediğini bir cümleyle anlatır mısın? Gerekirse tüm filtreleri sıfırlarım.","Fair, I didn't catch that one. 🙏 Could you describe in one sentence what you want? I can reset all filters if needed.")])}
+    if(/^(tekrar (soyle|yaz)|bir daha (soyle|yaz)|repeat that|say that again)/.test(n)&&ctx.lastBot)return ctx.lastBot;
+    if(/^(peki|yani|ee+|e ne|sonra|and then|so)\??$/.test(n)){chips([T2("Yemek öner","Suggest a dish"),T2("İlginç bir bilgi","A fun fact")]);return T2("Seni dinliyorum. 🙂 Ne yapalım: yemek mi önereyim, bir şey mi soracaksın?","I'm listening. 🙂 What shall we do: suggest a dish, or do you have a question?")}
+    if(/^(bilmiyorum|bilemedim|karar veremedim|i don'?t know|not sure)\b/.test(n)){ctx.q={type:"taste"};chips([T2("Tatlı","Sweet"),T2("Tuzlu","Savoury"),T2("Fark etmez","Either")]);return T2("Sorun değil, birlikte daraltalım. 🙂 Canın daha çok **tatlı** mı yoksa **tuzlu** mu bir şey çekiyor?","No problem, let's narrow it down. 🙂 Are you more in the mood for something **sweet** or **savoury**?")}
+    if(/^(evet|olur|tabi|tabii|isterim|yes|sure|ok|okay|tamam|hadi)\.?$/.test(n)&&!ctx.offer&&!ctx.ask&&!ctx.step>=0){chips([T2("Yemek öner","Suggest a dish"),T2("Sohbet edelim","Let's chat")]);return T2("Süper! 😄 Neye evet dediğimizi tam çıkaramadım, ne yapalım: yemek mi önereyim, yoksa sohbet mi edelim?","Great! 😄 I'm not sure what we agreed on; shall I suggest a dish, or would you like to chat?")}
+    if(/^(hayir|yok|no|nope|istemem)\.?$/.test(n)&&!ctx.offer&&!ctx.ask){chips([T2("Başka bir şey öner","Suggest something else"),T2("Sohbet edelim","Let's chat")]);return T2("Tamam. 🙂 Peki ne yapalım, başka bir şey mi önereyim, yoksa sohbet mi edelim?","Okay. 🙂 What shall we do, suggest something else, or chat?")}
+    {const pf=answerPending(text,n,"free");if(pf!==null)return pf}
+    // --- gün anlatımı ("bugün ... ", "dün ...", "az önce ...") ---
+    if(!isFoodAsk&&/\b(bugun|dun|az once|sabah|aksam|bu hafta|hafta sonu|iste|okulda|evde|today|yesterday|this morning|tonight)\b/.test(n)&&tok(n).length>=3){
+      const dv=Math.random()<.5;ctx.q={type:dv?"ate":"plan"};chips([T2("Evet","Yes"),T2("Hayır","No")]);
+      return dv?T2("Hımm, anlıyorum. 🙂 Bugün hiç düzgün bir şey yedin mi?","Hmm, I see. 🙂 Did you get a proper meal today?"):T2("Güzel, günün hakkında konuşmak iyi geliyor. 🙂 Bu akşam ya da yarın için yemek planın var mı?","Nice, talking about your day is good. 🙂 Any food plans for tonight or tomorrow?")}
+    return null;
+  }
+  // belirsiz cümleler için konuşma tabanlı geri dönüş: anlamadan menü sıralamaz, önce sohbeti sürdürür
+  function freeReply(text,n){
+    {const se=kbSoft(n);if(se)return kbReply(se,true)}
+    ctx.unk++;
+    const POS=/guzel|harika|super|iyi|sevdim|mutlu|tatli|lezzetli|nefis|great|nice|love|good|awesome/,NEG=/kotu|berbat|igrenc|sevmedim|yanlis|olmuyor|sinir|bad|awful|hate|terrible|wrong/;
+    const foods=findIngredients(text),rec=findRecipe(text);
+    let ack;
+    if(NEG.test(n))ack=VAR("fneg",[T2("Hımm, pek iyi gitmemiş gibi. 😕","Hmm, doesn't sound great. 😕"),T2("Bunu duyduğuma üzüldüm.","Sorry to hear that.")]);
+    else if(POS.test(n))ack=VAR("fpos",[T2("Ne güzel! 😊","Nice! 😊"),T2("Buna sevindim.","Glad to hear it.")]);
+    else ack=VAR("fneu",[T2("Seni dinliyorum.","I'm listening."),T2("Hımm, anlıyorum.","Hmm, I see.")]);
+    if(rec){ctx.lastRecipe=rec;chips([T2("Nasıl yapılır?","How do I make it?"),T2("Hikâyesi ne?","Its story?")]);return `${ack} `+T2(`${link(rec)} hakkında konuşmak istiyorsan söyle: tarifini, malzemesini ya da hikâyesini anlatabilirim. Ne öğrenmek istersin?`,`If you'd like to talk about ${link(rec)}, I can tell you its recipe, ingredients or story. What would you like?`)}
+    if(foods.length){const lab=ING.filter(g=>foods.includes(g.id)).map(g=>PN(PANTRY_BY[g.id])||g.words[0]).slice(0,2).join(" ve ");chips([T2(`${cap(lab)} ile bir şey öner`,`Suggest something with ${lab}`),T2("Hayır, sohbet","No, just chat")]);
+      return `${ack} `+T2(`**${cap(lab)}** geçti; onunla bir şey pişirmek ister misin, yoksa sadece sohbet mi ediyoruz?`,`You mentioned **${lab}**; shall we cook something with it, or are we just chatting?`)}
+    if(ctx.unk>=2){ctx.unk=0;return askWhat(n)}
+    chips([T2("Yemek öner","Suggest a dish"),T2("Neler yapabilirsin?","What can you do?"),T2("İlginç bir bilgi","A fun fact")]);
+    return `${ack} `+VAR("fq",[T2("Tam yakalayamadım ama konuşmaya hazırım. Bunu biraz daha açar mısın, yoksa yemekle mi ilgili?","I didn't fully catch that but I'm happy to talk. Could you say a bit more, or is it about food?"),T2("Bunu yemekle bağlayabilirsek sana daha iyi yardım ederim. Biraz daha anlatır mısın?","If we can link it to food I can help better. Could you tell me a bit more?")])
+  }
+
+  // ===== Chat v3: bilgi tabanı motoru, oyunlar, hesaplayıcılar, sohbet komutları =====
+  const KB3={ready:false,tr:[],en:[]};
+  function kbInit(){
+    if(KB3.ready)return true;const K=window.SEF_KB;if(!K)return false;
+    const parse=e=>{const alts=String(e[0]).split("|").map(ks=>ks.trim().split(/\s+/).map(g=>{
+      const out=[];g.split("/").forEach(a=>{a=N(String(a).replace(/_/g," ")).trim();if(!a)return;out.push(a);
+        if(a.length>3&&!a.includes(" ")){const l=a.slice(-1);if(l==="k")out.push(a.slice(0,-1)+"g");else if(l==="p")out.push(a.slice(0,-1)+"b")}});
+      return out}).filter(g=>g.length)).filter(a=>a.length);return{alts,a:e[1]}};
+    KB3.tr=(K.kb||[]).map(parse);KB3.en=(K.en||[]).map(parse);
+    if(K.facts&&typeof CFACTS_TR!=="undefined")K.facts.forEach(f=>{if(!CFACTS_TR.includes(f))CFACTS_TR.push(f)});
+    const AL={parfait:"parfe",gratin:"graten",souffle:"sufle",ganache:"ganaj",praline:"pralin",fondant:"fondan",hollandaise:"hollandez",deglaze:"deglase",julienne:"julyen",sorbet:"sorbe",meringue:"beze",bechamel:"bechamel",sashimi:"ceviche",quinoa:"kinoa",zahter:"zaatar","za'atar":"zaatar",kefir:"kefir",kunefe:"kunefe",mantı:"manti",guvec:"guvec",konfi:"confit","sous-vide":"sous vide",sousvide:"sous vide",bruleé:"brulee",kuskus:"kuskus",couscous:"kuskus",probiotic:"probiyotik",hunkar:"hunkar begendi","imam bayildi":"imam bayildi",pastırma:"pastirma",tempeh:"tempeh",pose:"pose",poche:"pose"};
+    for(const a of Object.keys(AL)){const t=AL[a];if(K.gloss[t]&&!K.gloss[a])K.gloss[a]=K.gloss[t]}
+    KB3.ready=true;return true}
+  const kbTokMatch=(a,t)=>t===a||(a.length>3?t.startsWith(a):(a.length>=2&&t.startsWith(a)&&t.length<=a.length+2));
+  function kbScore(alt,toks,ns,soft){
+    let score=0,hit=0;
+    for(const g of alt){let ok=0;
+      for(const a of g){
+        if(a.includes(" ")){if(ns.includes(" "+a)&&a.length+4>ok)ok=a.length+4}
+        else if(a.length>ok){for(const t of toks)if(kbTokMatch(a,t)){ok=a.length;break}}
+      }
+      if(ok){score+=ok;hit++}else if(!soft)return 0}
+    return soft?{score,hit}:score+alt.length*20}
+  function kbFind(n){
+    if(!kbInit())return null;const toks=tok(n),ns=" "+toks.join(" ")+" ",arr=en()?KB3.en:KB3.tr;
+    let best=null,bs=0;
+    for(const e of arr)for(const alt of e.alts){if(alt.length<2&&toks.length>5)continue;const s=kbScore(alt,toks,ns,false);if(s>bs){bs=s;best=e}}
+    return best}
+  function kbSoft(n){
+    if(!kbInit())return null;const toks=tok(n),ns=" "+toks.join(" ")+" ",arr=en()?KB3.en:KB3.tr;
+    let best=null,bs=0,second=0;
+    for(const e of arr)for(const alt of e.alts){if(alt.length<3)continue;const r=kbScore(alt,toks,ns,true);
+      if(r.hit>=2&&r.hit>=alt.length-1){const s=r.score+r.hit*15;if(s>bs){second=bs;bs=s;best=e}else if(s>second)second=s}}
+    return best&&bs>second?best:null}
+  const KB_CLOSE=()=>VAR("kbclose",["","","",T2("\n\nBaşka merak ettiğin bir şey var mı? 🙂","\n\nAnything else on your mind? 🙂"),T2("\n\nİstersen buna uygun bir tarif de önerebilirim. 🍽️","\n\nI can suggest a matching recipe too if you like. 🍽️"),""]);
+  function kbReply(e,soft){
+    const parts=e.a.split("||");
+    ctx.kbMore=parts.length>1?{parts,i:1}:null;ctx.k3=null;ctx.q=null;
+    chips(parts.length>1?[T2("Devamını anlat","Tell me more"),T2("Yemek öner","Suggest a dish")]:VAR("kbchips",[[T2("Yemek öner","Suggest a dish"),T2("İpucu ver","Give me a tip")],[T2("İlginç bir bilgi","A fun fact"),T2("Şaka yap","Tell a joke")],[T2("Bilgi yarışması","Quiz me"),T2("Neler yapabilirsin?","What can you do?")]]));
+    return (soft?T2("Tam emin değilim ama sanırım şunu soruyorsun: ","I'm not completely sure, but I think you're asking: ")+"\n\n":"")+parts[0]+(parts.length>1?"":KB_CLOSE())}
+  function kbMore(){
+    const m=ctx.kbMore;if(!m)return null;const p=m.parts[m.i++];
+    if(m.i>=m.parts.length){ctx.kbMore=null;chips([T2("Yemek öner","Suggest a dish"),T2("İpucu ver","Give me a tip")])}else chips([T2("Devamını anlat","Tell me more")]);
+    return p}
+
+  // ---- sözlük
+  function glossFind(n){
+    const K=window.SEF_KB;if(!K||!K.gloss)return null;const ns=" "+tok(n).join(" ")+" ";let best=null,bl=0;
+    for(const k of Object.keys(K.gloss)){const kk=N(k);if(ns.includes(" "+kk+" ")||ns.includes(" "+kk)&&kk.length>4){if(kk.length>bl){bl=kk.length;best=k}}}
+    return best}
+
+  // ---- oyunlar
+  const escRx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  function gameNext(){
+    const g=ctx.game,K=window.SEF_KB,arr=g.kind==="riddle"?K.riddles:K.trivia,key="g_"+g.kind;
+    let used=ctx.said[key]||(ctx.said[key]=[]);let c=arr.map((_,i)=>i).filter(i=>!used.includes(i));
+    if(!c.length){ctx.said[key]=used=[];c=arr.map((_,i)=>i)}
+    const i=c[Math.floor(Math.random()*c.length)];used.push(i);g.cur=arr[i];g.tries=0;g.asked++;
+    chips([T2("İpucu","Hint"),T2("Pas","Skip"),T2("Bitir","Stop")]);
+    return g.kind==="riddle"?`🧩 **${T2("Bilmece","Riddle")}**\n${g.cur.q}`:`❓ **${T2("Soru","Question")} ${g.asked}/${g.total}**\n${g.cur.q}`}
+  function gameStart(kind){
+    ctx.q=null;ctx.offer=null;ctx.kbMore=null;
+    if(en()&&!(kind==="riddle"?window.SEF_KB.riddlesEn:window.SEF_KB.quizEn))return T2("","Games are in Turkish for now; try \"suggest a dish\" or ask a cooking question! 🙂");
+    ctx.game={kind,score:0,asked:0,total:kind==="quiz"?5:1,cur:null,tries:0};
+    return (kind==="quiz"?T2("Hadi bilgi yarışması! 🏆 5 soru soracağım; \"pas\", \"ipucu\" ya da \"bitir\" diyebilirsin.\n\n","Let's play a quiz! 🏆 Five questions; say \"skip\", \"hint\" or \"stop\" any time.\n\n"):"")+gameNext()}
+  function gameEnd(){
+    const g=ctx.game;ctx.game=null;
+    chips([T2("Bilgi yarışması","Quiz me"),T2("Bilmece sor","Ask a riddle"),T2("Yemek öner","Suggest a dish")]);
+    ctx.k3={kind:g.kind};
+    if(g.kind==="quiz"){const sc=g.score,tot=g.answered||0;if(!tot)return T2("Tamam, yarışmayı bıraktık. 🙂","Okay, quiz stopped. 🙂");
+      return T2(`🏁 **Skor: ${sc}/${tot}**. `+(sc>=tot-0&&tot>=4?"Mutfak profesörü gibisin! 🎓":sc>=Math.ceil(tot/2)?"Fena değil, mutfakta gelişiyorsun! 👏":"Yeni şeyler öğrenmek de güzel, bir tur daha? 😊"),`🏁 **Score: ${sc}/${tot}**.`)}
+    return T2("Tamam, bilmeceyi bıraktık. 🙂 İstersen bir tane daha sorarım.","Okay, we'll leave the riddle. 🙂")}
+  function gameAnswer(text,n){
+    const g=ctx.game;if(!g)return null;const toks=tok(n);
+    if(/^(dur|bitir|cik|yeter|vazgec|istemiyorum|stop|quit|exit|enough)\b/.test(n))return gameEnd();
+    if(/^(ipucu|hint)\b/.test(n)){const t=g.cur.t.replace(/\s*\(.*\)/,"");return T2(`💡 İpucu: **${t.charAt(0)}** ile başlıyor, **${t.replace(/\s/g,"").length}** harfli.`,`💡 Hint: starts with **${t.charAt(0)}**.`)}
+    const skip=/^(pas|gec|bilmiyorum|cevap|cevabi|soyle|i give up|skip|pass|dont know|don't know|idk)\b/.test(n);
+    if(!skip&&(toks.length>6||(/\?/.test(text)&&toks.length>3))){ctx.game=null;return null}
+    const ok=!skip&&g.cur.a.some(a=>new RegExp("(^|\\s)"+escRx(a)).test(" "+n));
+    let out;
+    if(ok){g.score++;out=VAR("gok",[T2("✅ Doğru!","✅ Correct!"),T2("✅ Bravo, bildin!","✅ Nice one!"),T2("✅ Harika, tam isabet!","✅ Spot on!")])+` **${g.cur.t}**`}
+    else if(skip||++g.tries>=2){out=T2(`Cevap: **${g.cur.t}**. 🙂`,`Answer: **${g.cur.t}**. 🙂`)}
+    else{chips([T2("İpucu","Hint"),T2("Pas","Skip"),T2("Bitir","Stop")]);return T2("Olmadı, bir daha dene! 🤔 (\"ipucu\" ya da \"pas\" diyebilirsin)","Not quite, try again! 🤔 (say \"hint\" or \"skip\")")}
+    g.answered=(g.answered||0)+1;
+    if(g.asked<g.total)return out+"\n\n"+gameNext();
+    if(g.kind==="riddle"){ctx.game=null;ctx.k3={kind:"riddle"};chips([T2("Bir tane daha","One more"),T2("Bilgi yarışması","Quiz me"),T2("Şaka yap","Tell a joke")]);return out+"\n\n"+T2("Bir tane daha sorayım mı?","Another one?")}
+    return out+"\n\n"+gameEnd()}
+
+  // ---- hesaplayıcılar
+  const DENS3=[["toz seker|seker|sugar",180,"toz şeker"],["pudra seker|powdered sugar|icing sugar",110,"pudra şekeri"],["esmer seker|brown sugar",165,"esmer şeker"],["un|flour",110,"un"],["pirinc|rice",170,"pirinç"],["bulgur",140,"bulgur"],["irmik|semolina",140,"irmik"],["mercimek|lentils?",160,"mercimek"],["nohut|chickpeas?",170,"nohut"],["yulaf|oats?",80,"yulaf"],["sut|milk",205,"süt"],["yogurt|yoghurt",210,"yoğurt"],["su|water",200,"su"],["sivi yag|aycicek yag|zeytinyag|yag|oil",180,"sıvı yağ"],["tereyag|margarin|butter",190,"tereyağı"],["bal|honey",280,"bal"],["pekmez|molasses",285,"pekmez"],["tuz|salt",240,"tuz"],["kakao|cocoa",80,"kakao"],["nisasta|cornstarch|corn starch",110,"nişasta"]];
+  const UNITS=[["yemek kasig\\w*|\\byk\\b|tablespoons?|\\btbsp\\b","yemek kaşığı","v",15],["tatli kasig\\w*|\\btk\\b","tatlı kaşığı","v",10],["cay kasig\\w*|\\bck\\b|teaspoons?|\\btsp\\b","çay kaşığı","v",5],["cay bardag\\w*","çay bardağı","v",100],["kahve fincan\\w*|fincan\\w*","fincan","v",60],["su bardag\\w*|bardak\\w*|glass(?:es)?","su bardağı","v",200],["\\bcups?\\b","cup","v",240],["fl\\.? ?oz|fluid ounces?","fl oz","v",29.57],["mililitre\\w*|\\bml\\b","ml","v",1],["desilitre\\w*|\\bdl\\b","dl","v",100],["litre\\w*|\\blt\\b|\\bliters?\\b|\\blitres?\\b","litre","v",1000],["kilogram\\w*|\\bkg\\b|\\bkilo\\w*","kg","w",1000],["gram\\w*|\\bgr\\b|\\bg\\b","g","w",1],["\\bons\\b|\\boz\\b|ounces?","oz","w",28.35],["pound\\w*|\\blbs?\\b","lb","w",453.6]];
+  const NUMW={yarim:.5,ceyrek:.25,"bir bucuk":1.5,bir:1,iki:2,uc:3,dort:4,bes:5,alti:6,yedi:7,sekiz:8,dokuz:9,on:10,"iki bucuk":2.5,half:.5,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+  const fmtN=x=>{if(!isFinite(x))return"?";const a=Math.abs(x);const r=a>=100?Math.round(x):a>=10?Math.round(x*10)/10:Math.round(x*100)/100;return String(r).replace(".",en()?".":",")};
+  function parseQ(n){
+    let best=null;
+    for(const [rx,lab,type,f] of UNITS){
+      const re=new RegExp("(\\d+(?:[.,]\\d+)?|iki bucuk|bir bucuk|yarim|ceyrek|half|one|two|three|four|five|six|seven|eight|nine|ten|bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on)\\s*(?:adet\\s*)?(?:"+rx+")","i");
+      const m=re.exec(n);if(m&&(!best||m.index<best.i||(m.index===best.i&&m[0].length>best.len))){
+        const raw=m[1].replace(",",".");const q=/^\d/.test(raw)?parseFloat(raw):NUMW[raw];best={i:m.index,len:m[0].length,q,lab,type,f,end:m.index+m[0].length}}}
+    return best}
+  function dens(n){for(const [ks,d,nm] of DENS3){for(const k of ks.split("|"))if(new RegExp("(^|\\s)"+k).test(" "+n))return {d,k:nm}}return null}
+  function convertQ(text,n){
+    if(!/(kac|ne kadar|how many|how much|convert|cevir|esit|karsilig|eder|equals?|\bto\b|\bin\b|=)/.test(n))return null;
+    // sıcaklık
+    const fm=n.match(/(\d{2,3})\s*(?:°\s*)?(?:fahrenheit|f)\b/),cm=n.match(/(\d{2,3})\s*(?:°\s*)?(?:derece|santigrat|celsius|c)\b/);
+    if(fm){const F=+fm[1],C=(F-32)*5/9;
+      return T2(`🌡️ **${F} °F ≈ ${fmtN(C)} °C**. Fırınlarda genelde en yakın 5-10 dereceye yuvarlanır (ör. ${Math.round(C/10)*10} °C). Fanlı fırında yaklaşık 15-20 °C düşürmen gerekir.`,`🌡️ **${F} °F ≈ ${fmtN(C)} °C**. Ovens are usually set to the nearest 5-10 degrees (e.g. ${Math.round(C/10)*10} °C). With a fan oven, drop about 15-20 °C.`)}
+    if(cm&&/fahrenheit|\bf\b/.test(n)){const C=+cm[1],F=C*9/5+32;return T2(`🌡️ **${C} °C ≈ ${fmtN(F)} °F**. Fanlı fırında yaklaşık 15-20 °C düşürmen gerekir.`,`🌡️ **${C} °C ≈ ${fmtN(F)} °F**. With a fan oven, drop about 15-20 °C.`)}
+    const q=parseQ(n);if(!q||!isFinite(q.q))return null;
+    const rest=n.slice(q.end);let tgt=null;
+    for(const [rx,lab,type,f] of UNITS){const re=new RegExp(rx,"i"),m=re.exec(rest);if(m&&(!tgt||m.index<tgt.i))tgt={i:m.index,lab,type,f}}
+    const dd=dens(n),base=q.q*q.f,E=en();
+    const lab={"su bardağı":E?"glass (200 ml)":"su bardağı","yemek kaşığı":E?"tablespoon":"yemek kaşığı","tatlı kaşığı":E?"dessert spoon":"tatlı kaşığı","çay kaşığı":E?"teaspoon":"çay kaşığı","çay bardağı":E?"tea glass":"çay bardağı"};
+    const L=s=>lab[s]||s;
+    const approx=T2("Ölçüler kap ve ürüne göre **±%10** değişebilir.","Amounts vary by about ±10% with the product and measuring tool.");
+    let ml=null,g=null;
+    if(q.type==="v"){ml=base;if(dd)g=ml*dd.d/200}else{g=base;if(dd)ml=g*200/dd.d}
+    const ENN={"toz şeker":"sugar","pudra şekeri":"powdered sugar","esmer şeker":"brown sugar","un":"flour","pirinç":"rice","bulgur":"bulgur","irmik":"semolina","mercimek":"lentils","nohut":"chickpeas","yulaf":"oats","süt":"milk","yoğurt":"yoghurt","su":"water","sıvı yağ":"oil","tereyağı":"butter","bal":"honey","pekmez":"molasses","tuz":"salt","kakao":"cocoa","nişasta":"cornstarch"};
+    const nm=dd?" "+(E?(ENN[dd.k]||dd.k):dd.k):"";
+    if(tgt){
+      if(tgt.type===q.type){const r=base/tgt.f;return `📏 **${fmtN(q.q)} ${L(q.lab)}${nm} ≈ ${fmtN(r)} ${L(tgt.lab)}**`}
+      if(!dd)return T2(`Hacimle ağırlık arasında çevirmek için **malzemeyi** bilmem gerekir (1 su bardağı un ile şeker aynı gram değil). Hangi malzeme?`,`To convert between volume and weight I need to know the **ingredient** (a cup of flour and a cup of sugar weigh differently). Which one?`);
+      const r=tgt.type==="w"?g/tgt.f:ml/tgt.f;return `📏 **${fmtN(q.q)} ${L(q.lab)}${nm} ≈ ${fmtN(r)} ${L(tgt.lab)}**\n${approx}`}
+    // hedef yok: yararlı özet
+    const lines=[];
+    if(q.type==="v"){lines.push(`${fmtN(ml)} ml`);if(ml>=1000)lines.push(`${fmtN(ml/1000)} ${T2("litre","litres")}`);if(ml!==200&&ml>=100)lines.push(`${fmtN(ml/200)} ${L("su bardağı")}`);if(ml>=15&&ml<200)lines.push(`${fmtN(ml/15)} ${L("yemek kaşığı")}`);if(dd)lines.push(`≈ ${fmtN(g)} g${nm}`)}
+    else{lines.push(`${fmtN(g)} g`);if(g>=1000)lines.push(`${fmtN(g/1000)} kg`);lines.push(`${fmtN(g/28.35)} oz`);if(dd){lines.push(`≈ ${fmtN(ml/200)} ${L("su bardağı")}${nm}`);if(ml<200)lines.push(`≈ ${fmtN(ml/15)} ${L("yemek kaşığı")}`)}}
+    return `📏 **${fmtN(q.q)} ${L(q.lab)}${nm}**\n- `+lines.join("\n- ")+(dd?"\n"+approx:"")}
+  function mathQ(text,n){
+    let s=text.toLowerCase().replace(/,/g,".").replace(/\b(kac eder|ne eder|eder mi|nedir|hesapla|how much is|what is|calculate|equals?)\b/g," ").replace(/[?=]/g," ");
+    s=s.replace(/\s(arti|artı|plus)\s/g,"+").replace(/\s(eksi|minus)\s/g,"-").replace(/\s(carpi|çarpı|kere|times)\s/g,"*").replace(/\s(bolu|bölü|divided by)\s/g,"/").replace(/(\d)\s*[x×]\s*(\d)/g,"$1*$2").replace(/[÷]/g,"/").trim();
+    const pc=s.match(/(\d+(?:\.\d+)?)\s*(?:'?(?:nin|nın|nun|nün|in|ın|un|ün|of))?\s*(?:yuzde|yüzde|%)\s*(\d+(?:\.\d+)?)|(?:yuzde|yüzde|%)\s*(\d+(?:\.\d+)?)\s*(?:'?(?:si|sı|su|sü|i|ı|u|ü))?\s*(?:kac\w*)?\s*(\d+(?:\.\d+)?)/);
+    if(/yuzde|yüzde|%|percent/.test(s)&&pc){const a=+(pc[1]||pc[4]),b=+(pc[2]||pc[3]);return `🧮 ${fmtN(a)} × %${fmtN(b)} = **${fmtN(a*b/100)}**`}
+    if(!/^[\d\s+\-*/().]+$/.test(s)||!/[+\-*/]/.test(s)||(s.match(/\d+/g)||[]).length<2||s.length>60)return null;
+    try{const v=Function('"use strict";return('+s+')')();if(typeof v!=="number"||!isFinite(v))return null;return `🧮 ${s.replace(/\*/g," × ").replace(/\//g," ÷ ").replace(/\+/g," + ").replace(/-/g," − ")} = **${fmtN(v)}**`}catch(e){return null}}
+  function dateQ(n){
+    const E=en(),d=new Date(),loc=E?"en-GB":"tr-TR";
+    if(/(bugun(un)?\s*(tarih|gun|ayin)|bugun gunlerden|gunlerden ne|bugun ayin kaci|bugunun tarihi|what day is it|today'?s date|what'?s the date|what date is it)/.test(n))
+      return T2("📅 Bugün **","📅 Today is **")+d.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long",year:"numeric"})+"**.";
+    if(/(saat kac|simdi saat|su an saat|what time is it|current time|time is it)/.test(n)){
+      const h=d.getHours(),m=T2(h<10?"Güne güzel bir kahvaltıyla başlama zamanı!":h<14?"Öğle yemeği vakti yaklaşıyor.":h<17?"Bir çay-kahve molası iyi gider.":h<21?"Akşam yemeği zamanı!":"Gece hafif bir şey iyi gider.",h<10?"Time for a nice breakfast!":h<14?"Lunch time is near.":h<17?"A tea or coffee break would be nice.":h<21?"Dinner time!":"Something light tonight would be nice.");
+      return "🕒 "+d.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"})+". "+m}
+    if(/yilbasi\w*.*(kac gun|ne kadar)|(kac gun|ne kadar).*yilbasi|days (until|to) (new year|january)/.test(n)){
+      const ny=new Date(d.getFullYear()+1,0,1),days=Math.ceil((ny-d)/864e5);return T2(`🎆 Yılbaşına yaklaşık **${days} gün** var. Yılbaşı sofrası için fikir ister misin?`,`🎆 About **${days} days** until New Year. Want menu ideas?`)}
+    return null}
+
+  // ---- tür bazlı içerikler (fıkra, ipucu, hikâye, şiir, atasözü, bilgi, isim)
+  function chatKind(kind){
+    const K=window.SEF_KB||{},E=en();ctx.q=null;ctx.kbMore=null;ctx.k3={kind};
+    const more=T2("Bir tane daha","One more");
+    if(kind==="joke"){chips([more,T2("Bilmece sor","Ask a riddle"),T2("Bilgi yarışması","Quiz me")]);const a=E?(K.jokesEn||[]):(K.jokes||[]);return a.length?VAR("jk"+LANG,a):null}
+    if(kind==="tip"){chips([more,T2("Şaka yap","Tell a joke"),T2("Yemek öner","Suggest a dish")]);const a=E?(K.tipsEn||[]):(K.tips||[]);return a.length?"💡 "+VAR("tp"+LANG,a):null}
+    if(kind==="fact"){chips([more,T2("Bilgi yarışması","Quiz me")]);return null}
+    if(kind==="proverb"){chips([more,T2("Hikâye anlat","Tell a story")]);return (K.proverbs||[]).length?VAR("pv",K.proverbs):null}
+    if(kind==="poem"){chips([more,T2("Hikâye anlat","Tell a story")]);return (K.poems||[]).length?VAR("pm",K.poems):null}
+    if(kind==="story"){const a=K.stories||[];if(!a.length)return null;const s=VAR("st",a),parts=s.split("||");ctx.kbMore=parts.length>1?{parts,i:1}:null;chips(parts.length>1?[T2("Devamını anlat","Tell me more")]:[more,T2("Şiir oku","Read a poem")]);return "📖 "+parts[0]}
+    return null}
+  function nameGen(){
+    const nn=(window.SEF_KB||{}).names;if(!nn)return null;const p=a=>a[Math.floor(Math.random()*a.length)],out=[];
+    while(out.length<5){const s=p(nn.a)+" "+p(nn.b);if(!out.includes(s))out.push(s)}
+    ctx.k3={kind:"name"};chips([T2("Bir tane daha","One more")]);
+    return T2("İşte birkaç işletme adı fikri: 🏪\n","Here are a few name ideas: 🏪\n")+out.map(x=>"- **"+x+"**").join("\n")+T2("\n\nBeğendiğin olursa mutfağına uygun bir slogan da yazabilirim.","\n\nIf you like one, I can write a slogan too.")}
+
+  function chat3(text,n){
+    if(!kbInit())return null;const E=en(),K=window.SEF_KB,tn=tok(n).length;
+    if(/^(sifirla|bastan basla|yeni konu|reset|start over)\b/.test(n)){ctx.game=null;ctx.kbMore=null;ctx.k3=null}
+    if(ctx.game){const r=gameAnswer(text,n);if(r!==null)return r}
+    {const nm=text.trim().match(/^(?:ben|ismim|adim|adım|i'?m|i am|my name is)\s+([A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,14})[.!]?$/);
+      if(nm&&!/^(Aciktim|Yorgun|Hazirim|Iyi|Fine|Good|Tired|Hungry|Bored|Back|Here)$/i.test(nm[1])){ctx.userName=nm[1];ctx.q=null;chips([T2("Yemek öner","Suggest a dish"),T2("Neler yapabilirsin?","What can you do?")]);
+        return T2(`Memnun oldum **${nm[1]}**! 😊 Bundan sonra sana adınla seslenirim. Bugün ne pişirelim, yoksa biraz sohbet mi edelim?`,`Nice to meet you, **${nm[1]}**! 😊 Shall we cook something, or just chat?`)}}
+    if(ctx.kbMore&&tn<=4&&/^(devam|devami|devamini|devam et|daha fazla|daha fazlasi|anlat|bir sey daha|sonra|ve sonra|peki sonra|continue|more|go on|tell me more|and then|keep going)\b/.test(n)){const r=kbMore();if(r)return r}
+    if(ctx.k3&&tn<=4&&/^(bir (tane |tanesi )?daha|baska (bir|tane)?|bir daha|another|one more|again|yenisi|digeri|diger)\b/.test(n)){
+      const k=ctx.k3.kind;if(k==="fact"){const a=en()?CFACTS_EN:CFACTS_TR;chips([T2("Bir tane daha","One more")]);return "💡 "+VAR("fa"+LANG,a)}
+      if(k==="name")return nameGen();if(k==="riddle"||k==="quiz")return gameStart(k);const r=chatKind(k);if(r)return r}
+    if(tn<=8){
+      if(/\b(saka|fikra|espri|jokes?)\b/.test(n)||/komik bir (sey|fikra)|beni guldur|make me laugh/.test(n)){const r=chatKind("joke");if(r)return r}
+      if(/\b(bilmece\w*|riddles?)\b/.test(n))return gameStart("riddle");
+      if(/(bilgi yarisma|quiz|trivia|beni test et|test et beni|yarisma (yap|oyna)|(^|\s)bana (bir )?soru sor|^(hadi )?soru sor|sorular sor)/.test(n))return gameStart("quiz");
+      if(/\b(ipucu|ipuclari|tuyo|tuyolar|puf noktasi|hile|tip|tips)\b/.test(n)&&tok(n).filter(w=>!/^(bana|bir|mutfak|mutfakla|ilgili|hile|ipucu|ipuclari|tuyo|tuyolar|puf|noktasi|ver|verir|misin|soyle|ogret|gunun|cooking|kitchen|tip|tips|give|me|a|any|some|tell|lutfen|var|mi|tavsiye|baska|daha|hadi|su|bir)$/.test(w)).length===0){const r=chatKind("tip");if(r)return r}
+      if(/(hikaye|masal|story)/.test(n)&&/(anlat|ver|oku|dinle|bir|tell|read|bana)/.test(n)&&!/(tarif|yemegin hikaye|history)/.test(n)){const r=chatKind("story");if(r)return r}
+      if(/\b(siir\w*|poem)\b/.test(n)){const r=chatKind("poem");if(r)return r}
+      if(/(atasozu|atasozleri|ozlu soz|deyim|proverb)/.test(n)){const r=chatKind("proverb");if(r)return r}
+      if(/(ilginc (bir )?bilgi|biliyor muydun|bana bir bilgi|fun fact|did you know|bir bilgi ver|bana ilginc)/.test(n)){const a=E?CFACTS_EN:CFACTS_TR;ctx.k3={kind:"fact"};ctx.q=null;chips([T2("Bir tane daha","One more"),T2("Bilgi yarışması","Quiz me")]);return "💡 "+VAR("fa"+LANG,a)}
+      if(/(restoran|kafe|lokanta|dukkan|isletme|mekan|pastane|firin|cafe)\w*/.test(n)&&/\b(isim|ismi|ismini|adi|adini|ad|name)\w*/.test(n)&&/(oner|bul|uret|dusun|fikir|ideas|name)/.test(n)||/name ideas|business name/.test(n))return nameGen();
+    }
+    if(/(icecek|icilecek|drink|beverage|ne icsem|icmek icin)/.test(n)&&!/(yemek|tatli|corba)/.test(n)){
+      const hot=/(sicak|isit|kis|hot|warm|winter)/.test(n),cold=/(soguk|serin|yaz|ferah|cold|cool|summer|iced)/.test(n);
+      const HOTW=/(sahlep|salep|kahve|coffee|cay|tea|cocoa|chocolate|sicak|hot|mulled|chai)/i,COLDW=/(ayran|limonata|lemonade|smoothie|shake|iced|soguk|cold|juice|sherbet|serbet|lassi)/i;
+      const tt=r=>r.title+" "+(r.en&&r.en.title||"");
+      const DRW=/\b(ayran|tea|chai|coffee|kahve|lemonade|limonata|smoothie|lassi|cocoa|hot chocolate|punch|juice|milkshake|shake|salep|sahlep|serbet|sherbet|horchata|eggnog|cider|agua fresca)\b/i,NOTD=/(cake|bread|biscuit|cookie|sandwich|scone|loaf|marinade|sauce|glaze|rub|chicken|pork|beef|ice cream|eggs?)/i;
+      let d=RECIPES.filter(r=>r.course==="Beverage"||r.key==="tr-8"||(DRW.test(tt(r))&&!NOTD.test(tt(r))));
+      if(hot)d=d.filter(r=>HOTW.test(tt(r))&&!COLDW.test(tt(r)));else if(cold)d=d.filter(r=>COLDW.test(tt(r)));
+      d.sort((a,b)=>(a.src==="wb")-(b.src==="wb")||((a.country&&a.country.id==="tr")?-1:1));
+      const pickD=d.slice(0,6);if(pickD.length){ctx.lastList=pickD;ctx.lastRecipe=pickD[0];ctx.offer={type:"steps",r:pickD[0]};chips([T2("Evet, anlat","Yes, tell me"),T2("Başka öner","Something else")]);
+        return T2(hot?"Sıcak içecek önerilerim: ☕\n":cold?"Serinletici içecek önerilerim: 🧊\n":"İçecek önerilerim: 🥤\n",hot?"Hot drink ideas: ☕\n":cold?"Cool drink ideas: 🧊\n":"Drink ideas: 🥤\n")+pickD.map(r=>"- "+link(r)+" – "+(L(r,"time")||"")).join("\n")+T2("\nİlkini adım adım anlatayım mı?","\nShall I walk you through the first one?")}}
+    const dq=dateQ(n);if(dq)return dq;
+    if(/\d/.test(n)||/(yarim|ceyrek|bir bucuk|half)/.test(n)){const cv=convertQ(text,n);if(cv)return cv;const mq=mathQ(text,n);if(mq)return mq}
+    if(/(nedir|ne demek|ne anlama|anlami|ne oluyor|neye denir|what is|what does|what'?s|means?)/.test(n)&&!kbFind(n)){const t=glossFind(n);if(t){ctx.k3=null;chips([T2("Yemek öner","Suggest a dish"),T2("Başka terim","Another term")]);return K.gloss[t]}}
+    if(/^(sozluk|terimler|mutfak terimleri|glossary)\b/.test(n)){const ks=Object.keys(K.gloss);const s=[];while(s.length<6)s.push(ks[Math.floor(Math.random()*ks.length)]);return T2("📚 Bana şu terimleri sorabilirsin: ","📚 Try asking me: ")+[...new Set(s)].map(x=>"**"+x+"**").join(", ")+T2(". Örneğin: \"blanşe nedir?\"",". For example: \"what is blanche?\"")}
+    return null}
+  function kbAnswer(text,n){
+    if(!kbInit()||tok(n).length<2)return null;
+    if(findRecipe(text,true)&&/\bmi\b.*\bmi\b/.test(n))return null;
+    if(findRecipe(text,true)&&/(nasil yapil|tarif|yapilisi|adim adim|how (do|to|can) (i |you )?make|recipe|kac kisilik|kalori|kcal|vegan|vejetaryen|alerjen|alerji|aci mi|acili mi|hangi ulke|hangi mutfak|nereli|malzeme|kac dakika|ne kadar surer|zor mu|kolay mi|porsiyon|hikaye|nerede yen|benzer|yerine|how many|calorie|allergen|ingredients|how long|where (is|does)|which country|spicy)/.test(n))return null;
+    const recAsk=/(oner|oneri|tavsiye|suggest|recommend)/.test(n),okRec=e=>e&&e.alts.some(alt=>alt.some(g=>g.some(a=>a.includes("oner"))));
+    let e=kbFind(n);if(e&&recAsk&&!okRec(e))return null;if(e)return kbReply(e,false);
+    if(/\?|\b(nasil|neden|niye|nicin|kac|nedir|oluyor|olur|olmuyor|yapayim|yapmaliyim|gerekir|gerek|mi|mu|how|why|what)\b/.test(n)){e=kbLoose(n);if(e&&!(recAsk&&!okRec(e)))return kbReply(e,false)}
+    return null}
+  function kbLoose(n){
+    const toks=tok(n),ns=" "+toks.join(" ")+" ",arr=en()?KB3.en:KB3.tr;let best=null,bs=0,second=0;
+    for(const e of arr)for(const alt of e.alts){if(alt.length<3)continue;const r=kbScore(alt,toks,ns,true);
+      if(r.hit>=2&&r.hit>=alt.length-1){const first=kbScore([alt[0]],toks,ns,true).hit===1;if(!first)continue;const s=r.score+r.hit*10;if(s>bs){second=bs;bs=s;best=e}else if(s>second)second=s}}
+    return best&&bs>second?best:null}
+
   function answer(q){
     qRaw=q;ctx.chips=[];ctx.turns++;
     let text=q.trim(),n=N(text);
+    {const g=text.replace(/^\s*(merhaba|merhabalar|selam|selamlar|slm|hey|gunaydin|günaydın|iyi aksamlar|iyi akşamlar|hello|hi|hey there|sef|şef|chef)[\s,!.]+/i,"");if(g&&g!==text&&N(g).length>=3){text=g.trim();n=N(text)}}
     // 1) Adım adım modundaysak gezinme komutları
     if(ctx.stepRecipe&&ctx.step>=0){
       const steps=L(ctx.stepRecipe,"steps");
@@ -3462,15 +4356,28 @@ const ChefAI=(()=>{
       if(/^(bitir|dur|cik|stop|quit|done)\b/.test(n)){ctx.step=-1;ctx.stepRecipe=null;chips([en()?"Suggest a dish":"Yemek öner"]);return en()?"Okay, stopped. Ask me anything else! 👨‍🍳":"Tamam, durdurdum. Başka bir şey sorabilirsin! 👨‍🍳"}
     }
     // 2) Bekleyen bir teklife evet/hayır
-    if(ctx.offer&&/^(evet|olur|tamam|tabii|tabi|anlat|goster|baslayalim|hadi|yes|sure|ok|okay|please|yep)\b/.test(n)){
+    if(ctx.offer&&!ctx.q&&/^(evet|olur|tamam|tabii|tabi|anlat|goster|baslayalim|hadi|yes|sure|ok|okay|please|yep)\b/.test(n)){
       const o=ctx.offer;ctx.offer=null;
       if(o.type==="steps")return startSteps(o.r);
       if(o.type==="story"){ctx.lastRecipe=o.r;ctx.offer={type:"steps",r:o.r};chips([en()?"Yes, how do I make it?":"Evet, nasıl yapılır?",en()?"Where to eat it?":"Nerede yenir?"]);
         return link(o.r)+"\n"+(L(o.r,"story")||"")+"\n\n"+(en()?"Shall I walk you through making it?":"Nasıl yapıldığını adım adım anlatayım mı?")}
     }
     if(ctx.offer&&/^(hayir|gerek yok|istemem|sonra|no|nope|not now)\b/.test(n)){ctx.offer=null;chips([en()?"Suggest a dish":"Yemek öner",en()?"Tell me a joke":"Şaka yap"]);return en()?"No problem! What else can I do for you?":"Sorun değil! Başka nasıl yardımcı olabilirim?"}
+    // 2b) "Evde yumurta ve domates var" / "mantı için kaç yumurta lazım" – sohbetten önce
+    {const dolap=/\b(evde|elimde|dolapta|buzdolabinda|mutfakta|i have|i ve got|in my fridge)\b/.test(n)&&/\b(var|kaldi|have|got|fridge)\b/.test(n)&&findIngredients(text).length>0&&!/yerine|instead|allerj|alerji/.test(n);
+     if(dolap){const f0={ings:findIngredients(text),country:findCountry(text),minutes:findMinutes(text),easy:/kolay|basit|easy|simple/.test(n),veg:/vejetaryen|etsiz|vegetarian|vegan/.test(n),drink:false,dessert:/tatli|dessert/.test(n),soup:/corba|soup/.test(n),not:[]};
+       ctx.shown=new Set();return recommendReply(f0,false)}
+     const nk=/\b(kac|ne kadar|kac tane|how many|how much)\b/.test(n)&&/\b(lazim|gerek|gerekir|gerekli|koy|koyulur|kullan|need|use)/.test(n),rr=nk&&(findRecipe(text)||(ctx.lastRecipe||null)),gi=rr&&findIngredients(text);
+     if(rr&&gi&&gi.length&&window.DMListe){const p=findPeople(text),base=parseFloat((L(rr,"serves").match(/\d+/)||["4"])[0]),h=p==="half"?base/2:p==="double"?base*2:(p||base),ad=gi.map(id=>PANTRY_BY[id]).filter(Boolean).flatMap(x=>[N(x.tr),N(x.en)]).flatMap(x=>x.split(/[^a-z]+/)).filter(x=>x.length>2);
+       const sat=L(rr,"ing").filter(x=>{const m=N(x);return ad.some(a=>m.includes(a))});
+       if(sat.length){ctx.lastRecipe=rr;ctx.offer={type:"steps",r:rr};chips([en()?"How do I make it?":"Nasıl yapılır?",en()?"All ingredients":"Tüm malzemeler"]);
+         return (en()?`For ${link(rr)}, **${fmt(h)}** servings:\n`:`${link(rr)}, **${fmt(h)} kişilik**:\n`)+bullets(sat.map(x=>DMListe.scale(x,h/base)))}}}
     // 3) Küçük sohbet
     const gcSafe=/intihar|kendimi oldur|olmek istiyorum|yasamak istemiyorum|kendime zarar|canima kiy|kill myself|suicide|want to die|hurt myself/.test(n);
+    if(!gcSafe){const c3=chat3(text,n);if(c3)return c3}
+    if(!gcSafe){const cv=converse(text,n);if(cv)return cv}
+    if(!gcSafe){const ka=kbAnswer(text,n);if(ka)return ka}
+    if(!gcSafe){const sm=smart(text,n);if(sm)return sm}
     const st=gcSafe?null:smallTalk(n);if(st)return st;
     if(!gcSafe){const th=think(text,n);if(th)return th}
     let negIds=[],negCats=[];if(!gcSafe){const sn=splitNeg(text);if(sn.neg.length||sn.cats.length){negIds=sn.neg;negCats=sn.cats;text=sn.text;n=N(text)}}
@@ -3564,6 +4471,7 @@ const ChefAI=(()=>{
     const f={ings:findIngredients(text),country:findCountry(text),minutes:findMinutes(text),easy:/kolay|basit|easy|simple|beginner/.test(n),
       veg:/vejetaryen|etsiz|vegetarian|meatless|vegan/.test(n),drink:/kahve|icecek|coffee|drink/.test(n),dessert:/tatli|dessert|sweet/.test(n),soup:/corba|soup/.test(n),not:negIds,noDessert:negCats.includes("dessert"),noSoup:negCats.includes("soup")};
     if((negIds.length||negCats.length)&&tok(n).length<3&&ctx.lastFilters)Object.assign(f,ctx.lastFilters,{not:[...new Set([...(ctx.lastFilters.not||[]),...negIds])],noDessert:f.noDessert||ctx.lastFilters.noDessert,noSoup:f.noSoup||ctx.lastFilters.noSoup});
+    if(intent==="recommend"&&!Object.values(f).some(v=>Array.isArray(v)?v.length:v)&&!/oner|suggest|recommend|yemek|tarif|recipe|dish|meal|bir sey|something|ne yap|ne pisir|ne yesem|aciktim|hungry|baska|more|another/.test(n)&&!ctx.lastFilters){chips([en()?"What can you do?":"Neler yapabilirsin?",en()?"Suggest a dish":"Yemek öner"]);return reflect(n,text)}
     if(intent==="unknown"&&!Object.values(f).some(v=>Array.isArray(v)?v.length:v)){
       const cl=clarify(n);if(cl)return cl;
       chips([en()?"What can you do?":"Neler yapabilirsin?",en()?"Suggest a dish":"Yemek öner",en()?"Tell me a joke":"Şaka yap"]);
@@ -3573,19 +4481,24 @@ const ChefAI=(()=>{
     return recommendReply(f,false);
   }
   function recommendReply(f,more){
-    ctx.lastFilters=f;
+    ctx.lastFilters=f;ctx.lfTurn=ctx.turns;
     let all=recommendAll(f).filter(r=>!ctx.shown.has(r.key));
     const list=all.slice(0,3);
     if(!list.length){chips([en()?"Suggest anything":"Herhangi bir şey öner"]);ctx.lastFilters=null;
       return more?(en()?"That's all I have for that. Try different conditions!":"Bu koşullara uyan başka tarifim kalmadı. Farklı bir şey deneyelim mi?"):(en()?"I couldn't find a recipe matching all of that. Try fewer conditions.":"Bunların hepsine uyan bir tarif bulamadım. Daha az koşulla tekrar dene.")}
-    list.forEach(r=>ctx.shown.add(r.key));ctx.lastList=list;ctx.lastRecipe=list[0];ctx.offer={type:"steps",r:list[0]};
+    list.forEach(r=>{ctx.shown.add(r.key);adimYukle(r)});ctx.lastList=list;ctx.lastRecipe=list[0];ctx.offer={type:"steps",r:list[0]};
     const cond=[];
     if(f.ings.length)cond.push((en()?"with ":"")+f.ings.map(id=>PN(PANTRY_BY[id])).join(", ")+(en()?"":" ile"));
     if(f.country)cond.push(CN(DATA.find(c=>c.id===f.country)));
     if(f.minutes)cond.push((en()?"under ":"")+f.minutes+(en()?" min":" dk altında"));
-    if(f.not&&f.not.length)cond.push((en()?"without ":"")+f.not.map(id=>PN(PANTRY_BY[id])).join(", ")+(en()?"":" olmadan"));
+    if(f.not&&f.not.length){const RM=["dana_eti","kiyma","kuzu","pastirma","sucuk","domuz"].filter(id=>PANTRY_BY[id]);const red=RM.length>=3&&RM.every(id=>f.not.includes(id));const rest=f.not.filter(id=>!(red&&RM.includes(id)));const labs=[...(red?[en()?"red meat":"kırmızı et"]:[]),...rest.map(id=>PN(PANTRY_BY[id]))];cond.push((en()?"without ":"")+labs.join(", ")+(en()?"":" olmadan"))}
     if(f.veg)cond.push(en()?"vegetarian":"vejetaryen");if(f.easy)cond.push(en()?"easy":"kolay");
     if(f.dessert)cond.push(en()?"dessert":"tatlı");if(f.soup)cond.push(en()?"soup":"çorba");
+    if(f.d&&f.d.length)cond.push(f.d.map(x=>({vegan:"vegan",gf:en()?"gluten-free":"glütensiz",df:en()?"dairy-free":"süt ürünsüz",veg:en()?"vegetarian":"vejetaryen"}[x]||x)).join(", "));
+    if(f.a&&f.a.length)cond.push(f.a.map(x=>({yerfistigi:en()?"peanut-free":"fıstıksız",kuruyemis:en()?"nut-free":"kuruyemişsiz",yumurta:en()?"egg-free":"yumurtasız",soya:en()?"soy-free":"soyasız",balik:en()?"fish-free":"balıksız",susam:en()?"sesame-free":"susamsız",kabuklu:en()?"shellfish-free":"kabuksuz deniz ürünü"}[x]||x)).join(", "));
+    if(f.mild||f.kids)cond.push(f.kids?(en()?"kid-friendly, not spicy":"çocuk dostu, acısız"):(en()?"not spicy":"acısız"));
+    if(f.light)cond.push(en()?"light":"hafif");if(f.main)cond.push(en()?"main dish":"ana yemek");
+    if(f.cat)cond.push(({soup:en()?"soup":"çorba",rice:en()?"rice dish":"pilav",pasta:en()?"pasta":"makarna",egg:en()?"eggs":"yumurtalı",bread:en()?"bread/dough":"hamur işi",salad:en()?"salad":"salata",legume:en()?"legumes":"baklagil",fish:en()?"fish":"balık",chicken:en()?"chicken":"tavuk",meat:en()?"meat":"et",veg:en()?"vegetable":"sebze"})[f.cat]||f.cat);
     const head=more?(en()?"Here are some more:":"İşte birkaç tane daha:"):cond.length?(en()?`My picks (${cond.join(", ")}):`:`Önerilerim (${cond.join(", ")}):`):(en()?`How about one of these${nm()}?`:`Şunlardan birine ne dersin${nm()}?`);
     chips([en()?"Show me how to make the first":"İlkini nasıl yaparım?",en()?"Something else":"Başka öner",en()?"Tell me about the second":"İkincisini anlat"]);
     return head+"\n"+bullets(list.map(r=>{
@@ -3605,7 +4518,7 @@ const ChefAI=(()=>{
     await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));   // göstergenin ekrana çizilmesine izin ver
     if(opts.signal&&opts.signal.aborted)throw cancelled();
     let full;
-    try{full=answer(aiLastQ||"")}catch(err){console.error(err);full=en()?"Sorry, something went wrong. Could you ask again?":"Üzgünüm, bir sorun oldu. Tekrar sorar mısın?"}
+    try{full=answer(aiLastQ||"");ctx.lastBot=full}catch(err){console.error(err);full=en()?"Sorry, something went wrong. Could you ask again?":"Üzgünüm, bir sorun oldu. Tekrar sorar mısın?"}
     aiDynSugs=ctx.chips.slice();
     const wait=Math.max(0,350-(performance.now()-t0));                 // çok kısa yanıp sönmesin diye en az ~0.35 sn bekle
     if(wait)await new Promise((r,j)=>{const t=setTimeout(r,wait);if(opts.signal)opts.signal.addEventListener("abort",()=>{clearTimeout(t);j(cancelled())},{once:true})});
@@ -3624,13 +4537,17 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const VT={
  tr:{mic:"Sesle sor",vc:"Sesli sohbet",vcOn:"🎙️ Sesli sohbet açık. Konuş, seni dinliyorum! Kapatmak için \"sohbeti kapat\" de.",vcOff:"Sesli sohbet kapandı",
   listening:"Dinliyorum…",speaking:"Şef konuşuyor…",noSR:"Bu tarayıcı sesli girişi desteklemiyor. Chrome, Edge veya Safari'yi deneyin.",
-  denied:"Mikrofon izni verilmedi. Tarayıcının adres çubuğundaki kilit simgesinden mikrofona izin verin.",network:"Ses tanıma için internet bağlantısı gerekiyor.",noMic:"Mikrofon bulunamadı."},
+  denied:"Mikrofon izni verilmedi. Tarayıcının adres çubuğundaki kilit simgesinden mikrofona izin verin.",network:"Ses tanıma için internet bağlantısı gerekiyor.",noMic:"Mikrofon bulunamadı.",
+  noSpeech:"Seni duyamadım. Mikrofon simgesine dokunduktan sonra hemen konuş; mikrofonun açık ve doğru seçili olduğundan emin ol.",noAudio:"Mikrofondan ses gelmiyor. Bilgisayarda doğru mikrofonun seçili olduğunu ve sessize alınmadığını kontrol et.",
+  failed:"Ses tanıma başlatılamadı. Sayfayı yenileyip tekrar dene; olmazsa Chrome ya da Edge kullan."},
  en:{mic:"Ask by voice",vc:"Voice chat",vcOn:"🎙️ Voice chat is on. Talk, I'm listening! Say \"close chat\" to stop.",vcOff:"Voice chat off",
   listening:"Listening…",speaking:"The Chef is speaking…",noSR:"This browser doesn't support voice input. Try Chrome, Edge or Safari.",
-  denied:"Microphone permission was denied. Allow it from the lock icon in the address bar.",network:"Voice recognition needs an internet connection.",noMic:"No microphone found."}
+  denied:"Microphone permission was denied. Allow it from the lock icon in the address bar.",network:"Voice recognition needs an internet connection.",noMic:"No microphone found.",
+  noSpeech:"I couldn't hear you. Start speaking right after tapping the mic, and check your microphone is on and selected.",noAudio:"No sound is coming from the microphone. Check the right microphone is selected and not muted.",
+  failed:"Voice recognition couldn't start. Reload the page and try again, or use Chrome or Edge."}
 };
 const vt=k=>VT[LANG][k];
-let rec=null,listening=false,voiceChat=false,speakNext=false,srFinal="",srFatal=false,noSpeechTries=0;
+let rec=null,listening=false,voiceChat=false,speakNext=false,srFinal="",srFatal=false,noSpeechTries=0,srHeard=false,srAudio=false,srCode="";
 
 function plainForSpeech(md){
   return String(md||"")
@@ -3666,8 +4583,10 @@ function startListen(){
   if(!SR){toast(vt("noSR"));voiceChat=false;setVoiceState();return}
   if(listening||aiBusy)return;
   try{speechSynthesis.cancel()}catch(e){}
-  srFinal="";srFatal=false;
-  rec=new SR();rec.lang=chefLang();rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  srFinal="";srFatal=false;srHeard=false;srAudio=false;srCode="";
+  /* tanıma dili sitenin dilidir; Şef'in konuşma sesi başka dilde seçilmiş olsa da kullanıcı sitenin dilinde konuşur */
+  rec=new SR();rec.lang=LANG==="en"?"en-US":"tr-TR";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onaudiostart=()=>{srAudio=true};rec.onspeechstart=()=>{srHeard=true};
   rec.onresult=e=>{
     let fin="",inter="";
     for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else inter+=t}
@@ -3676,7 +4595,8 @@ function startListen(){
     $("aiInput").value=(srFinal+" "+inter).trim();aiGrow();
   };
   rec.onerror=e=>{
-    const code=e&&e.error;
+    const code=e&&e.error;srCode=code||"";
+    if(code&&code!=="aborted"&&code!=="no-speech"&&window.dmHata)window.dmHata("Ses tanıma: "+code,"sef-ses");
     if(code==="not-allowed"||code==="service-not-allowed"){srFatal=true;showMicHelp(micBlockReason()||(window.top!==window.self?"frame":"denied"))}
     else if(code==="network"){srFatal=true;toast(vt("network"))}
     else if(code==="audio-capture"){srFatal=true;toast(vt("noMic"))}
@@ -3691,8 +4611,10 @@ function startListen(){
       speakNext=true;aiAsk(said);
     }else if(voiceChat&&!srFatal&&noSpeechTries<2){noSpeechTries++;setTimeout(()=>{if(voiceChat&&!aiBusy&&!$("aiPanel").hidden)startListen()},350)}
     else if(voiceChat&&noSpeechTries>=2){voiceChat=false;noSpeechTries=0;setVoiceState();toast(vt("vcOff"))}
+    else if(!voiceChat&&!srFatal&&srCode!=="aborted"){toast(vt(!srAudio&&srCode==="no-speech"?"noAudio":"noSpeech"));speakNext=false;
+      if(window.dmHata)window.dmHata("Ses tanıma: sonuç yok ("+(srCode||"boş")+", ses "+(srAudio?"geldi":"gelmedi")+", konuşma "+(srHeard?"algılandı":"yok")+")","sef-ses")}
   };
-  try{rec.start();listening=true;setVoiceState()}catch(e){listening=false;setVoiceState()}
+  try{rec.start();listening=true;setVoiceState()}catch(e){listening=false;setVoiceState();toast(vt("failed"));if(window.dmHata)window.dmHata("Ses tanıma başlatılamadı: "+(e&&e.message||e),"sef-ses")}
 }
 /* Mikrofon erişimini önceden kontrol et: izin mi yok, yoksa sayfa mı engelliyor? */
 function micBlockReason(){
@@ -3724,7 +4646,7 @@ const MICHELP={
   insecure:"Sayfa güvenli bir bağlantıyla (https) açılmadığı için tarayıcı mikrofonu engelliyor.",
   denied:"Tarayıcı bu site için mikrofonu engellemiş görünüyor.",
   fixTitle:"Sesli sohbeti kullanmak için:",
-  fixFrame:["Siteyi <b>https://</b> ile başlayan bir adresten açın (ör. Netlify'a yüklediğiniz uygulama sürümü) ya da bilgisayarda <b>npm start</b> ile açılan <b>http://localhost:3000</b> adresini kullanın.","Chrome veya Edge ile açın; ilk sorduğunda <b>İzin ver</b> deyin."],
+  fixFrame:["Siteyi tarayıcıda doğrudan <b>https://dunya-mutfagi.vercel.app</b> adresinden açın.","Chrome veya Edge ile açın; ilk sorduğunda <b>İzin ver</b> deyin."],
   fixDenied:["Adres çubuğunun solundaki <b>🔒 kilit</b> simgesine dokunun.","<b>Mikrofon</b> ayarını <b>İzin ver</b> yapın.","Sayfayı yenileyin."],
   note:"Bu arada Şef'e yazarak sorabilirsiniz; cevapları sesli okumaya devam eder.",ok:"Anladım"},
  en:{title:"Microphone unavailable",
@@ -3733,7 +4655,7 @@ const MICHELP={
   insecure:"The page isn't on a secure (https) connection, so the browser blocks the microphone.",
   denied:"The browser seems to have blocked the microphone for this site.",
   fixTitle:"To use voice chat:",
-  fixFrame:["Open the site from an address starting with <b>https://</b> (e.g. your Netlify app) or use <b>http://localhost:3000</b> after <b>npm start</b>.","Use Chrome or Edge and tap <b>Allow</b> when asked."],
+  fixFrame:["Open the site directly in your browser at <b>https://dunya-mutfagi.vercel.app</b>.","Use Chrome or Edge and tap <b>Allow</b> when asked."],
   fixDenied:["Tap the <b>🔒 lock</b> icon at the left of the address bar.","Set <b>Microphone</b> to <b>Allow</b>.","Reload the page."],
   note:"Meanwhile you can type to the Chef; replies are still read aloud.",ok:"Got it"}
 };
@@ -3756,7 +4678,7 @@ function chefAfterAnswer(bot){
   speakNext=false;
   chefSay(bot.content,()=>{if(voiceChat&&!$("aiPanel").hidden)setTimeout(startListen,250)});
 }
-$("aiMic").onclick=async()=>{if(listening){stopListen();return}if(!SR){toast(vt("noSR"));return}if(!(await ensureMic()))return;speakNext=true;startListen()};
+$("aiMic").onclick=async()=>{if(listening){stopListen();return}if(!SR){toast(vt("noSR"));return}if(!(await ensureMic()))return;speakNext=true;setTimeout(startListen,200)};
 $("aiVoice").onclick=()=>{
   voiceChat=!voiceChat;noSpeechTries=0;
   if(voiceChat){if(!SR){voiceChat=false;toast(vt("noSR"));setVoiceState();return}voiceChat=false;setVoiceState();ensureMic().then(ok=>{if(!ok)return;voiceChat=true;setVoiceState();toast(vt("vcOn"));startListen()});return}
@@ -3847,7 +4769,6 @@ function vsStatic(){const b=$("vsBtn");b.title=vst("btn");b.setAttribute("aria-l
 function vsTry(){if(!canSpeak)return;try{speechSynthesis.cancel()}catch(e){}if(typeof speakingIdx!=="undefined")speakingIdx=-1;chefSay(vsSample())}
 function vsToggle(open,where){
   if(open===undefined)open=$("aiVSet").hidden||(where&&vsWhere!==where);
-  if(open&&!PROFILE){askAccount("chef");return}
   const pn=$("aiVSet");
   if(open){vsWhere=where||"top";
     if(vsWhere==="ai"){$("aiPanel").insertBefore(pn,$("aiCtx"));pn.classList.add("in-ai")}
@@ -3887,7 +4808,7 @@ const mt=k=>MT[LANG][k];
 function mnavSet(go){document.querySelectorAll("#mnav button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===go?"page":"false"))}
 function mnavUpdate(){
   if(!$("mnav"))return;
-  $("mnHome").textContent=mt("home");$("mnSearch").textContent=mt("search");$("mnFav").textContent=mt("fav");$("mnSet").textContent=mt("set");$("mnProf").textContent=mt("prof");
+  $("mnHome").textContent=mt("home");$("mnSearch").textContent=mt("search");$("mnTarif").textContent=LANG==="en"?"Add recipe":"Tarif ekle";$("mnFav").textContent=mt("fav");$("mnSet").textContent=mt("set");$("mnProf").textContent=mt("prof");
   const n=(typeof PROFILE!=="undefined"&&PROFILE)||(typeof gt==="function"?gt("guestName"):"M");
   $("mnAv").textContent=n[0].toLocaleUpperCase("tr");
   $("mnFavN").textContent=favs.size;$("mnFavN").hidden=!favs.size;
@@ -3906,11 +4827,12 @@ document.querySelectorAll("#mnav button").forEach(b=>b.onclick=()=>{
   else if(go==="search"){mnavSet("search");$("q").scrollIntoView({block:"center"});setTimeout(()=>$("q").focus(),200)}
   else if(go==="fav"){if(!state.onlyFav)$("favToggle").click();$("count").scrollIntoView({behavior:"smooth",block:"start"});mnavSet("fav")}
   else if(go==="settings")openMs();
+  else if(go==="tarif"){if(window.Topluluk)Topluluk.tarifFormu();else{const b=$("tpBolum");if(b)b.scrollIntoView({behavior:"smooth"})}}
   else if(go==="profile"){$("userBtn").click()}
 });
 $("msClose").onclick=closeMs;$("msScrim").onclick=closeMs;
 $("msLang").onclick=()=>{$("langBtn").click();msRender();mnavUpdate()};
-$("msTheme").onclick=e=>{e.stopPropagation();toggleSkins()};
+$("msTheme").onclick=e=>{e.stopPropagation();closeMs();toggleSkins(true)};
 $("msSize").onclick=()=>{$("sizeBtn").click();msRender()};
 $("msGate").onclick=()=>{closeMs();$("gateBtn").click()};
 $("favToggle").addEventListener("click",()=>setTimeout(mnavUpdate,0));
@@ -3918,10 +4840,40 @@ $("favToggle").addEventListener("click",()=>setTimeout(mnavUpdate,0));
 /* ---------- wiring ---------- */
 $("langBtn").onclick=()=>setLang(LANG==="en"?"tr":"en");
 $("legendToggle").onclick=()=>{state.legendOnly=!state.legendOnly;$("legendToggle").setAttribute("aria-pressed",state.legendOnly);renderGrid()};
-$("q").oninput=e=>{state.q=e.target.value;renderGrid()};
+let _qt=0;
+$("q").oninput=e=>{state.q=e.target.value;clearTimeout(_qt);_qt=setTimeout(()=>{renderGrid();if($("bsQ")&&document.activeElement!==$("bsQ")){$("bsQ").value=state.q;bsShow()}},110)};
+/* ---------- Ana sayfadaki büyük arama bölümü ---------- */
+function bsTexts(){const en=LANG==="en";
+  $("bsTitle").textContent=en?"🔍 What do you want to cook?":"🔍 Ne pişirmek istersin?";
+  $("bsSub").textContent=en?"Type a dish, an ingredient or a country and we'll find it among 2,000+ recipes.":"Yemek adı, malzeme ya da ülke yaz; 2000'den fazla tarif arasından hemen bulalım.";
+  $("bsQ").placeholder=en?"e.g. lentil soup, chicken, aubergine…":"ör. mercimek çorbası, tavuk, patlıcan…";
+  $("bsLbl").textContent=en?"Search recipes":"Tarif ara";$("bsBtn").textContent=en?"Search":"Ara";
+  const chips=en?["chicken","aubergine","soup","pasta","dessert","vegan","Italy","Japan"]:["tavuk","patlıcan","çorba","makarna","tatlı","vegan","İtalya","Japonya"];
+  $("bsChips").innerHTML=chips.map(c=>`<button type="button" data-q="${esc(c)}">${esc(c)}</button>`).join("");
+  $("bsChips").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{$("bsQ").value=b.dataset.q;bsRun(true)});
+  bsShow();
+}
+let bsT=0;
+function bsRun(go){
+  const v=$("bsQ").value;$("q").value=v;state.q=v;state.country="all";
+  try{renderChips()}catch(e){}renderGrid();bsShow();
+  if(go&&v.trim()){const n=$("bsRes");if(n)n.scrollIntoView({behavior:"smooth",block:"nearest"})}
+}
+function bsShow(){
+  const box=$("bsRes");if(!box)return;const v=($("bsQ").value||"").trim(),en=LANG==="en";
+  if(!v){box.innerHTML="";return}
+  const list=filtered(),top=list.slice(0,8);
+  box.innerHTML=`<p class="bs-n"><span>${list.length?(en?`${list.length} recipes found`:`${list.length} tarif bulundu`):(en?"No recipe found. Try another word.":"Tarif bulunamadı. Başka bir kelime dene.")}</span>${list.length>top.length?`<button class="link-btn" type="button" id="bsAll">${en?"See all results ↓":"Tüm sonuçları gör ↓"}</button>`:""}</p>`+
+    (top.length?`<div class="bs-list">${top.map(r=>{const u=thumbUrl(r);return `<button type="button" class="bs-item" data-k="${esc(r.key)}"><span class="bs-img">${u?`<img src="${esc(typeof cardImg==="function"?cardImg(u):u)}" alt="" loading="lazy" decoding="async">`:esc(r.emoji||"🍽️")}</span><span><b>${esc(L(r,"title"))}</b><small>${esc(CN(r.country))} · ${esc(L(r,"time")||"")}</small></span></button>`}).join("")}</div>`:"");
+  box.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>openSheet(b.dataset.k));
+  const all=$("bsAll");if(all)all.onclick=()=>{const c=$("count");if(c)scrollTo({top:c.getBoundingClientRect().top+scrollY-140,behavior:"smooth"})};
+}
+$("bsQ").addEventListener("input",()=>{clearTimeout(bsT);bsT=setTimeout(()=>bsRun(false),220)});
+$("bsForm").onsubmit=e=>{e.preventDefault();clearTimeout(bsT);bsRun(true);$("bsQ").blur()};
+bsTexts();
 $("level").onchange=e=>{state.level=e.target.value;renderGrid()};
 $("sort").onchange=e=>{state.sort=e.target.value;renderGrid()};
-$("favToggle").onclick=()=>{if(!PROFILE&&!state.onlyFav){askAccount("favList");return}state.onlyFav=!state.onlyFav;$("favToggle").setAttribute("aria-pressed",state.onlyFav);renderGrid()};
+$("favToggle").onclick=()=>{state.onlyFav=!state.onlyFav;$("favToggle").setAttribute("aria-pressed",state.onlyFav);renderGrid()};
 $("closeSheet").onclick=closeSheet;$("scrim").onclick=closeSheet;
 $("sheetFav").onclick=()=>toggleFav(state.open);
 $("shareBtn").onclick=copyList;
@@ -3941,8 +4893,14 @@ $("voiceBtn").onclick=()=>{
   if(voiceOn){toast(t("voiceHint"));speak(currentStepText())}else stopSpeak();
 };
 $("prevStep").onclick=()=>{if(state.step>0){state.step--;renderCook()}};
-$("nextStep").onclick=()=>{const r=RECIPES.find(x=>x.key===state.open);if(state.step<r.steps.length-1){state.step++;renderCook()}else{const ov=voiceOn;closeCook();toast(t("enjoy"));if(ov)setTimeout(()=>speak(t("enjoyVoice")),50)}};
-const SKINS=[["atlas","Atlas","Atlas",0,["#F1ECDE","#FAF7EE","#B2361B"]],["night","Gece Haritası","Night Chart",1,["#0E1C21","#14262C","#F2885A"]]];
+$("nextStep").onclick=()=>Tarif.ileri();
+const SKINS=[["silk","Kömür","Charcoal",1,["#121110","#1B1A18","#E5383B"]],["atlas","Atlas","Atlas",0,["#F1ECDE","#FAF7EE","#B2361B"]],["night","Gece Haritası","Night Chart",1,["#0E1C21","#14262C","#F2885A"]],
+["navy","Lacivert","Navy",1,["#0E1726","#16233A","#8FB8FF"]],["forest","Orman","Forest",1,["#0F1F17","#173024","#E6C26B"]],["espresso","Espresso","Espresso",1,["#1E1410","#2B1D17","#E8A86A"]],
+["plum","Erik","Plum",1,["#1A1225","#251A35","#F5B3D0"]],["ocean","Okyanus","Ocean",1,["#0A1F24","#11303A","#4FD1C5"]],["crimson","Bordo","Crimson",1,["#170B0D","#241215","#FF4D5E"]],
+["graphite","Grafit","Graphite",1,["#1C1E22","#26292E","#F2C14E"]],["galaxy","Galaksi","Galaxy",1,["#0F0D2A","#18153D","#7DD3FC"]],["black","Siyah","Black",1,["#000000","#111111","#FFC98A"]],
+["cream","Krem","Cream",0,["#F7F1E6","#FFFBF3","#B5542C"]],["mint","Nane","Mint",0,["#EEF7F3","#FFFFFF","#17725A"]],["rose","Gül","Rose",0,["#FDF0F3","#FFFFFF","#C2305B"]],
+["sky","Gökyüzü","Sky",0,["#EEF4FB","#FFFFFF","#2F6FD6"]],["lavender","Lavanta","Lavender",0,["#F4F0FC","#FFFFFF","#7C3AED"]],["cherry","Kiraz","Cherry",0,["#FDF1F1","#FFFFFF","#D62828"]],
+["peach","Şeftali","Peach",0,["#FFF4EC","#FFFFFF","#C0510C"]],["lemon","Limon","Lemon",0,["#FDFBEA","#FFFFFF","#7F6200"]]];
 function curSkin(){const k=document.documentElement.getAttribute("data-skin");return SKINS.find(x=>x[0]===k)||(isDark()?SKINS[0]:SKINS[0])}
 function applySkin(id){const sk=SKINS.find(x=>x[0]===id)||SKINS[0];const h=document.documentElement;h.setAttribute("data-skin",sk[0]);h.setAttribute("data-theme",sk[3]?"dark":"light");store.set("bm-theme2",sk[3]?"dark":"light");store.set("bm-skin",sk[0]);try{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=sk[4][0]}catch(e){}}
 function skinName(sk){return LANG==="en"?sk[2]:sk[1]}
@@ -3977,10 +4935,18 @@ document.addEventListener("keydown",e=>{
 function refresh(){renderGrid();renderLegends();renderPantry();if(state.open)renderSheet();if($("cook").classList.contains("open"))renderCook()}
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",refresh)}catch(e){}
 new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
-document.documentElement.setAttribute("data-theme",store.get("bm-theme2","dark"));applySkin(store.get("bm-skin","atlas"));
+document.documentElement.setAttribute("data-theme",store.get("bm-theme2","dark"));(function(){if(!store.get("bm-silk1",0)){store.set("bm-silk1",1);applySkin("silk")}else applySkin(store.get("bm-skin","silk"))})();
 
 applyStatic();renderHero();renderChips();renderLegends();renderPantry();renderGrid();updateFavBadge();updateUserBtn();
-(()=>{let guest=false;try{guest=sessionStorage.getItem("bm-guest")==="1"}catch(e){}if(!PROFILE&&!guest)openAuth();})();
+window.DM_HAZIR=true;
+/* büyük tarif dizini, sayfa kullanılabilir olduktan sonra iner */
+requestAnimationFrame(()=>setTimeout(()=>{const x=document.createElement("script");x.src="veri/dizin.js";x.onerror=()=>setTimeout(()=>{x.remove();const y=document.createElement("script");y.src="veri/dizin.js?2";document.body.appendChild(y)},4000);document.body.appendChild(x)},0));
+/* /?tarif=<anahtar> : arama motorlarından ve tarif sayfalarından gelen bağlantı doğrudan tarifi açar */
+const DEEP_KEY=(()=>{try{return new URLSearchParams(location.search).get("tarif")}catch(e){return null}})();
+if(DEEP_KEY){let ac=()=>{if(!RECIPES.some(r=>r.key===DEEP_KEY))return;removeEventListener("dm-tarifler",ac);setTimeout(()=>{try{openSheet(DEEP_KEY)}catch(e){}},200);ac=()=>{}};
+  addEventListener("dm-tarifler",()=>ac());addEventListener("load",()=>ac())}
+/* Açılışta giriş ekranı gösterilmez; herkes siteye misafir olarak girer. Giriş: Profil → Giriş yap */
+(()=>{if(!PROFILE){try{sessionStorage.setItem("bm-guest","1")}catch(e){}}})();
 
 
 /* ---------- Yemek çarkı (1. ülke, 2. yemek) ---------- */
@@ -3996,7 +4962,7 @@ const whT=k=>({tr:{title:"🎡 Yemek çarkı",spin:"ÇEVİR",fast:"⏱️ 30 dk 
   gotC:c=>`It's ${c}!`,toDish:"Go to the dish wheel →",reC:"🔄 Spin country again",back:"← Change country",
   dishes:n=>`${n} dishes`,only:"This is the only dish here that matches your filters:",none:"No dishes match these filters; remove one.",close:"Close",btn:"Open the food wheel"}})[LANG==="en"?"en":"tr"][k];
 const whOk=r=>{const f=WH.f;return (!f.fast||(r.mins||999)<=30)&&(!f.easy||r.level==="Kolay")&&(!f.veg||(r.diet&&r.diet.d.includes("veg")))};
-const whDishes=c=>RECIPES.filter(r=>r.country.id===c.id&&whOk(r));
+const whDishes=c=>RECIPES.filter(r=>r.country.id===c.id&&whOk(r)&&(!window.dietOk||dietOk(r)));
 function whDraw(items){
   const n=items.length,svg=$("whWheel");
   const a=360/n,R=160,rad=d=>(d-90)*Math.PI/180,pt=(d,r)=>`${(Math.cos(rad(d))*r).toFixed(2)},${(Math.sin(rad(d))*r).toFixed(2)}`;
@@ -4045,7 +5011,7 @@ function whFilters(){
   $("whFilters").querySelectorAll("button").forEach(x=>x.onclick=()=>{if(WH.spinning)return;f[x.dataset.f]=!f[x.dataset.f];x.setAttribute("aria-pressed",f[x.dataset.f]);
     if(WH.stage==="dish"&&WH.country&&whDishes(WH.country).length)whDishStage(WH.country);else whCountryStage()});
 }
-function whStatic(){$("whTitle").textContent=whT("title");$("whSpin").textContent=whT("spin");$("whClose").setAttribute("aria-label",whT("close"));$("wheelCtaT").textContent=whT("cta");$("wheelBtn").title=whT("btn");$("wheelBtn").setAttribute("aria-label",whT("btn"))}
+function whStatic(){$("whTitle").textContent=whT("title");$("whSpin").textContent=whT("spin");$("whClose").setAttribute("aria-label",whT("close"));$("wheelBtn").title=whT("btn");$("wheelBtn").setAttribute("aria-label",whT("btn"))}
 function openWheel(){whStatic();whFilters();whCountryStage();$("whScrim").hidden=false;$("whModal").hidden=false;document.body.style.overflow="hidden";setTimeout(()=>$("whSpin").focus(),50)}
 function closeWheel(){$("whScrim").hidden=true;$("whModal").hidden=true;document.body.style.overflow=""}
 function whSpin(){
@@ -4074,7 +5040,7 @@ function whShowDish(r){
   $("whGo").onclick=()=>{closeWheel();openSheet(r.key)};const ag=$("whAgain");if(ag)ag.onclick=()=>whSpin();
   if(typeof chefSay==="function"&&typeof voiceOn!=="undefined"&&voiceOn)chefSay((LANG==="en"?"Today: ":"Bugün: ")+L(r,"title"));
 }
-$("wheelBtn").onclick=openWheel;$("wheelCta").onclick=openWheel;$("whClose").onclick=closeWheel;$("whScrim").onclick=()=>{if(!WH.spinning)closeWheel()};
+$("wheelBtn").onclick=openWheel;$("whClose").onclick=closeWheel;$("whScrim").onclick=()=>{if(!WH.spinning)closeWheel()};
 $("whSpin").onclick=whSpin;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("whModal").hidden&&!WH.spinning)closeWheel()});
 whStatic();
@@ -4094,6 +5060,7 @@ function qSuggest(){
     if(!score){const ing=L(r,"ing").find(x=>norm(x).includes(q));if(ing){score=40;why=(en?"Ingredient: ":"Malzeme: ")+ing}}
     if(!score&&norm(CN(r.country)).includes(q)){score=30;why=CN(r.country)}
     if(!score&&norm(L(r,"desc")).includes(q)){score=20;why=L(r,"desc")}
+    if(!score&&q.length>2&&araUygun(r,q)){score=10+araPuan(r,q)/10}
     if(score)res.push({r,score,why});
   });
   res.sort((a,b)=>b.score-a.score||L(a.r,"title").localeCompare(L(b.r,"title"),LANG));
@@ -4130,11 +5097,11 @@ $("q").addEventListener("keydown",e=>{
 
 
 /* ---------- Wikibooks paneli ---------- */
-const mdT=k=>({tr:{title:"📖 Wikibooks tarifleri",desc:"Wikibooks Cookbook’taki dünya mutfaklarından tarifler yukarıdaki listeye senin tariflerin gibi eklenir: ülke filtresinde, aramada, favorilerde, “Elimde ne var?” bölümünde, pişirme modunda ve yemek çarkında görünür. İçerikleri İngilizcedir.",
+const mdT=k=>({tr:{title:"📖 Wikibooks tarifleri",desc:"Wikibooks Cookbook’taki dünya mutfaklarından tarifler yukarıdaki listeye senin tariflerin gibi eklenir: ülke filtresinde, aramada, favorilerde, “Elimde ne var?” bölümünde, pişirme modunda ve dünya küresinde görünür. Adları, malzemeleri ve ölçüleri Türkçedir.",
   show:"📋 Sadece Wikibooks tariflerini göster",showAll:"↩ Tüm tarifleri göster",
   status:(n,c)=>`${n} Wikibooks tarifi, ${c} mutfaktan, bu sayfanın içinde; internet olmadan da listelenir (fotoğraflar için internet gerekir).`,
   note:"Tarif metinleri Wikibooks yazarlarına aittir ve CC BY-SA 4.0 lisansıyla paylaşılır; her tarifin “Hikâyesi” sekmesinde kaynak bağlantısı ve fotoğraf bilgisi bulunur."},
- en:{title:"📖 Wikibooks recipes",desc:"Recipes from world cuisines in the Wikibooks Cookbook are added to the list above just like your own: in the country filter, search, favourites, “What’s in my kitchen?”, cooking mode and the food wheel.",
+ en:{title:"📖 Wikibooks recipes",desc:"Recipes from world cuisines in the Wikibooks Cookbook are added to the list above just like your own: in the country filter, search, favourites, “What’s in my kitchen?”, cooking mode and the world globe.",
   show:"📋 Show only Wikibooks recipes",showAll:"↩ Show all recipes",
   status:(n,c)=>`${n} Wikibooks recipes from ${c} cuisines are embedded in this page and listed even offline (photos need internet).`,
   note:"Recipe texts belong to the Wikibooks authors and are shared under CC BY-SA 4.0; each recipe’s “Story” tab links to its source and photo credit."}})[LANG==="en"?"en":"tr"][k];
@@ -4144,7 +5111,7 @@ function mdbStatic(){
   $("mdbNote").textContent=mdT("note");$("mdbStatus").textContent=n?mdT("status")(n,cn):"";$("mdbShow").hidden=!n;
 }
 $("mdbShow").onclick=()=>{state.srcOnly=!state.srcOnly;mdbStatic();renderGrid();$("count").scrollIntoView({behavior:"smooth",block:"start"})};
-mdbStatic();
+mdbStatic();addEventListener("dm-tarifler",()=>{try{mdbStatic()}catch(e){}});
 
 /* Formlar: önizleme/sandbox ortamlarında form "submit" engellenebiliyor; butonları ve Enter tuşunu doğrudan bağla */
 (function(){

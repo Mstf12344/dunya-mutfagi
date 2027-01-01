@@ -25,3 +25,12 @@ function asset(string $path): string
     $file = __DIR__ . '/' . $path;
     return $path . (is_file($file) ? '?v=' . filemtime($file) : '');
 }
+
+/** Vercel Web Analytics betiği; yalnızca ANALYTICS açıksa yazılır. */
+function analiz(): void
+{
+    if (ANALYTICS) {
+        echo '<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>'
+            . '<script defer src="/_vercel/insights/script.js"></script>';
+    }
+}

@@ -13,14 +13,14 @@ function lang(){try{return LANG==="en"?"en":"tr"}catch(e){return D.documentEleme
 var TXT={
   tr:{cuis:"Mutfaklar",cuisSub:"Bir atlas gibi gez: ülkeye dokun, tarifler gelsin.",find:"Mutfak ara…",all:"Tüm mutfakları göster",less:"Daha az göster",
       ph:"Tarif, mutfak veya komut ara…",acts:"Eylemler",secs:"Bölümler",cuisines:"Mutfaklar",recipes:"Tarifler",none:"Sonuç yok",
-      pantry:"Mutfağımda ne var?",wheel:"Yemek çarkı",fav:"Favorilerim",voice:"Şefin sesi",theme:"Temayı değiştir",acct:"Hesap / giriş",
+      pantry:"Mutfağımda ne var?",wheel:"Dünya küresi",fav:"Favorilerim",voice:"Şefin sesi",theme:"Temayı değiştir",acct:"Hesap / giriş",
       top:"Başa dön",toCuis:"Mutfaklara git",toRec:"Tariflere git",hintNav:"gezin",hintOpen:"aç",hintClose:"kapat",menu:"Menü",
-      rTop:"Başlangıç",rCuis:"Mutfaklar",rPan:"Dolap",rRec:"Tarifler",cap:"İmleci oynat, tabaklar sana dönsün"},
+      rTop:"Başlangıç",rUye:"Günün tarifi",rCuis:"Mutfaklar",rPan:"Dolap",rRec:"Tarifler",cap:"İmleci oynat, tabaklar sana dönsün"},
   en:{cuis:"Cuisines",cuisSub:"Browse like an atlas: touch a country, get its recipes.",find:"Find a cuisine…",all:"Show all cuisines",less:"Show fewer",
       ph:"Search recipes, cuisines or commands…",acts:"Actions",secs:"Sections",cuisines:"Cuisines",recipes:"Recipes",none:"No results",
-      pantry:"What's in my kitchen?",wheel:"Food wheel",fav:"My favourites",voice:"Chef's voice",theme:"Switch theme",acct:"Account / sign in",
+      pantry:"What's in my kitchen?",wheel:"World globe",fav:"My favourites",voice:"Chef's voice",theme:"Switch theme",acct:"Account / sign in",
       top:"Back to top",toCuis:"Go to cuisines",toRec:"Go to recipes",hintNav:"navigate",hintOpen:"open",hintClose:"close",menu:"Menu",
-      rTop:"Start",rCuis:"Cuisines",rPan:"Pantry",rRec:"Recipes",cap:"Move the pointer, the dishes turn"}
+      rTop:"Start",rUye:"Recipe of the day",rCuis:"Cuisines",rPan:"Pantry",rRec:"Recipes",cap:"Move the pointer, the dishes turn"}
 };
 function T(k){return TXT[lang()][k]}
 
@@ -60,7 +60,7 @@ function clean(el,all){
     if(u!==t)n.nodeValue=u;done=true;if(!all)break;
   }
 }
-var CLEAN_SEL="#pTitle,#mdbTitle,.mdb-tag,#wheelCtaT,#gateBtnLbl,.tools .chip,#aiFabLbl,.legend-badge,.cu-head h2";
+var CLEAN_SEL="#pTitle,#mdbTitle,.mdb-tag,#gateBtnLbl,.tools .chip,#aiFabLbl,.legend-badge,.cu-head h2";
 function sweep(){D.querySelectorAll(CLEAN_SEL+",#sheetBody p").forEach(function(e){clean(e,false)});D.querySelectorAll("#sheetBody .d-country,#sheetBody .actions .btn,.cook-main .lbl").forEach(function(e){clean(e,true)});D.querySelectorAll(".card .meta span").forEach(function(e){clean(e,true)})}
 
 /* ---------- Hairline: izometrik tek çizgi figürler, imleci izler ---------- */
@@ -182,45 +182,34 @@ function plates(){
     if(!run)run=requestAnimationFrame(frame)},{passive:true});
 }
 
-/* ---------- Mutfak bölümü: başlık, arama, katlama ---------- */
-function cuisines(){
-  var chips=$("chips"),f=D.querySelector(".filters");if(!chips||!f||D.querySelector(".cu-head"))return;
-  var head=D.createElement("div");head.className="cu-head";head.id="cuisines";
-  head.innerHTML='<div><h2>'+T("cuis")+'</h2><p>'+T("cuisSub")+'</p></div><div class="cu-find"><input type="search" id="cuQ" placeholder="'+T("find")+'" aria-label="'+T("find")+'" autocomplete="off"></div>';
-  f.parentNode.insertBefore(head,f);
-  chips.classList.add("cu-fold");
-  var more=D.createElement("button");more.type="button";more.className="btn cu-more";more.setAttribute("aria-expanded","false");
-  function label(){var n=Math.max(0,chips.querySelectorAll(".chip").length-1);more.textContent=chips.classList.contains("open")?T("less"):T("all")+(n?" ("+n+")":"")}
-  more.onclick=function(){var o=chips.classList.toggle("open");more.setAttribute("aria-expanded",o);label()};
-  chips.parentNode.insertBefore(more,chips.nextSibling);label();
-  var q=$("cuQ");
-  function norm(s){return String(s).toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ı/g,"i")}
-  function filt(){var v=norm(q.value.trim());chips.querySelectorAll(".chip").forEach(function(c){c.style.display=!v||norm(c.textContent).indexOf(v)>-1?"":"none"});
-    if(v){chips.classList.add("open");more.hidden=true}else{more.hidden=false;label()}}
-  q.addEventListener("input",filt);
-  new MutationObserver(function(){filt();label()}).observe(chips,{childList:true});
-}
-
 /* ---------- Görünürlük animasyonu ---------- */
 function reveal(){
   if(RM||!("IntersectionObserver" in window))return;
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -6% 0px"});
-  function tag(root){root.querySelectorAll(".card:not(.rv),.pantry:not(.rv),.mdb:not(.rv),.cu-head:not(.rv)").forEach(function(el,i){el.classList.add("rv");el.style.setProperty("--i",i%6);io.observe(el)})}
+  function tag(root){root.querySelectorAll(".card:not(.rv),.pantry:not(.rv),.mdb:not(.rv)").forEach(function(el,i){el.classList.add("rv");el.style.setProperty("--i",i%6);io.observe(el)})}
   tag(D);var g=$("grid");if(g)new MutationObserver(function(){tag(g)}).observe(g,{childList:true});
 }
 
 /* ---------- İlerleme çizgisi, koordinat, nişangâh, ray ---------- */
+/* Süs animasyonları: ekran dışındayken ve dokunmatik ekranda kaydırma sürerken dur */
+function calm(){
+  var hosts=["heroDishes"].map(function(id){return $(id)}).filter(Boolean),tm=0;
+  if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){x.target.classList.toggle("anim-off",!x.isIntersecting)})});hosts.forEach(function(h){io.observe(h)})}
+  if(matchMedia("(pointer:coarse)").matches)addEventListener("scroll",function(){if(!tm)hosts.forEach(function(h){h.classList.add("is-scrolling")});clearTimeout(tm);tm=setTimeout(function(){tm=0;hosts.forEach(function(h){h.classList.remove("is-scrolling")})},250)},{passive:true});
+}
 function details(){
   var bar=D.createElement("div");bar.className="prog";bar.setAttribute("aria-hidden","true");D.body.appendChild(bar);
   var tick=0;function prog(){var h=D.documentElement.scrollHeight-innerHeight;bar.style.transform="scaleX("+(h>0?Math.min(1,scrollY/h):0)+")";tick=0}
   addEventListener("scroll",function(){if(!tick)tick=requestAnimationFrame(prog)},{passive:true});prog();
 }
 function rail(){
-  var items=[["rTop",".hero"],["rCuis","#cuisines"],["rPan","#pantry"],["rRec","#count"]],nav=D.createElement("nav");nav.className="rail";nav.setAttribute("aria-label",lang()==="en"?"Page sections":"Sayfa bölümleri");
+  var items=[["rTop","#tz"],["rUye","#ikili"],["rPan","#pantry"],["rCuis","#cuisines"],["rRec","#count"]],nav=D.createElement("nav");nav.className="rail";nav.setAttribute("aria-label",lang()==="en"?"Page sections":"Sayfa bölümleri");
   items.forEach(function(it){var a=D.createElement("a");a.href="#";a.innerHTML="<span>"+T(it[0])+"</span>";a.onclick=function(e){e.preventDefault();var el=D.querySelector(it[1]);if(el)scrollTo({top:el.getBoundingClientRect().top+scrollY-84,behavior:RM?"auto":"smooth"})};a.dataset.sel=it[1];nav.appendChild(a)});
   D.body.appendChild(nav);
   function spy(){var cur=0;items.forEach(function(it,i){var el=D.querySelector(it[1]);if(el&&el.getBoundingClientRect().top<innerHeight*.4)cur=i});nav.querySelectorAll("a").forEach(function(a,i){a.classList.toggle("on",i===cur)})}
-  addEventListener("scroll",spy,{passive:true});spy();
+  /* ray yalnız geniş ekranda görünür; telefonda her kaydırmada ölçüm yapıp sayfayı yavaşlatmasın */
+  var wide=matchMedia("(min-width:1260px)"),sp=0;
+  addEventListener("scroll",function(){if(!sp&&wide.matches)sp=requestAnimationFrame(function(){sp=0;spy()})},{passive:true});if(wide.matches)spy();
 }
 
 /* ---------- Komut paleti (21st/Astryx tarzı) ---------- */
@@ -236,6 +225,7 @@ function palette(){
   function acts(){return [
     {n:T("pantry"),i:"jar",f:function(){click("pantryBtn")}},
     {n:T("wheel"),i:"compass",f:function(){click("wheelBtn")}},
+    {n:LANG==="en"?"Add a recipe":"Tarif ekle",i:"dish",f:function(){if(window.Topluluk)Topluluk.tarifFormu()}},
     {n:T("fav"),i:"heart",f:function(){click("favToggle")}},
     {n:T("voice"),i:"voice",f:function(){click("vsBtn")}},
     {n:T("theme"),i:"theme",f:function(){try{applySkin(curSkin()[0]==="atlas"?"night":"atlas");if(typeof renderSkins==="function")renderSkins()}catch(e){}}},
@@ -290,14 +280,13 @@ function palette(){
 function init(){
   try{icons()}catch(e){}
   try{plates()}catch(e){console.warn("plates",e)}
-  try{cuisines()}catch(e){console.warn("cuisines",e)}
   try{palette()}catch(e){console.warn("palette",e)}
   try{reveal()}catch(e){}
   try{details()}catch(e){}
   try{rail()}catch(e){}
+  try{calm()}catch(e){}
   sweep();
   var pend=0;new MutationObserver(function(){if(pend)return;pend=requestAnimationFrame(function(){pend=0;icons();sweep()})}).observe(D.body,{childList:true,subtree:true,characterData:true});
 }
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",function(){setTimeout(init,0)});else setTimeout(init,0);
 })();
-

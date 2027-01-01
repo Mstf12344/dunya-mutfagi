@@ -1,0 +1,94 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/config.php';
+header('Content-Type: text/html; charset=utf-8');
+?>
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KVKK Aydınlatma Metni · Dünya Mutfağı / World Kitchen</title>
+<style>
+:root{--bg:#2B1311;--card:#3A1A17;--ink:#FBF3E8;--muted:#E0CBBE;--acc:#F2B866}
+@media (prefers-color-scheme: light){:root{--bg:#FBF3E8;--card:#FFFFFF;--ink:#2B1311;--muted:#5A4038;--acc:#B4472F}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 16px 64px}
+a{color:var(--acc)} h1{font-size:32px;line-height:1.2;margin:8px 0 6px} h2{font-size:20px;margin:28px 0 8px}
+.k{background:var(--card);border-radius:16px;padding:22px 24px;margin-top:20px} p,li{color:var(--muted)} small{color:var(--muted)}
+.top{font-weight:700;text-decoration:none}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lang button{border:1.5px solid var(--acc);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font:700 13px inherit;cursor:pointer;margin-left:6px}
+.lang button[aria-pressed="true"]{background:var(--acc);color:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}th,td{border:1px solid rgba(128,128,128,.35);padding:8px 10px;text-align:left;vertical-align:top;color:var(--muted)}th{color:var(--ink)}
+.nav{margin-top:26px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+</style><?php analiz(); ?>
+</head><body data-tr="KVKK Aydınlatma Metni" data-en="KVKK Notice"><main>
+<div class="bar"><a class="top" href="./">← Dünya Mutfağı</a><div class="lang"><button type="button" data-l="tr">TR</button><button type="button" data-l="en">EN</button></div></div>
+<div data-t="tr"><h1>Kişisel Verilerin Korunması Kanunu (KVKK) Aydınlatma Metni</h1><small>Son güncelleme: 9 Aralık 2026</small>
+<div class="k">
+<p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun (“KVKK”) 10. maddesi uyarınca, Dünya Mutfağı (dunya-mutfagi.vercel.app) kullanıcılarını kişisel verilerinin işlenmesi hakkında bilgilendirmek amacıyla hazırlanmıştır.</p>
+<h2>1. Veri sorumlusu</h2>
+<p>Veri sorumlusu, siteyi geliştiren ve işleten <b>Mustafa Çakmak</b>’tır. İletişim: <a href="mailto:mustafackm0808@gmail.com">mustafackm0808@gmail.com</a> (lütfen e-postaya parolanızı yazmayın).</p>
+<h2>2. İşlenen kişisel veriler</h2>
+<table><tr><th>Hesap türü</th><th>İşlenen veriler</th><th>Nerede tutulur?</th></tr>
+<tr><td>Kullanıcı adıyla açılan hesap</td><td>Kullanıcı adı, parolanın özeti (hash; parolanın kendisi saklanmaz), seçtiğin simge, favoriler, notlar, işaretlenen malzemeler, site ayarları</td><td>Yalnızca kendi tarayıcında (localStorage). Sunucuya gönderilmez.</td></tr>
+<tr><td>E-posta ile açılan hesap</td><td>E-posta adresi, görünen ad, parola (yalnızca doğrulama için, şifrelenmiş olarak), favoriler, notlar, işaretlenen malzemeler, site ayarları</td><td>Supabase (sunucu konumu: Frankfurt, Almanya)</td></tr>
+<tr><td>Google ile açılan hesap</td><td>Google’ın paylaştığı ad, e-posta adresi ve profil kimliği; favoriler, notlar, işaretlenen malzemeler, site ayarları</td><td>Supabase (Frankfurt, Almanya)</td></tr>
+<tr><td>Yorum yazan ya da tarif gönderen üyeler</td><td>Görünen adın, verdiğin puan, yorum metni, gönderdiğin tarif ve yemeğin fotoğrafı, gönderim tarihi ve hesap kimliğin. Yorum ve tarifler gönderildiği anda görünen adınla herkese açık yayınlanır.</td><td>Supabase (Frankfurt, Almanya)</td></tr>
+<tr><td>Tüm ziyaretçiler</td><td>Ziyaret edilen sayfa, ülke, cihaz türü ve tarayıcı gibi anonim istatistikler (çerez kullanılmaz, kimliğiniz belirlenmez)</td><td>Vercel Web Analytics</td></tr>
+<tr><td>Tüm ziyaretçiler (sitede hata oluşursa)</td><td>Hata mesajı, hatanın oluştuğu sayfa ve dosya, tarayıcı türü/sürümü ve sitenin sürümü. Ad, e-posta, IP adresi veya hesap bilgisi kaydedilmez.</td><td>Supabase (Frankfurt, Almanya); 90 gün sonra otomatik silinir</td></tr></table>
+<p>“Diyet ve alerji filtresi” tercihlerin (ör. glütensiz, fıstıksız) ile Şef sohbet asistanına söylediğin notlar (adın, sevdiğin ve sevmediğin yiyecekler, alerjilerin) yalnızca bu cihazdaki tarayıcında saklanır; sunucuya gönderilmez ve hesabına eklenmez. Şef'e yazdıkların da cihazından dışarı gönderilmez; Şef tamamen tarayıcında çalışır. Bu notları Şef'e “unut: alerjilerim”, “notlarımı sil” ya da “sıfırla” yazarak veya tarayıcı verilerini temizleyerek silebilirsin. Site, sağlık verisi gibi özel nitelikli kişisel veriyi sunucusunda işlemez.</p>
+<h2>3. İşleme amaçları</h2>
+<ul><li>Hesabını oluşturmak ve oturum açmanı sağlamak,</li><li>Favorilerini, notlarını ve ayarlarını kaydedip cihazlar arasında eşitlemek,</li><li>Sitenin güvenliğini sağlamak ve kötüye kullanımı önlemek,</li><li>Hesap açtığında tek seferlik bir hoş geldin e-postası göndermek,</li><li>Siteyi iyileştirmek için anonim ziyaret istatistiği tutmak,</li><li>Sitedeki teknik hataları tespit edip düzeltmek,</li><li>Gönderdiğin yorum ve tarifleri adınla yayınlamak, kurallara uymayanları kaldırmak.</li></ul>
+<p>Verilerin reklam amacıyla kullanılmaz, satılmaz ve profil çıkarmak için işlenmez.</p>
+<h2>4. Hukuki sebepler</h2>
+<ul><li>KVKK m.5/2-c: Hesap sözleşmesinin kurulması ve ifası için gerekli olması,</li><li>KVKK m.5/2-f: Sitenin güvenliği ve işleyişi için veri sorumlusunun meşru menfaati,</li><li>Açık rıza: Bulut hesabı (e-posta/Google) açarken verilerinin yurt dışındaki sunucularda işlenmesi için verdiğin açık rıza (bkz. <a href="acik-riza.php">Açık Rıza Metni</a>).</li></ul>
+<h2>5. Verilerin aktarılması</h2>
+<table><tr><th>Alıcı</th><th>Amaç</th><th>Not</th></tr>
+<tr><td>Supabase Inc. (altyapı sağlayıcı; sunucu Frankfurt, Almanya)</td><td>Bulut hesabı ve profil verisinin saklanması; anonim hata kayıtları</td><td>Yurt dışına aktarım; hesap verisi yalnızca e-posta/Google hesabı açtıysan</td></tr>
+<tr><td>Google LLC</td><td>“Google ile giriş” yaptığında kimlik doğrulama</td><td>Yurt dışı; yalnızca bu yöntemi seçersen</td></tr>
+<tr><td>Vercel Inc.</td><td>Sitenin barındırılması ve anonim ziyaret istatistiği</td><td>Yurt dışı</td></tr></table>
+<p>Veriler bunun dışında üçüncü kişilerle paylaşılmaz; yasal bir zorunluluk doğarsa yetkili kamu kurumlarıyla paylaşılabilir.</p>
+<h2>6. Toplanma yöntemi ve saklama süresi</h2>
+<p>Veriler, kayıt formunu doldurmanla ve siteyi kullanmanla otomatik yollarla toplanır. Hesabın var olduğu sürece saklanır; profilini sildiğinde veya silinmesini istediğinde silinir. Yorum ve tariflerini istediğin zaman “Profil → Gönderdiklerim” bölümünden ya da yorumun altındaki “Sil” düğmesiyle kendin silebilirsin; site yöneticisinin kaldırdığı tariflerin fotoğrafları hemen silinir. Supabase hesabın silindiğinde yorumların ve tariflerin de otomatik olarak silinir.</p>
+<h2>7. KVKK m.11 kapsamındaki haklarınız</h2>
+<p>Veri sahibi olarak şu haklara sahipsin:</p>
+<ul><li>Kişisel verinin işlenip işlenmediğini öğrenme,</li><li>İşlenmişse buna ilişkin bilgi talep etme,</li><li>İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme,</li><li>Yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme,</li><li>Eksik veya yanlış işlenmişse düzeltilmesini isteme,</li><li>KVKK m.7 çerçevesinde silinmesini veya yok edilmesini isteme ve bunun aktarıldığı üçüncü kişilere bildirilmesini talep etme,</li><li>İşlenen verilerin otomatik sistemlerle analiz edilmesi sonucu aleyhine bir sonuç çıkmasına itiraz etme,</li><li>Kanuna aykırı işleme nedeniyle zarara uğramışsan zararın giderilmesini talep etme.</li></ul>
+<p>Haklarını kullanmak için profil menüsündeki “Profili sil” seçeneğini kullanabilir ya da <a href="mailto:mustafackm0808@gmail.com">mustafackm0808@gmail.com</a> adresine e-posta ile başvurabilirsin. Başvurular, niteliğine göre en geç 30 gün içinde yanıtlanır. Yanıttan memnun kalmazsan Kişisel Verileri Koruma Kurumu’na şikâyet hakkın saklıdır.</p>
+<h2>8. Rızanı geri alma</h2>
+<p>Açık rızanı dilediğin zaman geri alabilirsin: profilini sildiğinde bulut verilerin de silinir. Rızanı geri alman, geri almadan önceki işlemlerin hukuka uygunluğunu etkilemez.</p>
+</div></div><div data-t="en" hidden><h1>Personal Data Protection (KVKK) Notice</h1><small>Last updated: 9 December 2026</small>
+<div class="k">
+<p>This notice is provided under Article 10 of Turkish Law No. 6698 on the Protection of Personal Data (“KVKK”) to inform World Kitchen (dunya-mutfagi.vercel.app) users about how their personal data is processed.</p>
+<h2>1. Data controller</h2><p>The data controller is <b>Mustafa Çakmak</b>, who builds and runs the site. Contact: <a href="mailto:mustafackm0808@gmail.com">mustafackm0808@gmail.com</a> (please never include your password in the e-mail).</p>
+<h2>2. Data processed</h2>
+<table><tr><th>Account type</th><th>Data</th><th>Where</th></tr>
+<tr><td>Username account</td><td>Username, a hash of the password (the password itself is never stored), chosen avatar, favourites, notes, ticked ingredients, settings</td><td>Only in your own browser (localStorage); not sent to any server</td></tr>
+<tr><td>E-mail account</td><td>E-mail, display name, password (for verification only, stored hashed), favourites, notes, ticked ingredients, settings</td><td>Supabase (Frankfurt, Germany)</td></tr>
+<tr><td>Google account</td><td>Name, e-mail and profile ID shared by Google; favourites, notes, ticked ingredients, settings</td><td>Supabase (Frankfurt, Germany)</td></tr>
+<tr><td>Members who write reviews or share recipes</td><td>Your display name, rating, review text, the recipe and photo you send, the date and your account ID. Reviews and recipes are published publicly under your display name as soon as you send them.</td><td>Supabase (Frankfurt, Germany)</td></tr>
+<tr><td>All visitors</td><td>Anonymous statistics such as page, country, device type and browser (no cookies, you are not identified)</td><td>Vercel Web Analytics</td></tr>
+<tr><td>All visitors (if an error occurs)</td><td>Error message, the page and file where it happened, browser type/version and site version. No name, e-mail, IP address or account data is stored.</td><td>Supabase (Frankfurt, Germany); deleted automatically after 90 days</td></tr></table>
+<p>Your “diet and allergy filter” choices and the notes you tell the Chef chat assistant (your name, foods you like and dislike, your allergies) are kept only in your browser on this device; they are not sent to a server or added to your account. What you type to the Chef is not sent off your device either; the Chef runs entirely in your browser. You can delete these notes by typing “forget: allergies”, “clear my notes” or “reset” to the Chef, or by clearing your browser data. The site does not process special-category data such as health data on its servers.</p>
+<h2>3. Purposes</h2><ul><li>Creating your account and signing you in,</li><li>Saving and syncing favourites, notes and settings,</li><li>Keeping the site secure and preventing misuse,</li><li>Sending one welcome e-mail when you create an account,</li><li>Anonymous visit statistics to improve the site,</li><li>Detecting and fixing technical errors on the site,</li><li>Publishing the reviews and recipes you send under your name, and removing those that break the rules.</li></ul><p>Your data is not used for advertising, not sold and not used for profiling.</p>
+<h2>4. Legal bases</h2><ul><li>KVKK Art. 5/2-c: necessary to establish and perform the account contract,</li><li>KVKK Art. 5/2-f: legitimate interest in site security and operation,</li><li>Explicit consent: for processing on servers abroad when you create a cloud account (see the <a href="acik-riza.php?lang=en">Explicit Consent Text</a>).</li></ul>
+<h2>5. Transfers</h2>
+<table><tr><th>Recipient</th><th>Purpose</th><th>Note</th></tr>
+<tr><td>Supabase Inc. (server in Frankfurt, Germany)</td><td>Storing cloud account and profile data; anonymous error logs</td><td>Transfer abroad; account data only if you create an e-mail/Google account</td></tr>
+<tr><td>Google LLC</td><td>Authentication when you use “Continue with Google”</td><td>Abroad; only if you choose it</td></tr>
+<tr><td>Vercel Inc.</td><td>Hosting and anonymous visit statistics</td><td>Abroad</td></tr></table>
+<p>Data is not shared with anyone else, except with competent public authorities if a legal obligation arises.</p>
+<h2>6. Collection method and retention</h2><p>Data is collected automatically when you fill in the sign-up form and use the site. It is kept while your account exists and deleted when you delete your profile or ask for deletion. You can delete your reviews and recipes yourself at any time from “Profile → My submissions” or with the “Delete” button under your review; photos of recipes removed by the site admin are deleted immediately. When your Supabase account is deleted, your reviews and recipes are deleted automatically.</p>
+<h2>7. Your rights under KVKK Art. 11</h2>
+<ul><li>Learn whether your data is processed and request information about it,</li><li>Learn the purpose and whether it is used accordingly,</li><li>Know the third parties it is transferred to, in Türkiye or abroad,</li><li>Request correction of incomplete or inaccurate data,</li><li>Request deletion or destruction under Art. 7 and that this be notified to third parties,</li><li>Object to an unfavourable result arising from automated analysis,</li><li>Claim compensation for damage caused by unlawful processing.</li></ul>
+<p>Use “Delete profile” in the profile menu or e-mail us at <a href="mailto:mustafackm0808@gmail.com">mustafackm0808@gmail.com</a>. Requests are answered within 30 days at the latest. You also have the right to complain to the Turkish Personal Data Protection Authority.</p>
+<h2>8. Withdrawing consent</h2><p>You may withdraw your explicit consent at any time: deleting your profile also deletes your cloud data. Withdrawal does not affect the lawfulness of processing before it.</p>
+</div></div>
+<p class="nav"><a href="kvkk.php">KVKK Aydınlatma Metni</a><a href="acik-riza.php">Açık Rıza Metni</a><a href="gizlilik.php">Gizlilik Politikası</a><a href="kosullar.php">Kullanım Koşulları</a></p>
+<p style="margin-top:20px"><small>© 2026 Dünya Mutfağı / World Kitchen · Mustafa Çakmak <a href="https://github.com/Mstf12344/Mustafa-Cakmak-254309252">GitHub</a></small></p>
+</main>
+<script>
+(function(){var l="tr";try{l=localStorage.getItem("bm-lang")==="en"?"en":"tr"}catch(e){}
+if(/[?&]lang=(en|tr)/.test(location.search))l=RegExp.$1;
+function set(x){document.documentElement.lang=x;document.querySelectorAll("[data-t]").forEach(function(e){e.hidden=e.getAttribute("data-t")!==x});
+document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===x)});
+document.title=(x==="en"?document.body.getAttribute("data-en"):document.body.getAttribute("data-tr"))+" · Dünya Mutfağı / World Kitchen"}
+document.querySelectorAll(".lang button").forEach(function(b){b.onclick=function(){set(b.dataset.l)}});set(l)})();
+</script></body></html>

@@ -2,7 +2,7 @@
 
 **Mustafa Çakmak – 254309252**
 
-Dünya mutfaklarından tarifleri, hikâyeleriyle birlikte sunan bir tarif sitesi. Sitede **115 mutfaktan 1.977 tarif** var: 32 el yazımı tarif ve [Wikibooks Cookbook](https://en.wikibooks.org/wiki/Cookbook)'tan alınan yaklaşık 1.900 tarif. Site PHP ile sunulur, arayüzü İngilizcedir (World Kitchen).
+Dünya mutfaklarından tarifleri, hikâyeleriyle birlikte sunan bir tarif sitesi. Sitede **115 mutfaktan 2.036 tarif** var: 92 el yazımı tarif ve [Wikibooks Cookbook](https://en.wikibooks.org/wiki/Cookbook)'tan alınan yaklaşık 1.900 tarif. Site PHP ile sunulur, arayüzü İngilizcedir (World Kitchen).
 
 ![Ana sayfa](docs/ekran-goruntuleri/ana-sayfa.png)
 
@@ -10,32 +10,36 @@ Dünya mutfaklarından tarifleri, hikâyeleriyle birlikte sunan bir tarif sitesi
 Evde elindeki malzemeyle ne pişireceğini bilmeyen ya da farklı ülkelerin mutfaklarını keşfetmek isteyen kişiye, tarifi tek ekranda adım adım pişirebileceği bir kaynak sunmak. Her tarifte malzemeler, yapılış, tarifin hikâyesi, nerede yenir bilgisi, diyet ve alerji bilgisi bulunur.
 
 
-## 6 Aralık güncellemesi (HTML sitesinden aktarıldı)
+## 1 Ocak 2027 güncellemesi (ana siteden aktarıldı)
+Ana sitenin 29 Aralık 2026 sürümündeki (dm-v77) bütün özellikler PHP sürümüne aktarıldı: 3B dünya küresi, Tezgâh, yeni tarif sayfası ve pişirme modu, akıllı alışveriş listesi, Türkçeleştirilen Wikibooks tarifleri, 60 yeni Türk tarifi, üye yorumları ve tarifleri, gelişmiş Şef, temalar, KVKK sayfaları ve tarif sayfaları (`tarif.php`).
 
-HTML sürümündeki son özelliklerin hepsi PHP sürümünde de var: "Yerine ne koyarım?" malzeme alternatifleri, ruh haline göre öneri, Mutfak Pasaportu, ölçü dönüştürücü, mutfak testi, pişirme modu ses ayarları, tarif paylaşım kartı, günün tarifi, Lahmacun tarifi (toplam 1977 tarif) ve PWA/çevrimdışı mod (`manifest.webmanifest`, `sw.js`, `icons/`). Yeni dosyalar: `assets/css/extras.css`, `assets/js/extra1-7.js`, `partials/extras.php`.
+Aktarım `tools/aktar.py` ile yapılır; ana site değişince yeniden çalıştırmak yeterlidir:
+```bash
+python3 tools/aktar.py ../Mustafa-Cakmak-254309252
+```
 
 ## Özellikler
-- **Tarif kataloğu:** 115 mutfak; ülkeye, zorluk düzeyine ve kaynağa göre filtreleme, favoriler, arama
-- **Tarif detayı:** Malzeme listesi (işaretlenebilir), yapılış adımları, hikâye, "Nerede yenir?", diyet ve alerji sekmeleri
-- **Pişirme modu:** Adım adım ekran, zamanlayıcı, sesli okuma
-- **Elimde ne var?:** Seçilen malzemelere göre yapılabilecek tarifleri ve eksikleri gösterir
-- **Yemek çarkı:** Önce mutfak, sonra yemek seçtiren iki aşamalı çark (süre, zorluk, vejetaryen filtreli)
+- **3B dünya küresi:** Küreyi çevir, bir ülkeye dokun, yemekleri açılsın; süre, zorluk ve vejetaryen filtresi
+- **Tarif kataloğu:** 115 mutfak; ülkeye ve zorluğa göre filtreleme, diyet ve alerji filtresi, favoriler, arama
+- **Tarif sayfası:** Malzemeler, yapılış, hikâye, "Nerede yenir?", diyet ve alerji, yorumlar
+- **Pişirme modu:** Adım adım ekran, zamanlayıcı, sesli okuma ve sesli komut
+- **Elimde ne var?:** Seçilen malzemeler tencereye düşer, yapılabilecek yemekler listelenir
 - **Şef:** Soru-cevap ve sesli sohbet asistanı
-- **Hesap sistemi:** Kullanıcı adı, e-posta veya Google ile giriş; favoriler, notlar, rozetler
-- **Kişiselleştirme:** Atlas (açık) ve Gece Haritası (koyu) temaları, sesli okuma ayarları
-- **Dünya Atlası arayüzü:** Basılı atlas sayfası görünümü, imleçle eğilen gerçek yemek fotoğraflı başlık, `Ctrl+K` komut paleti, katlanabilir mutfak listesi, kaydırınca beliren bölümler (bilgisayarında "hareketi azalt" ayarı açıksa animasyonlar kapanır). Telefonda alt menü ve kompakt yatay tarif kartları kullanılır.
-- **Mobil uyumlu:** Telefon ekranına göre düzenlenir
+- **Mutfak araçları:** Alışveriş listesi, haftalık menü, zamanlayıcılar, ölçü dönüştürücü, mutfak pasaportu, mutfak testi
+- **Üyelik:** Kullanıcı adı, e-posta ya da Google ile giriş; yorum, puan ve tarif gönderme
+- **Tariflerim:** Kişisel tarif kayıtları (PHP, PDO, MySQL)
+- **Kişiselleştirme:** Açık ve koyu temalar, Türkçe ve İngilizce, yazı boyutu; telefona uyumlu, çevrimdışı çalışır
 
-| Tarif listesi | Tarif detayı |
+| Tarif listesi | Tarif sayfası |
 |---|---|
-| ![Tarifler](docs/ekran-goruntuleri/tarifler.png) | ![Tarif detayı](docs/ekran-goruntuleri/tarif-detay.png) |
+| ![Tarifler](docs/ekran-goruntuleri/tarifler.png) | ![Tarif sayfası](docs/ekran-goruntuleri/tarif-detay.png) |
 
-| Yemek çarkı | Mobil görünüm |
+| Elimde ne var? | Mobil görünüm |
 |---|---|
-| ![Yemek çarkı](docs/ekran-goruntuleri/yemek-carki.png) | <img src="docs/ekran-goruntuleri/mobil.png" width="260" alt="Mobil görünüm"> |
+| ![Elimde ne var?](docs/ekran-goruntuleri/elimde-ne-var.png) | <img src="docs/ekran-goruntuleri/mobil.png" width="260" alt="Mobil görünüm"> |
 
 ## Kullanılan teknolojiler
-- **PHP 7.4+** – sayfa iskeleti, ayarlar, büyük veri dosyalarının sunumu (`data.php`)
+- **PHP 7.4+** – sayfa iskeleti, ayarlar, tarif sayfaları (`tarif.php`), Tariflerim bölümü
 - **HTML, CSS, JavaScript** (kütüphanesiz)
 - **Supabase Auth** – e-posta ve Google ile giriş
 - **Wikibooks Cookbook** (CC BY-SA 4.0) ve **Wikimedia Commons** – tarifler ve fotoğraflar
@@ -52,7 +56,7 @@ PHP dosyaları çift tıklayarak açılmaz, bir sunucu üzerinden çalışır.
 ```bash
 php -S localhost:8000
 ```
-Sonra `http://localhost:8000` adresini açın. Ek eklenti gerekmez (`zlib` varsa veri dosyaları sıkıştırılır).
+Sonra `http://localhost:8000` adresini açın.
 
 > Yazı tipleri ve tarif fotoğrafları internetten yüklendiği için sunum yapılan bilgisayarın internete bağlı olması gerekir.
 
@@ -69,7 +73,7 @@ Vize sonrası görevin beş haftası, her biri ayrı çalışan ve ayrı göster
 | Son | [tariflerim](tariflerim/) | Hafta 5'in kodu ana siteye **"Tariflerim"** bölümü olarak eklendi (**son sürüm**) | `dunya_mutfagi` |
 
 ### Son sürüm: sitede "Tariflerim" bölümü
-Ana sitenin üst çubuğundaki 📒 düğmesi (ya da `tariflerim/liste.php` adresi) **Tariflerim** bölümünü açar. Bölüm sitenin teması ve yazı tipiyle çalışır; kullanıcı kendi tariflerini MySQL'e ekler, düzenler, siler, arar ve filtreler. Her kullanıcı yalnızca kendi tariflerini görür. Tarif kataloğu, çark ve Şef gibi mevcut özellikler değişmedi. Tariflerim, sitedeki Supabase girişinden ayrı, kendi PHP oturumlu hesabıyla çalışır (hesaplar `kullanicilar` tablosundadır). Yeni hesap `tariflerim/kayit.php` sayfasından açılır (kullanıcı adı 3–30 karakter, parola en az 8 karakter; parola `password_hash()` ile saklanır).
+Ana sitenin üst çubuğundaki **Tariflerim** düğmesi (ya da `tariflerim/liste.php` adresi) **Tariflerim** bölümünü açar. Bölüm sitenin teması ve yazı tipiyle çalışır; kullanıcı kendi tariflerini MySQL'e ekler, düzenler, siler, arar ve filtreler. Her kullanıcı yalnızca kendi tariflerini görür. Tarif kataloğu, çark ve Şef gibi mevcut özellikler değişmedi. Tariflerim, sitedeki Supabase girişinden ayrı, kendi PHP oturumlu hesabıyla çalışır (hesaplar `kullanicilar` tablosundadır). Yeni hesap `tariflerim/kayit.php` sayfasından açılır (kullanıcı adı 3–30 karakter, parola en az 8 karakter; parola `password_hash()` ile saklanır).
 
 **Kurulum (XAMPP)**
 1. Repoyu `C:\xampp\htdocs\dunya-mutfagi` klasörüne koyun.
@@ -98,15 +102,16 @@ kurulum.sql          Son sürümün (tariflerim) veritabanı, tabloları, test h
 tariflerim/          Sitenin MySQL'li "Tariflerim" bölümü (son sürüm)
 hafta-1 … hafta-5    Haftalık sürümler (her biri ayrı çalışır; kendi kurulum.sql, README.md, TESTLER.md)
 TESTLER.md           Test adımları ve sonuçları
-data.php             Büyük veri kümelerini (?set=wb|flags|embed) önbellekli JS olarak sunar
-gizlilik.php         Gizlilik sayfası
-kosullar.php         Koşullar sayfası
-partials/            <head>, sayfa gövdesi ve yasal sayfa parçaları
-assets/css/          Stiller (main, atlas, auth, tweaks, legal)
-assets/js/           app.js (uygulama), atlas.js (Dünya Atlası davranış katmanı)
-data/                Wikibooks tarifleri, bayraklar, fotoğraf yolları (JSON)
-foto/                El yazımı tarifler için fotoğraflar
-docs/                Ekran görüntüleri, tanıtım videosu metni, teslim kontrol listesi
+tarif.php            Tarif sayfaları: tüm tarifler listesi ve ?ad=... ile tek tarif
+kvkk.php, acik-riza.php, gizlilik.php, kosullar.php   Yasal sayfalar
+partials/            <head>, sayfa gövdesi ve logo
+assets/              Ana sitenin stilleri ve betikleri (aktar.py üretir)
+js/                  Sonradan eklenen bölümler: küre, Tezgâh, menü, alışveriş listesi, yorumlar
+veri/                Tarif dizini, yapılış adımları, küre verisi, Şef'in bilgi tabanı
+data/                tarif.php'nin okuduğu veriler (JSON, dışarıya kapalı)
+foto/, tezgah/, bayrak/, icons/   Görseller
+tools/aktar.py       Ana sitenin güncel sürümünü PHP sürümüne aktarır
+docs/                Ekran görüntüleri ve tanıtım videoları
 ```
 
 ## Ayarlar

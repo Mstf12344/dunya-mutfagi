@@ -5,7 +5,7 @@ const T=k=>({
  more:en()?"Show other picks":"Başka öner",pass:en()?"Kitchen passport":"Mutfak pasaportu",
  passIntro:(n,t)=>en()?`You’ve cooked dishes from <b>${n}</b> of ${t} cuisines.`:`${t} mutfaktan <b>${n}</b> tanesinde yemek pişirdin.`,
  next:(n)=>en()?`${n} more cuisine(s) to the next stamp milestone.`:`Sıradaki hedefe ${n} mutfak kaldı.`,
- login:en()?"Sign in and tap “I cooked this” on recipes to collect stamps.":"Giriş yap ve tariflerde “Pişirdim” butonuna basarak damga topla.",
+ login:en()?"Tap “I cooked this” on recipes to collect stamps.":"Tariflerde “Pişirdim” düğmesine basarak damga topla.",
  none:en()?"No dishes match, try another mood.":"Uygun yemek bulunamadı, başka bir ruh hali dene.",
  times:n=>en()?`${n}×`:`${n}×`})[k];
 /* ---------- ruh hali ---------- */
@@ -13,7 +13,7 @@ const MOODS=[
  ["tired","😴",en=>en?"Tired":"Yorgunum"],["guests","🎉",en=>en?"Guests coming":"Misafir geliyor"],["quick","⚡",en=>en?"Quick":"Hızlı olsun"],
  ["sick","🤒",en=>en?"Under the weather":"Hastayım"],["sweet","🍰",en=>en?"Sweet tooth":"Tatlı canı"],["light","🥗",en=>en?"Light & veg":"Hafif"],["adv","🧭",en=>en?"Surprise me":"Şaşırt beni"]];
 const SOUP=/corba|çorba|soup|broth|tom yum|gazpacho|dal\b|stew|pho\b|ramen/i,SWEET=/dessert|tatl|cake|pudding|cookie|pie\b|brownie|tiramisu|baklava|ice cream|sweet|biscuit|candy|cheesecake|muffin|waffle|pancake/i;
-const pool=()=>RECIPES.filter(r=>{const u=thumbUrl(r);return u&&!(r.wb&&r.wb.drawn)&&!isDrink(r)});
+const pool=()=>RECIPES.filter(r=>{const u=thumbUrl(r);return (!window.dietOk||dietOk(r))&&u&&!(r.wb&&r.wb.drawn)&&!isDrink(r)});
 const txt=r=>(r.title+" "+((r.en&&r.en.title)||"")+" "+(r.wbCourse||"")+" "+(r.desc||""));
 const DRINK=/\btea\b|coffee|kahve|\bçay\b|\bcay\b|lemonade|ayran|juice|smoothie|salep|sahlep|cocktail|\bdrink/i,NOSW=/rice cake|tteok|cakes? soup/i;
 const isDrink=r=>r.wbCourse==="Beverage"||DRINK.test(r.title+" "+((r.en&&r.en.title)||""));
@@ -28,18 +28,9 @@ const FILT={
  adv:r=>r.country&&r.country.id!=="tr"&&!isSweet(r)&&!r.wb}
 ;let mood=null,seed=0;
 function shuffle(a,sd){const x=a.slice();let h=sd*2654435761>>>0;const rnd=()=>{h^=h<<13;h>>>=0;h^=h>>>17;h^=h<<5;h>>>=0;return h/4294967296};for(let i=x.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
-function picks(){let c=pool().filter(FILT[mood]);const loc=c.filter(r=>r.src!=="wb");if(loc.length>=3)c=loc.concat(c.filter(r=>r.src==="wb").slice(0,3));
-  const d=new Date();return shuffle(c,seed+d.getDate()*7+mood.length).slice(0,3)}
 function paintMood(){
-  const el=document.getElementById("moodBox");if(!el)return;el.hidden=false;
-  el.innerHTML=`<h3>${esc(T("moodH"))}</h3><p>${esc(T("moodP"))}</p><div class="mood-chips">${MOODS.map(([id,em,l])=>`<button type="button" data-m="${id}" aria-pressed="${mood===id}">${em} ${esc(l(en()))}</button>`).join("")}</div><div class="mood-res" id="moodRes"></div>`;
-  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mood=mood===b.dataset.m?null:b.dataset.m;seed=0;paintMood()});
-  const res=$("moodRes");if(!mood){res.remove();return}
-  const p=picks();
-  if(!p.length){res.outerHTML=`<p style="color:var(--muted)">${esc(T("none"))}</p>`;return}
-  res.innerHTML=p.map(r=>`<button type="button" class="m" data-k="${esc(r.key)}"><span class="im"><img src="${thumbUrl(r)}" alt="" loading="lazy" decoding="async"></span><span class="tx">${esc(L(r,"title"))}<small>${esc(CN(r.country))} · ${esc(L(r,"time"))}</small></span></button>`).join("");
-  res.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>openSheet(b.dataset.k));
-  const m=document.createElement("button");m.type="button";m.className="mood-more";m.textContent=T("more");m.onclick=()=>{seed++;paintMood()};el.appendChild(m)}
+  window.dmRuh={ad:()=>T("moodH"),alt:()=>T("moodP"),bos:()=>T("none"),pas:()=>T("pass"),pasAc:openPass,liste:()=>MOODS.map(([id,em,l])=>[id,l(en())]),havuz(m){mood=m;let c=pool().filter(FILT[m]);const loc=c.filter(r=>r.src!=="wb"),wb=shuffle(c.filter(r=>r.src==="wb"),seed+7).slice(0,loc.length>=6?8:24);const d=new Date();return shuffle(loc.length>=6?shuffle(loc,seed+d.getDate()*7+m.length).slice(0,28):loc.concat(wb),seed+d.getDate()*7+m.length+1)}};
+  window.Bolum&&Bolum.tepsi()}
 
 /* ---------- pasaport ---------- */
 const STEPS=[1,5,10,25,50,100];
@@ -60,7 +51,7 @@ const ml=document.querySelector("#msSheet .ms-list");
 if(ml){const b=document.createElement("button");b.className="ms-row";b.id="msPass";b.innerHTML='<span>🛂</span><b></b><em>›</em>';b.onclick=openPass;ml.insertBefore(b,ml.firstChild)}
 const lb=$("langBtn");
 if(lb){const b=document.createElement("button");b.className="icon-btn";b.id="passBtn";b.innerHTML='<span style="font-size:18px">🛂</span>';b.onclick=openPass;lb.parentNode.insertBefore(b,lb);const st=document.createElement("style");st.textContent="@media (max-width:640px){.bar #passBtn{display:none!important}}";document.head.appendChild(st)}
-function addDayBtn(){const ac=document.querySelector("#dayRecipe .ac");if(ac&&!ac.querySelector("#drPass")){const b=document.createElement("button");b.type="button";b.id="drPass";b.textContent="🛂 "+T("pass");b.onclick=openPass;ac.appendChild(b)}}
+function addDayBtn(){}
 const lab=()=>{const e=$("msPass");if(e)e.querySelector("b").textContent=T("pass");const pb=$("passBtn");if(pb){pb.title=T("pass");pb.setAttribute("aria-label",T("pass"))}};
 const _sl3=setLang;setLang=function(){_sl3.apply(this,arguments);lab();paintMood();addDayBtn();if(!$("passSheet").hidden)paintPass()};
 const _rh2=renderHero;renderHero=function(){_rh2.apply(this,arguments);try{paintMood();addDayBtn()}catch(e){}};

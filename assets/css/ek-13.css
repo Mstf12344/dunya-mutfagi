@@ -1,0 +1,19 @@
+html.app{overscroll-behavior:none;-webkit-touch-callout:none}
+html.app body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;padding-top:0}
+html.app input,html.app textarea,html.app [contenteditable],html.app .ai-msg,html.app .sh-body p,html.app .steps li{-webkit-user-select:text;user-select:text}
+html.app img{-webkit-user-drag:none;user-drag:none}
+html.app footer{display:none!important}
+html.app .bar{padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+html.app .hero{padding-top:6px;padding-bottom:0}
+html.app .hero-box{padding-top:14px;padding-bottom:14px}
+html.app .hb-top,html.app .hb-mark,html.app .hb-foot .flags,html.app #heroText,html.app .hb-c{display:none!important}
+html.app .hb-main h1{font-size:clamp(26px,7.4vw,36px)!important;margin:0 0 6px}
+html.app .hb-foot{margin-top:6px}
+html.app .wh-cta{width:100%}
+html.app a[href^="http"]:not(.keep){-webkit-touch-callout:default}
+html.app button,html.app .card,html.app .chip{-webkit-tap-highlight-color:transparent;cursor:default}
+html.app #appSplash{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#3B070B;transition:opacity .35s ease .1s}
+html.app #appSplash img{width:96px;height:96px;border-radius:24px;animation:spPop .6s ease both}
+html.app #appSplash.out{opacity:0;pointer-events:none}
+@keyframes spPop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.pwa-pill{display:none}html:not(.app) .pwa-pill{display:flex}

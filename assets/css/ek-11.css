@@ -1,0 +1,7 @@
+.cs{margin:10px 0 6px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#d9c9b8);background:rgba(128,128,128,.07);font-size:12.5px;line-height:1.45;text-align:left}
+.cs label{display:flex;gap:9px;align-items:flex-start;cursor:pointer;margin:0}.cs label+label{margin-top:8px}
+.cs input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#B4472F}
+.cs a{color:inherit;font-weight:700;text-decoration:underline}
+.cs.bad{outline:2px solid #c0392b}
+.au-legal{margin:8px 0 0;font-size:12px;opacity:.85}.au-legal a{color:inherit;text-decoration:underline;margin:0 6px}
+.legal-row{margin:10px 0 0;font-size:13px;opacity:.9}.legal-row a{color:inherit;text-decoration:underline;margin:0 4px}

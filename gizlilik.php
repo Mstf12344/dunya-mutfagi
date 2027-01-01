@@ -2,13 +2,44 @@
 declare(strict_types=1);
 require __DIR__ . '/config.php';
 header('Content-Type: text/html; charset=utf-8');
-$title = "Privacy Policy · World Kitchen";
-include __DIR__ . '/partials/legal_top.php';
 ?>
-<a class="top" href="./">← World Kitchen</a>
-<h1>Privacy Policy</h1><small>Last updated: 3 November 2026</small>
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gizlilik Politikası · Dünya Mutfağı / World Kitchen</title>
+<style>
+:root{--bg:#2B1311;--card:#3A1A17;--ink:#FBF3E8;--muted:#E0CBBE;--acc:#F2B866}
+@media (prefers-color-scheme: light){:root{--bg:#FBF3E8;--card:#FFFFFF;--ink:#2B1311;--muted:#5A4038;--acc:#B4472F}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 16px 64px}
+a{color:var(--acc)} h1{font-size:32px;line-height:1.2;margin:8px 0 6px} h2{font-size:20px;margin:28px 0 8px}
+.k{background:var(--card);border-radius:16px;padding:22px 24px;margin-top:20px} p,li{color:var(--muted)} small{color:var(--muted)}
+.top{font-weight:700;text-decoration:none}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lang button{border:1.5px solid var(--acc);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font:700 13px inherit;cursor:pointer;margin-left:6px}
+.lang button[aria-pressed="true"]{background:var(--acc);color:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}th,td{border:1px solid rgba(128,128,128,.35);padding:8px 10px;text-align:left;vertical-align:top;color:var(--muted)}th{color:var(--ink)}
+.nav{margin-top:26px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+</style><?php analiz(); ?>
+</head><body data-tr="Gizlilik Politikası" data-en="Privacy Policy"><main>
+<div class="bar"><a class="top" href="./">← Dünya Mutfağı</a><div class="lang"><button type="button" data-l="tr">TR</button><button type="button" data-l="en">EN</button></div></div>
+<div data-t="tr"><h1>Gizlilik Politikası</h1><small>Son güncelleme: 9 Aralık 2026</small>
 <div class="k">
-<p>This page explains what information World Kitchen (dunya-mutfagi.vercel.app) uses and why.</p>
+<p>Bu sayfa, Dünya Mutfağı’nın (dunya-mutfagi.vercel.app) hangi bilgileri neden kullandığını özetler. Ayrıntılı yasal bilgilendirme için <a href="kvkk.php">KVKK Aydınlatma Metni</a>’ne bak.</p>
+<h2>Hangi bilgiler saklanır?</h2>
+<ul><li><b>Kullanıcı adıyla açılan hesaplar:</b> kullanıcı adı, parola özeti (parolanın kendisi saklanmaz), favoriler, notlar ve ayarlar yalnızca kendi tarayıcında (localStorage) durur, sunucuya gönderilmez.</li>
+<li><b>E-posta veya Google ile açılan hesaplar:</b> e-posta adresin ve görünen adın (Google girişinde Google’ın paylaştığı ad ve e-posta) ile favorilerin, notların, işaretlediğin malzemelerin ve site ayarlarının hesabını her cihazda kullanabilmen için Supabase’de (sunucu konumu: Frankfurt, Almanya) saklanır.</li>
+<li><b>Diyet / alerji filtresi tercihlerin</b> yalnızca bu cihazdaki tarayıcında durur; sunucuya gönderilmez.</li><li><b>Şef asistanı:</b> Şef tamamen tarayıcında çalışır; ona yazdıkların hiçbir sunucuya gönderilmez. Şef'e söylediğin adın, sevdiğin/sevmediğin yiyecekler ve alerjilerin yalnızca bu tarayıcıda tutulur. “notlarımı sil” ya da “sıfırla” yazarak silebilirsin.</li></ul>
+<h2>Ne için kullanılır?</h2>
+<p>Yalnızca oturum açman ve kaydettiğin tarif verilerini sana göstermek için. E-posta veya Google ile hesap açtığında tek bir hoş geldin e-postası gönderilebilir. Bilgilerin reklam için kullanılmaz, satılmaz ve üçüncü kişilerle paylaşılmaz.</p>
+<h2>Google ile giriş</h2><p>Google ile girişte siteye yalnızca adın, e-posta adresin ve profil kimliğin ulaşır; Google hesabındaki başka hiçbir şeye erişimi yoktur.</p>
+<h2>Üçüncü taraf içerik</h2><p>Bazı tarif fotoğrafları Wikimedia Commons ve Flickr’dan, yazı tipleri Google Fonts’tan yüklenir; siteyi görüntülerken tarayıcın bu hizmetlere bağlanır (bu sırada IP adresin o hizmetlere görünür). Video düğmeleri YouTube’da yeni sekmede arama açar. Bu hizmetlerin kendi gizlilik politikaları vardır.</p>
+<h2>Güvenlik</h2><p>Tüm bağlantılar HTTPS ile şifrelenir. Veritabanı kuralları, her kullanıcının yalnızca kendi kaydını görmesine ve değiştirmesine izin verir.</p>
+<h2>Verilerini silme</h2><p>Profil menüsündeki “Profili sil” ile kayıtlı verilerini silebilirsin. Hesabının tamamen kaldırılması için <a href="mailto:mustafackm0808@gmail.com">mustafackm0808@gmail.com</a> adresine e-posta gönderebilirsin.</p>
+<h2>Çerezler</h2><p>Sitede reklam veya takip çerezi kullanılmaz. Oturumun ve ayarların tarayıcının yerel depolamasında tutulur.</p>
+<h2>Ziyaret istatistikleri</h2><p>Sayfa görüntülemeleri Vercel Web Analytics ile sayılır. Çerez kullanmaz ve seni kişisel olarak tanımlamaz; ziyaret edilen sayfa, ülke, cihaz türü ve tarayıcı gibi anonim bilgileri kaydeder.</p>
+<h2>Yorumlar ve paylaşılan tarifler</h2><p>Yorum ve tarif göndermek yalnızca Google ya da e-postayla giriş yapmış üyelere açıktır. Gönderdiğin puan, yorum, tarif ve fotoğraf; görünen adın, gönderim tarihi ve hesap kimliğinle birlikte Supabase’de saklanır. Yorum ve tariflerin gönderdiğin anda görünen adınla herkese açık yayınlanır. Site yöneticisi kurallara uymayan içeriği kaldırabilir; kaldırılan içeriği yalnızca sen ve yönetici görebilir, kaldırılan tariflerin fotoğrafları silinir. Fotoğrafları yüklemeden önce tarayıcında küçültülür; fotoğrafın içindeki konum gibi ek bilgiler (EXIF) bu sırada silinir. Yorum ve tariflerini istediğin zaman kendin silebilirsin.</p>
+<h2>Hata kayıtları</h2><p>Sitede bir hata oluşursa, düzeltebilmemiz için hata mesajı, hatanın oluştuğu sayfa ve dosya, tarayıcı türü ve sitenin sürümü Supabase’e (Frankfurt) kaydedilir. Adın, e-postan, IP adresin veya hesap bilgilerin kaydedilmez. Kayıtları ziyaretçiler göremez ve 90 gün sonra otomatik silinir.</p>
+</div></div><div data-t="en" hidden><h1>Privacy Policy</h1><small>Last updated: 9 December 2026</small><div class="k">
+<p>This page explains what information World Kitchen (dunya-mutfagi.vercel.app) uses and why. For the full legal notice, see the <a href="kvkk.php?lang=en">KVKK Notice</a>.</p>
 <h2>What information is stored?</h2>
 <ul>
 <li><b>Accounts created with a username:</b> your username, a hash of your password (the password itself is never stored), favourites, notes and settings stay only in your own browser (localStorage) and are never sent to a server.</li>
@@ -19,17 +50,28 @@ include __DIR__ . '/partials/legal_top.php';
 <h2>Google sign-in</h2>
 <p>When you sign in with Google, the site receives only your name, e-mail address and profile ID from Google. It has no access to anything else in your Google account.</p>
 <h2>Third-party content</h2>
-<p>Recipe photos are loaded from Wikimedia Commons and fonts from Google Fonts, so your browser connects to those services when you view the site. Video buttons open a search on YouTube in a new tab. These services have their own privacy policies.</p>
+<p>Some recipe photos are loaded from Wikimedia Commons and Flickr, and fonts from Google Fonts, so your browser connects to those services when you view the site (they can see your IP address). Video buttons open a search on YouTube in a new tab. These services have their own privacy policies.</p>
 <h2>Security</h2>
 <p>All connections are encrypted with HTTPS. Database rules allow each user to see and change only their own record.</p>
+<h2>Diet / allergy filter</h2><p>Your diet and allergy filter choices stay only in your browser on this device and are not sent to a server.</p>
+<h2>Chef assistant</h2><p>The Chef runs entirely in your browser; what you type to it is never sent to a server. Your name, likes, dislikes and allergies that you tell the Chef are kept only in this browser. Type “clear my notes” or “reset” to delete them.</p>
 <h2>Deleting your data</h2>
-<p>You can delete your saved data with “Delete profile” in the profile menu. To have your account removed completely, open an issue on the project’s <a href="https://github.com/Mstf12344/Mustafa-Cakmak-254309252/issues">GitHub page</a>.</p>
+<p>You can delete your saved data with “Delete profile” in the profile menu. To have your account removed completely, e-mail <a href="mailto:mustafackm0808@gmail.com">mustafackm0808@gmail.com</a>.</p>
 <h2>Cookies</h2>
 <p>The site uses no advertising or tracking cookies. Your session and settings are kept in your browser’s local storage.</p>
-</div>
-<?php if (ANALYTICS): ?>
 <h2>Visit statistics</h2>
 <p>We count page views with Vercel Web Analytics. It sets no cookies and does not identify you personally; it records anonymous information such as the page visited, country, device type and browser.</p>
-<?php endif; ?>
-<p style="margin-top:28px"><small>World Kitchen is a student project by Mustafa Çakmak. Source code: <a href="https://github.com/Mstf12344/Mustafa-Cakmak-254309252">GitHub</a>.</small></p>
-<?php include __DIR__ . '/partials/legal_bottom.php';
+<h2>Reviews and shared recipes</h2><p>Only members signed in with Google or e-mail can send reviews and recipes. Your rating, review, recipe and photo are stored in Supabase together with your display name, the date and your account ID. Your reviews and recipes are published publicly under your display name as soon as you send them. The site admin may remove content that breaks the rules; removed items are visible only to you and the admin, and photos of removed recipes are deleted. Photos are resized in your browser before upload, which also removes embedded data such as location (EXIF). You can delete your reviews and recipes yourself at any time.</p>
+<h2>Error logs</h2><p>If an error occurs on the site, the error message, the page and file where it happened, the browser type and the site version are stored with Supabase (Frankfurt) so we can fix it. Your name, e-mail, IP address and account data are not stored. Visitors cannot read these logs, and they are deleted automatically after 90 days.</p>
+</div></div>
+<p class="nav"><a href="kvkk.php">KVKK Aydınlatma Metni</a><a href="acik-riza.php">Açık Rıza Metni</a><a href="gizlilik.php">Gizlilik Politikası</a><a href="kosullar.php">Kullanım Koşulları</a></p>
+<p style="margin-top:20px"><small>© 2026 Dünya Mutfağı / World Kitchen · Mustafa Çakmak <a href="https://github.com/Mstf12344/Mustafa-Cakmak-254309252">GitHub</a></small></p>
+</main>
+<script>
+(function(){var l="tr";try{l=localStorage.getItem("bm-lang")==="en"?"en":"tr"}catch(e){}
+if(/[?&]lang=(en|tr)/.test(location.search))l=RegExp.$1;
+function set(x){document.documentElement.lang=x;document.querySelectorAll("[data-t]").forEach(function(e){e.hidden=e.getAttribute("data-t")!==x});
+document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===x)});
+document.title=(x==="en"?document.body.getAttribute("data-en"):document.body.getAttribute("data-tr"))+" · Dünya Mutfağı / World Kitchen"}
+document.querySelectorAll(".lang button").forEach(function(b){b.onclick=function(){set(b.dataset.l)}});set(l)})();
+</script></body></html>

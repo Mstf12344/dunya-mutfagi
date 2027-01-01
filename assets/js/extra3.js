@@ -12,15 +12,14 @@ const todayIdx=()=>(new Date().getDay()+6)%7;
 const pkey=()=>K("bm-plan");
 const loadP=()=>{const v=store.get(pkey(),null);return Array.isArray(v)&&v.length===7?v:[[],[],[],[],[],[],[]]};
 const saveP=p=>store.set(pkey(),p);
-const cand=()=>RECIPES.filter(r=>thumbUrl(r)&&!(r.wb&&r.wb.drawn));
-const th=r=>{const u=thumbUrl(r);return u?`<img src="${u}" alt="" loading="lazy" decoding="async">`:(r.emoji||"🍽️")};
+const cand=()=>RECIPES.filter(r=>(!window.dietOk||dietOk(r))&&thumbUrl(r)&&!(r.wb&&r.wb.drawn));
+const th=r=>{const u=thumbUrl(r);return u?smallImgHTML(u,""):(r.emoji||"🍽️")};
 
 /* günün tarifi */
 function dayPick(){let c=cand().filter(r=>r.src!=="wb");if(c.length<7)c=cand();if(!c.length)return null;const d=new Date();let h=d.getFullYear()*372+d.getMonth()*31+d.getDate();h=(h*2654435761)>>>0;return c[h%c.length]}
 function paintDay(){
-  const el=document.getElementById("dayRecipe"),r=dayPick();if(!el||!r)return;el.hidden=false;
-  el.innerHTML=`<div class="di">${th(r)}</div><div><small>${esc(TX("today"))}</small><h3>${esc(L(r,"title"))}</h3><p>${FL(r.country)} ${esc(CN(r.country))} · ${esc(L(r,"time"))}</p><div class="ac"><button class="p" type="button" id="drOpen">${esc(TX("open"))}</button><button type="button" id="drPlan">${esc(TX("plan"))}</button></div></div>`;
-  $("drOpen").onclick=()=>openSheet(r.key);$("drPlan").onclick=openPlan}
+  window.dmGun={sec:dayPick,plan:openPlan,ad:()=>TX("today"),ac:()=>TX("open"),planAd:()=>TX("plan")};
+  window.Bolum&&Bolum.gun()}
 
 /* planlayıcı */
 let pickDay=-1;
