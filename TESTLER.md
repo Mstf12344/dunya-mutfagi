@@ -1,6 +1,6 @@
 # TESTLER
 
-Her haftanın kendi klasöründe ayrıca `TESTLER.md` vardır. Burada beş haftanın testleri birleşik verilmiştir. Son sürüm: `hafta-5`.
+Her haftanın kendi klasöründe ayrıca `TESTLER.md` vardır. Burada beş haftanın testleri birleşik verilmiştir. Son sürüm: `tariflerim` (hafta 5 kodu, ana siteye eklenmiş hâli).
 
 Testler XAMPP üzerinde (Apache + MySQL), `kurulum.sql` temiz kurulduktan sonra çalıştırıldı (tarayıcıdan HTTP istekleriyle ve phpMyAdmin üzerinden).
 
@@ -90,3 +90,20 @@ Hafta 5'in kodu ana siteye eklendi (`/tariflerim/`, veritabanı `dunya_mutfagi`)
 | S.13 | Geçerli bilgilerle yeni hesap açılır. | Hesap oluşur, otomatik giriş yapılır, liste boştur ("Henüz tarifiniz yok."). | Geçti (26.11.2026) |
 | S.14 | Yeni hesapla test1'in kaydının (`id=1`) düzenleme adresi açılır. | 403. | Geçti (26.11.2026) |
 | S.15 | Çıkış yapılıp yeni hesapla yeniden giriş yapılır. | Giriş başarılı. | Geçti (26.11.2026) |
+
+## Dönem sonu teslimi – 1 Ocak 2027
+
+Ana sitenin güncel sürümü aktarıldıktan sonra `kurulum.sql` temiz bir veritabanına yüklendi ve testler yeniden çalıştırıldı (Apache + PHP + MariaDB, Chromium). Ana sayfa, tarif sayfaları ve giriş ekranı aynı gün XAMPP üzerinde de açıldı.
+
+| # | Adım | Beklenen | Sonuç |
+|---|---|---|---|
+| D.1 | `test1` ile giriş yapılır. | Yalnızca kendi 3 kaydı listelenir. | Geçti (01.01.2027) |
+| D.2 | Boş form gönderilir. | Kayıt oluşmaz, zorunlu alanlar için hata mesajı çıkar. | Geçti (01.01.2027) |
+| D.3 | "Ezogelin Çorbası" eklenir. | Kayıt listede görünür. | Geçti (01.01.2027): 4 kayıt |
+| D.4 | Başlık "Süzme Ezogelin Çorbası" yapılır. | Yeni başlık listede görünür. | Geçti (01.01.2027) |
+| D.5 | `a` araması, `Türkiye` filtresi ve artan id sıralaması birlikte kullanılır. | Koşulları sağlayan kayıtlar artan sırada gelir. | Geçti (01.01.2027): Ayran, Baklava, Süzme Ezogelin Çorbası |
+| D.6 | Eklenen kayıt silinir. | Liste 3 kayda döner. | Geçti (01.01.2027) |
+| D.7 | `test1`, `test2`'nin kaydını (`id=4`) açar. | 403, kayıt görünmez. | Geçti (01.01.2027) |
+| D.8 | Çıkış yapılır. | Giriş ekranı ve "Çıkış yaptınız." mesajı. | Geçti (01.01.2027) |
+| D.9 | Ana site, `tarif.php`, `tarif.php?ad=baked-leeks`, `kvkk.php` açılır; olmayan tarif denenir. | 200; olmayan tarif için 404. | Geçti (01.01.2027) |
+| D.10 | `data/tarif/1.json` tarayıcıdan açılır. | 403 (veri klasörü dışarıya kapalı). | Geçti (01.01.2027) |
